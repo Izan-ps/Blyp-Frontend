@@ -37,7 +37,9 @@ export default function CTASection() {
         <div className="cta-section__deco" aria-hidden="true">
           <div className="cta-section__deco-ring cta-section__deco-ring--1" />
           <div className="cta-section__deco-ring cta-section__deco-ring--2" />
-          <div className="cta-section__deco-icon">🥦</div>
+          <div className="cta-section__deco-icon" aria-hidden="true">
+            <img src="/broccoli.svg" alt="" className="cta-section__fridge-svg" />
+          </div>
         </div>
       </div>
     </section>

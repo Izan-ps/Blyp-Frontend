@@ -71,7 +71,6 @@
   gap: var(--space-4);
   padding: var(--space-4) var(--space-5) var(--space-4);
   width: max-content;
-  scroll-snap-type: x mandatory;
 }
 
 /* Tarjeta */
@@ -135,9 +134,23 @@
 }
 
 .roadmap__card-icon {
-  font-size: 2.2rem;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
   margin-bottom: var(--space-4);
-  line-height: 1;
+}
+
+.roadmap__card--olive .roadmap__card-icon {
+  background-color: rgba(168, 166, 70, 0.12);
+  color: var(--color-olive-dark);
+}
+
+.roadmap__card--terracotta .roadmap__card-icon {
+  background-color: rgba(189, 89, 49, 0.10);
+  color: var(--color-terracotta);
 }
 
 .roadmap__card-title {
@@ -238,13 +251,12 @@
   }
 
   .roadmap__track {
-    justify-content: start;
-    padding-left: var(--space-5);
+    padding-left: calc((100vw - 1200px) / 2 + var(--space-8));
   }
 }
 
 @media (min-width: 1200px) {
   .roadmap__track {
-    padding-left: var(--space-5);
+    padding-left: calc((100vw - 1200px) / 2 + var(--space-8));
   }
 }

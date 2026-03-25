@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
+import { Eye, Clock, ShoppingCart, BarChart2, ChefHat } from 'lucide-react';
 import './RoadmapCards.css';
 
 /**
@@ -9,16 +10,16 @@ import './RoadmapCards.css';
 const FEATURES = [
   {
     id: 'visibilidad',
-    icon: '👁️',
+    icon: Eye,
     color: 'olive',
     tag: 'Inventario',
     title: 'Visibilidad total',
     desc: 'Consulta en tiempo real el inventario disponible y las cantidades exactas de cada producto en tu nevera y despensa.',
-    details: ['Cantidades exactas por producto', 'Actualización automática', 'Acceso desde cualquier dispositivo'],
+    details: ['Cantidades exactas por producto', 'Acceso desde cualquier dispositivo', 'Actualización automática'],
   },
   {
     id: 'caducidad',
-    icon: '⏰',
+    icon: Clock,
     color: 'terracotta',
     tag: 'Consumo',
     title: 'Consumo responsable',
@@ -27,7 +28,7 @@ const FEATURES = [
   },
   {
     id: 'compras',
-    icon: '🛒',
+    icon: ShoppingCart,
     color: 'olive',
     tag: 'Compras',
     title: 'Compras automatizadas',
@@ -36,7 +37,7 @@ const FEATURES = [
   },
   {
     id: 'analisis',
-    icon: '📊',
+    icon: BarChart2,
     color: 'terracotta',
     tag: 'Análisis',
     title: 'Análisis de hábitos',
@@ -45,7 +46,7 @@ const FEATURES = [
   },
   {
     id: 'recetas',
-    icon: '🍳',
+    icon: ChefHat,
     color: 'olive',
     tag: 'IA',
     title: 'Recetas con IA',
@@ -152,7 +153,9 @@ export default function RoadmapCards() {
               aria-label={feature.title}
             >
               <div className="roadmap__card-tag">{feature.tag}</div>
-              <div className="roadmap__card-icon" aria-hidden="true">{feature.icon}</div>
+              <div className="roadmap__card-icon" aria-hidden="true">
+                <feature.icon size={36} strokeWidth={1.5} />
+              </div>
               <h3 className="roadmap__card-title">{feature.title}</h3>
               <p className="roadmap__card-desc">{feature.desc}</p>
               <ul className="roadmap__card-details" aria-label={`Detalles de ${feature.title}`}>

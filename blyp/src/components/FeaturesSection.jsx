@@ -1,23 +1,23 @@
+import { Camera, Brain, Sparkles } from 'lucide-react';
 import './FeaturesSection.css';
 
 /**
  * FeaturesSection — Explica qué es Blyp y cómo funciona la entrada/salida
- * Dos bloques: qué es Blyp + cómo automatiza el inventario
  */
 
 const HOW_IT_WORKS = [
   {
-    icon: '📷',
+    icon: Camera,
     title: 'Registra tu compra',
     desc: 'Escanea el ticket con la cámara, usa el código de barras o RFID. Blyp añade todo automáticamente.',
   },
   {
-    icon: '🧠',
+    icon: Brain,
     title: 'Blyp analiza y aprende',
     desc: 'Detecta caducidades, hábitos de consumo y qué productos necesitas reponer.',
   },
   {
-    icon: '✅',
+    icon: Sparkles,
     title: 'Tú decides, sin esfuerzo',
     desc: 'Recibe recetas, alertas y listas de compra generadas para ti. Tu nevera, siempre al día.',
   },
@@ -44,8 +44,10 @@ export default function FeaturesSection() {
         <div className="features__steps">
           {HOW_IT_WORKS.map((step, i) => (
             <article key={i} className="features__step" aria-label={step.title}>
-              <div className="features__step-icon" aria-hidden="true">{step.icon}</div>
               <div className="features__step-number" aria-hidden="true">0{i + 1}</div>
+              <div className="features__step-icon" aria-hidden="true">
+                <step.icon size={28} strokeWidth={1.5} />
+              </div>
               <h3 className="features__step-title">{step.title}</h3>
               <p className="features__step-desc">{step.desc}</p>
             </article>

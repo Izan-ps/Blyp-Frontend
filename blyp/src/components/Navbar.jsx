@@ -2,18 +2,22 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './Navbar.css';
 
-/**
- * Navbar — usuario NO autenticado (versión pública)
- * Props:
- *   isAuthenticated: bool (por ahora false, en el futuro vendrá del contexto)
- */
+const SEGMENTS = 6;
+
 export default function Navbar({ isAuthenticated = false }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSegment, setActiveSegment] = useState(0);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setScrolled(scrollTop > 20);
+      const progress = docHeight > 0 ? scrollTop / docHeight : 0;
+      setActiveSegment(Math.ceil(progress * SEGMENTS));
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -23,51 +27,43 @@ export default function Navbar({ isAuthenticated = false }) {
 
         {/* Logo */}
         <Link to="/" className="navbar__logo" aria-label="Blyp - Ir al inicio">
-          <img
-            src="/logo-full.svg"
-            alt="Blyp"
-            className="navbar__logo-img navbar__logo-img--full"
-          />
-          <img
-            src="/Logo-Icon.svg"
-            alt="Blyp"
-            className="navbar__logo-img navbar__logo-img--icon"
-          />
+          <img src="/logo-full.svg" alt="Blyp" className="navbar__logo-img navbar__logo-img--full" />
+          <img src="/Logo-Icon.svg" alt="Blyp" className="navbar__logo-img navbar__logo-img--icon" />
         </Link>
 
         {/* Botones desktop */}
         <div className="navbar__actions">
-          <Link to="/login" className="btn-secondary btn--sm">
-            Iniciar sesión
-          </Link>
-          <Link to="/register" className="btn-primary btn--sm">
-            Registrarse
-          </Link>
+          <Link to="/login" className="btn-secondary btn--sm">Iniciar sesión</Link>
+          <Link to="/register" className="btn-primary btn--sm">Registrarse</Link>
         </div>
 
-        {/* Botón hamburguesa mobile */}
+        {/* Hamburguesa mobile */}
         <button
           className={`navbar__hamburger ${menuOpen ? 'navbar__hamburger--open' : ''}`}
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
           aria-expanded={menuOpen}
         >
-          <span />
-          <span />
-          <span />
+          <span /><span /><span />
         </button>
       </nav>
 
       {/* Menú mobile */}
       <div className={`navbar__mobile-menu ${menuOpen ? 'navbar__mobile-menu--open' : ''}`} aria-hidden={!menuOpen}>
         <div className="navbar__mobile-actions">
-          <Link to="/login" className="btn-secondary" onClick={() => setMenuOpen(false)}>
-            Iniciar sesión
-          </Link>
-          <Link to="/register" className="btn-primary" onClick={() => setMenuOpen(false)}>
-            Registrarse
-          </Link>
+          <Link to="/login" className="btn-secondary" onClick={() => setMenuOpen(false)}>Iniciar sesión</Link>
+          <Link to="/register" className="btn-primary" onClick={() => setMenuOpen(false)}>Registrarse</Link>
         </div>
+      </div>
+
+      {/* Barra de progreso por segmentos */}
+      <div className="navbar__progress-bar" aria-hidden="true">
+        {Array.from({ length: SEGMENTS }).map((_, i) => (
+          <div
+            key={i}
+            className={`navbar__progress-segment ${i < activeSegment ? 'navbar__progress-segment--active' : ''}`}
+          />
+        ))}
       </div>
     </header>
   );

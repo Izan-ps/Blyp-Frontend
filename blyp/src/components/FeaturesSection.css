@@ -60,55 +60,27 @@
   position: relative;
 }
 
+/* Línea conectora vertical en desktop */
 @media (min-width: 768px) {
   .features__steps {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-8);
-    align-items: start;
-    margin: 0 auto;
-    width: min(100%, 1020px);
+    flex-direction: row;
+    gap: 0;
   }
 
   .features__steps::before {
     content: '';
     position: absolute;
-    top: 50px;
+    top: 80px;
     left: calc(33.33% / 2);
     right: calc(33.33% / 2);
     height: 2px;
     background: linear-gradient(to right, var(--color-olive-light), var(--color-terracotta-light));
     z-index: 0;
   }
-
-  .features__step {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: var(--space-6) var(--space-5);
-    position: relative;
-    z-index: 1;
-    min-height: 280px;
-  }
-
-  .features__step-number {
-    top: 0;
-    right: auto;
-    left: 50%;
-    transform: translate(-50%, -110%);
-    color: var(--color-brown);
-    background: none;
-    border: none;
-    border-radius: 0;
-    padding: 0 0.2rem;
-    z-index: 2;
-    letter-spacing: 0.08em;
-    font-weight: 700;
-  }
 }
 
 .features__step {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -116,11 +88,9 @@
   padding: var(--space-6) var(--space-5);
   position: relative;
   z-index: 1;
-  min-height: 260px;
 }
 
 .features__step-icon {
-  font-size: 2rem;
   width: 64px;
   height: 64px;
   display: flex;
@@ -130,24 +100,25 @@
   border: 2px solid var(--color-cream-dark);
   border-radius: var(--radius-full);
   margin-bottom: var(--space-4);
+  color: var(--color-olive-dark);
   position: relative;
   z-index: 1;
-  transition: transform var(--transition-base), border-color var(--transition-base);
+  transition: transform var(--transition-base), border-color var(--transition-base), color var(--transition-base);
 }
 
 .features__step:hover .features__step-icon {
   transform: scale(1.08);
   border-color: var(--color-olive);
+  color: var(--color-olive);
 }
 
 .features__step-number {
-  position: absolute;
-  top: var(--space-4);
-  right: var(--space-4);
   font-size: var(--text-xs);
   font-weight: 700;
   color: var(--color-warm-gray);
   letter-spacing: 0.05em;
+  margin-bottom: var(--space-2);
+  order: -1;
 }
 
 .features__step-title {
@@ -164,11 +135,4 @@
   line-height: 1.65;
   max-width: 240px;
   margin: 0 auto;
-}
-
-@media (min-width: 768px) {
-  .features__step-number {
-    top: var(--space-6);
-    right: var(--space-6);
-  }
 }

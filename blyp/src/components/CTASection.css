@@ -98,8 +98,8 @@
 /* Elemento decorativo */
 .cta-section__deco {
   position: relative;
-  width: 120px;
-  height: 120px;
+  width: 160px;
+  height: 220px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -126,10 +126,16 @@
 }
 
 .cta-section__deco-icon {
-  font-size: 2.5rem;
   position: relative;
   z-index: 1;
   animation: floatIcon 3s ease-in-out infinite;
+}
+
+.cta-section__fridge-svg {
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 24px rgba(168, 166, 70, 0.25));
 }
 
 @keyframes ringPulse {
@@ -144,10 +150,6 @@
 
 /* Desktop */
 @media (min-width: 768px) {
-  .cta-section {
-    padding: var(--space-24) 0 var(--space-20);
-  }
-
   .cta-section__inner {
     flex-direction: row;
     justify-content: space-between;
