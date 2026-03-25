@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import './RoadmapCards.css';
 
 /**
@@ -13,8 +13,8 @@ const FEATURES = [
     color: 'olive',
     tag: 'Inventario',
     title: 'Visibilidad total',
-    desc: 'Consulta en tiempo real el inventario y las cantidades exactas de cada producto en tu nevera y despensa.',
-    details: ['Cantidades exactas por producto', 'Acceso desde cualquier dispositivo', 'Actualización automática'],
+    desc: 'Consulta en tiempo real el inventario disponible y las cantidades exactas de cada producto en tu nevera y despensa.',
+    details: ['Cantidades exactas por producto', 'Actualización automática', 'Acceso desde cualquier dispositivo'],
   },
   {
     id: 'caducidad',
@@ -56,30 +56,70 @@ const FEATURES = [
 
 export default function RoadmapCards() {
   const scrollRef = useRef(null);
+  const trackRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [dotCount, setDotCount] = useState(FEATURES.length);
 
-  // Detectar qué tarjeta está centrada en el scroll
+  // Calcula cuántos puntos necesitamos según las cards visibles
+  const calcDots = () => {
+    const container = scrollRef.current;
+    const track = trackRef.current;
+    if (!container || !track) return;
+
+    const firstCard = track.querySelector('.roadmap__card');
+    if (!firstCard) return;
+
+    const cardWidth = firstCard.offsetWidth;
+    const gap = 16; // var(--space-4)
+    const cardStep = cardWidth + gap;
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    const count = Math.round(maxScroll / cardStep) + 1;
+
+    setDotCount(Math.max(1, Math.min(count, FEATURES.length)));
+  };
+
+  // Detectar qué tarjeta está visible
   const handleScroll = () => {
     const container = scrollRef.current;
-    if (!container) return;
-    const cardWidth = container.scrollWidth / FEATURES.length;
-    const index = Math.round(container.scrollLeft / cardWidth);
+    const track = trackRef.current;
+    if (!container || !track) return;
+
+    const firstCard = track.querySelector('.roadmap__card');
+    if (!firstCard) return;
+
+    const cardWidth = firstCard.offsetWidth;
+    const gap = 16;
+    const cardStep = cardWidth + gap;
+    const index = Math.round(container.scrollLeft / cardStep);
     setActiveIndex(Math.min(index, FEATURES.length - 1));
   };
 
-  // Ir a una tarjeta al hacer clic en un punto
+  // Ir a una card al hacer clic en un punto
   const scrollToCard = (index) => {
     const container = scrollRef.current;
-    if (!container) return;
-    const cardWidth = container.scrollWidth / FEATURES.length;
-    container.scrollTo({ left: cardWidth * index, behavior: 'smooth' });
+    const track = trackRef.current;
+    if (!container || !track) return;
+
+    const firstCard = track.querySelector('.roadmap__card');
+    if (!firstCard) return;
+
+    const cardWidth = firstCard.offsetWidth;
+    const gap = 16;
+    container.scrollTo({ left: (cardWidth + gap) * index, behavior: 'smooth' });
   };
 
   useEffect(() => {
     const container = scrollRef.current;
     if (!container) return;
+
+    calcDots();
     container.addEventListener('scroll', handleScroll, { passive: true });
-    return () => container.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', calcDots);
+
+    return () => {
+      container.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', calcDots);
+    };
   }, []);
 
   return (
@@ -104,7 +144,7 @@ export default function RoadmapCards() {
         aria-label="Funcionalidades de Blyp"
         tabIndex={0}
       >
-        <div className="roadmap__track">
+        <div className="roadmap__track" ref={trackRef}>
           {FEATURES.map((feature, i) => (
             <article
               key={feature.id}
@@ -128,28 +168,26 @@ export default function RoadmapCards() {
               </div>
             </article>
           ))}
-          {/* Espaciador al final */}
           <div className="roadmap__spacer" aria-hidden="true" />
         </div>
       </div>
 
-      {/* Indicador de posición — puntos */}
+      {/* Indicador de posición — puntos dinámicos */}
       <div className="roadmap__dots" role="tablist" aria-label="Navegación de funcionalidades">
-        {FEATURES.map((feature, i) => (
+        {Array.from({ length: dotCount }).map((_, i) => (
           <button
-            key={feature.id}
+            key={i}
             className={`roadmap__dot ${activeIndex === i ? 'roadmap__dot--active' : ''}`}
             onClick={() => scrollToCard(i)}
-            aria-label={`Ir a ${feature.title}`}
+            aria-label={`Ir a tarjeta ${i + 1}`}
             aria-selected={activeIndex === i}
             role="tab"
           />
         ))}
       </div>
 
-      {/* Contador texto */}
       <p className="roadmap__counter" aria-live="polite">
-        {activeIndex + 1}
+        {activeIndex + 1} / {dotCount}
       </p>
     </section>
   );
