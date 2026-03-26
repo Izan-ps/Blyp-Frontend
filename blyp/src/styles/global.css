@@ -68,12 +68,17 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  /* Safari: evita que agrande fuentes automáticamente */
+  -webkit-text-size-adjust: 100%;
 }
 
 html {
   font-size: 16px;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /* Safari: fuentes más nítidas */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
@@ -83,6 +88,8 @@ body {
   line-height: 1.6;
   font-weight: 400;
   min-height: 100vh;
+  /* Safari: fallback para 100svh */
+  min-height: -webkit-fill-available;
   overflow-x: hidden;
 }
 
@@ -113,6 +120,9 @@ button {
   cursor: pointer;
   border: none;
   outline: none;
+  /* Safari: elimina estilos nativos de botones */
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 /* ── Botones globales ── */
@@ -126,6 +136,7 @@ button {
   font-family: var(--font-body);
   font-size: var(--text-base);
   font-weight: 600;
+  line-height: 1.4;
   padding: var(--space-3) var(--space-6);
   border-radius: var(--radius-full);
   border: 2px solid var(--color-terracotta);
@@ -133,6 +144,8 @@ button {
   cursor: pointer;
   white-space: nowrap;
   text-decoration: none;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .btn-primary:hover {
@@ -152,6 +165,7 @@ button {
   font-family: var(--font-body);
   font-size: var(--text-base);
   font-weight: 600;
+  line-height: 1.4;
   padding: var(--space-3) var(--space-6);
   border-radius: var(--radius-full);
   border: 2px solid var(--color-brown);
@@ -159,6 +173,8 @@ button {
   cursor: pointer;
   white-space: nowrap;
   text-decoration: none;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .btn-secondary:hover {

@@ -8,4 +8,7 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  server:{
+    allowedHosts: ['.ngrok-free.app', '.ngrok-free.app:5173', "matrilaterally-granulose-amy.ngrok-free.dev"]
+  }
 })
