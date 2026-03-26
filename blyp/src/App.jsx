@@ -1,15 +1,53 @@
-import { useState } from 'react'
-import HomePage from './pages/HomePage'
-import './styles/global.css'
-import './App.css'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
 
-function App() {
+// Páginas públicas
+import HomePage from './pages/HomePage';
 
+// Páginas que crearemos más adelante
+// import LoginPage     from './pages/LoginPage';
+// import RegisterPage  from './pages/RegisterPage';
+// import MiNeveraPage  from './pages/MiNeveraPage';
+
+/**
+ * App — Define todas las rutas de la aplicación
+ *
+ * Rutas públicas (sin sesión):
+ *   /           → HomePage
+ *   /login      → LoginPage
+ *   /register   → RegisterPage
+ *
+ * Rutas privadas (requieren sesión):
+ *   /minevera   → MiNeveraPage  (y todas las páginas internas que vengan)
+ *
+ * Cualquier ruta desconocida redirige a /
+ */
+export default function App() {
   return (
-    <>
-      <HomePage />
-    </>
-  )
-}
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
 
-export default App
+          {/* ── Rutas públicas ── */}
+          <Route path="/" element={<HomePage />} />
+
+          {/* Descomenta cuando tengas las páginas creadas: */}
+          {/* <Route path="/login"    element={<LoginPage />} /> */}
+          {/* <Route path="/register" element={<RegisterPage />} /> */}
+
+          {/* ── Rutas privadas ── */}
+          {/* <Route path="/minevera" element={
+            <ProtectedRoute>
+              <MiNeveraPage />
+            </ProtectedRoute>
+          } /> */}
+
+          {/* ── Fallback: ruta desconocida → inicio ── */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
