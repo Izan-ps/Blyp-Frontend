@@ -1,11 +1,6 @@
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Eye, Clock, ShoppingCart, BarChart2, ChefHat } from 'lucide-react';
 import './RoadmapCards.css';
-
-/**
- * RoadmapCards — Funcionalidades de Blyp en tarjetas con scroll horizontal
- * Incluye indicador de progreso (puntos) para saber en qué tarjeta estás
- */
 
 const FEATURES = [
   {
@@ -57,69 +52,72 @@ const FEATURES = [
 
 export default function RoadmapCards() {
   const scrollRef = useRef(null);
-  const trackRef = useRef(null);
+  const trackRef  = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [dotCount, setDotCount] = useState(FEATURES.length);
 
-  // Calcula cuántos puntos necesitamos según las cards visibles
-  const calcDots = () => {
+  // Ajusta el padding para que la 1ª y última card puedan centrarse,
+  // luego salta sin animación a la card indicada
+  const setupLayout = (jumpTo = 0) => {
     const container = scrollRef.current;
-    const track = trackRef.current;
+    const track     = trackRef.current;
     if (!container || !track) return;
 
     const firstCard = track.querySelector('.roadmap__card');
     if (!firstCard) return;
 
-    const cardWidth = firstCard.offsetWidth;
-    const gap = 16; // var(--space-4)
-    const cardStep = cardWidth + gap;
-    const maxScroll = container.scrollWidth - container.clientWidth;
-    const count = Math.round(maxScroll / cardStep) + 1;
+    const pad = Math.max(0, (container.clientWidth - firstCard.offsetWidth) / 2);
+    track.style.paddingLeft  = `${pad}px`;
+    track.style.paddingRight = `${pad}px`;
 
-    setDotCount(Math.max(1, Math.min(count, FEATURES.length)));
+    const cards = Array.from(track.querySelectorAll('.roadmap__card'));
+    if (cards[jumpTo]) {
+      const cardCenter = cards[jumpTo].offsetLeft + cards[jumpTo].offsetWidth / 2;
+      container.scrollLeft = cardCenter - container.clientWidth / 2;
+    }
   };
 
-  // Detectar qué tarjeta está visible
+  // Detectar qué card está más centrada en el viewport
   const handleScroll = () => {
     const container = scrollRef.current;
-    const track = trackRef.current;
+    const track     = trackRef.current;
     if (!container || !track) return;
 
-    const firstCard = track.querySelector('.roadmap__card');
-    if (!firstCard) return;
-
-    const cardWidth = firstCard.offsetWidth;
-    const gap = 16;
-    const cardStep = cardWidth + gap;
-    const index = Math.round(container.scrollLeft / cardStep);
-    setActiveIndex(Math.min(index, FEATURES.length - 1));
+    const cards  = Array.from(track.querySelectorAll('.roadmap__card'));
+    const center = container.scrollLeft + container.clientWidth / 2;
+    let closest = 0, minDist = Infinity;
+    cards.forEach((card, i) => {
+      const dist = Math.abs(card.offsetLeft + card.offsetWidth / 2 - center);
+      if (dist < minDist) { minDist = dist; closest = i; }
+    });
+    setActiveIndex(closest);
   };
 
-  // Ir a una card al hacer clic en un punto
+  // Centrar la card del punto pulsado
   const scrollToCard = (index) => {
     const container = scrollRef.current;
-    const track = trackRef.current;
+    const track     = trackRef.current;
     if (!container || !track) return;
 
-    const firstCard = track.querySelector('.roadmap__card');
-    if (!firstCard) return;
+    const cards = Array.from(track.querySelectorAll('.roadmap__card'));
+    if (!cards[index]) return;
 
-    const cardWidth = firstCard.offsetWidth;
-    const gap = 16;
-    container.scrollTo({ left: (cardWidth + gap) * index, behavior: 'smooth' });
+    const cardCenter = cards[index].offsetLeft + cards[index].offsetWidth / 2;
+    container.scrollTo({ left: cardCenter - container.clientWidth / 2, behavior: 'smooth' });
   };
 
   useEffect(() => {
     const container = scrollRef.current;
     if (!container) return;
 
-    calcDots();
+    requestAnimationFrame(() => setupLayout(0));
+
+    const onResize = () => setupLayout(activeIndex);
     container.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', calcDots);
+    window.addEventListener('resize', onResize);
 
     return () => {
       container.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', calcDots);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 
@@ -137,7 +135,6 @@ export default function RoadmapCards() {
         </div>
       </div>
 
-      {/* Tarjetas con scroll horizontal */}
       <div
         className="roadmap__scroll"
         ref={scrollRef}
@@ -175,9 +172,8 @@ export default function RoadmapCards() {
         </div>
       </div>
 
-      {/* Indicador de posición — puntos dinámicos */}
       <div className="roadmap__dots" role="tablist" aria-label="Navegación de funcionalidades">
-        {Array.from({ length: dotCount }).map((_, i) => (
+        {FEATURES.map((_, i) => (
           <button
             key={i}
             className={`roadmap__dot ${activeIndex === i ? 'roadmap__dot--active' : ''}`}
@@ -190,7 +186,7 @@ export default function RoadmapCards() {
       </div>
 
       <p className="roadmap__counter" aria-live="polite">
-        {activeIndex + 1} / {dotCount}
+        {activeIndex + 1} / {FEATURES.length}
       </p>
     </section>
   );

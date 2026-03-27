@@ -85,7 +85,7 @@
   border: 1px solid var(--color-warm-gray-light);
   transition: transform var(--transition-base), box-shadow var(--transition-base);
   overflow: hidden;
-  scroll-snap-align: start;
+  scroll-snap-align: center;
 }
 
 .roadmap__card:hover {
@@ -249,14 +249,10 @@
   .roadmap__card {
     width: 320px;
   }
-
-  .roadmap__track {
-    padding-left: calc((100vw - 1200px) / 2 + var(--space-8));
-  }
 }
 
-@media (min-width: 1200px) {
-  .roadmap__track {
-    padding-left: calc((100vw - 1200px) / 2 + var(--space-8));
-  }
+/* Espaciador fijo tras la última card */
+.roadmap__spacer {
+  width: var(--space-8);
+  flex-shrink: 0;
 }

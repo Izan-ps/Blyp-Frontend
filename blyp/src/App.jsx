@@ -1,9 +1,13 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import ProtectedRoute from './components/ProtectedRoute';
+
 
 // Páginas públicas
 import HomePage from './pages/HomePage';
+
+// Páginas privadas
+import DashboardPage from './pages/DashboardPage';
+import NeveraPage    from './pages/NeveraPage';
 
 // Páginas que crearemos más adelante
 // import LoginPage     from './pages/LoginPage';
@@ -37,11 +41,8 @@ export default function App() {
           {/* <Route path="/register" element={<RegisterPage />} /> */}
 
           {/* ── Rutas privadas ── */}
-          {/* <Route path="/minevera" element={
-            <ProtectedRoute>
-              <MiNeveraPage />
-            </ProtectedRoute>
-          } /> */}
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/nevera"    element={<NeveraPage />} />
 
           {/* ── Fallback: ruta desconocida → inicio ── */}
           <Route path="*" element={<Navigate to="/" replace />} />
