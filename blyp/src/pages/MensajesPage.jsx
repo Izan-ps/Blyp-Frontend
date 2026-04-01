@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate, Link } from 'react-router-dom';
 import {
   MessageSquare, AlertTriangle, CheckCircle, Info,
   Menu, X, Home, Refrigerator, ClipboardList, Wallet, ChefHat, UserCircle, Lock,
@@ -73,11 +73,13 @@ export default function MensajesPage() {
 
       {/* ── Header mobile ── */}
       <div className={`mensajes__mobile-header${navOpen ? ' mensajes__mobile-header--nav-open' : ''}`}>
-        <img
-          src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'}
-          alt="Blyp"
-          className="mensajes__mobile-logo"
-        />
+        <Link to="/dashboard" className="mensajes__mobile-logo-link">
+          <img
+            src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'}
+            alt="Blyp"
+            className="mensajes__mobile-logo"
+          />
+        </Link>
 
         <span className="mensajes__mobile-title">Mensajes</span>
 
@@ -183,10 +185,9 @@ export default function MensajesPage() {
             </div>
           </div>
 
+          <Footer />
         </div>
       </div>
-
-      <Footer />
     </div>
   );
 }

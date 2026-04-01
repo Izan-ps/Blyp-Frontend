@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { UserCircle, Refrigerator, ClipboardList, Wallet, ChefHat, Lock, MessageSquare, ChevronRight } from 'lucide-react';
+import { UserCircle, Refrigerator, ClipboardList, Wallet, ChefHat, Lock, MessageSquare, ChevronRight, Settings } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './DashboardPage.css';
 
@@ -160,6 +160,10 @@ export default function DashboardPage() {
                 <span className="dashboard__name">{name}</span>
               </div>
             </div>
+            <Link to="/cuenta" className="dashboard__config-link">
+              <Settings size={14} strokeWidth={1.5} />
+              Configuración
+            </Link>
           </header>
 
           {/* Tarjetas */}
@@ -200,6 +204,18 @@ export default function DashboardPage() {
               })}
             </div>
           </main>
+
+          {/* ── Footer ── */}
+          <footer className="dashboard__footer">
+            <span className="dashboard__footer-brand">Blyp</span>
+            <nav className="dashboard__footer-links" aria-label="Enlaces legales">
+              <Link to="/privacidad">Política de privacidad</Link>
+              <Link to="/terminos">Términos de uso</Link>
+              <Link to="/cookies">Cookies</Link>
+              <Link to="/contacto">Contacto</Link>
+            </nav>
+            <span className="dashboard__footer-copy">© {new Date().getFullYear()} Blyp · Todos los derechos reservados</span>
+          </footer>
         </div>
 
         {/* ── Aside: mensajes ── */}
@@ -238,18 +254,6 @@ export default function DashboardPage() {
         </aside>
 
       </div>{/* fin dashboard__body */}
-
-      {/* ── Footer ── */}
-      <footer className="dashboard__footer">
-        <span className="dashboard__footer-brand">Blyp</span>
-        <nav className="dashboard__footer-links" aria-label="Enlaces legales">
-          <Link to="/privacidad">Política de privacidad</Link>
-          <Link to="/terminos">Términos de uso</Link>
-          <Link to="/cookies">Cookies</Link>
-          <Link to="/contacto">Contacto</Link>
-        </nav>
-        <span className="dashboard__footer-copy">© {new Date().getFullYear()} Blyp · Todos los derechos reservados</span>
-      </footer>
 
     </div>
   );

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { NavLink, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import {
   ClipboardList, Plus, Minus, Trash2, Pencil, Check, ChevronDown,
   ChevronRight, Zap, Bookmark, ArrowLeft,
@@ -67,9 +67,14 @@ export default function ListasPage() {
   const { user } = useAuth();
   const isPro = user?.isPro ?? false;
 
-  // view: null | 'guardadas' | 'auto' | 'nueva' | { id: number }
-  const [view, setView]   = useState(null);
+  // Vista derivada de la URL para que el botón atrás del navegador funcione
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [navOpen, setNavOpen] = useState(false);
+
+  const vParam  = searchParams.get('v');
+  const idParam = searchParams.get('id');
+  const view = (vParam === 'edit' && idParam) ? { id: Number(idParam) } : (vParam || null);
 
   // ── Datos ────────────────────────────────────────────────────────
   const [listaAuto, setListaAuto]             = useState(LISTA_AUTO_INICIAL);
@@ -97,23 +102,38 @@ export default function ListasPage() {
   const isSavedEdit = view && typeof view === 'object' && view.id;
   const isEditor    = view === 'auto' || view === 'nueva' || isSavedEdit;
 
-  function openEditor(mode) {
-    setAddOpen(false); setAddNombre(''); setAddCantidad(1); setEditorError('');
-    if (mode === 'auto') {
-      setView('auto');
-    } else if (mode === 'nueva') {
-      setEditorItems([]); setEditorNombre('');
-      setView('nueva');
+  // Clave estable para el efecto de inicialización
+  const viewKey = isSavedEdit ? `edit-${view.id}` : (view ?? 'hub');
+
+  // Inicializar estado del editor al cambiar de vista (incluso con botón atrás del navegador)
+  useEffect(() => {
+    if (view === 'nueva') {
+      setEditorItems([]);
+      setEditorNombre('');
+      setEditorError('');
+    } else if (isSavedEdit) {
+      const lista = listasGuardadas.find(l => l.id === view.id);
+      if (lista) {
+        setEditorItems(lista.items.map(i => ({ ...i })));
+        setEditorNombre(lista.nombre);
+      }
+      setEditorError('');
     } else {
-      // mode es una lista guardada
-      setEditorItems(mode.items.map(i => ({ ...i })));
-      setEditorNombre(mode.nombre);
-      setView({ id: mode.id });
+      setEditorError('');
     }
+    setAddOpen(false);
+    setAddNombre('');
+    setAddCantidad(1);
+  }, [viewKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function openEditor(mode) {
+    if (mode === 'auto')        navigate('/listas?v=auto');
+    else if (mode === 'nueva')  navigate('/listas?v=nueva');
+    else                        navigate(`/listas?v=edit&id=${mode.id}`);
   }
 
   function goBack() {
-    setView(isSavedEdit ? 'guardadas' : null);
+    navigate(-1);
   }
 
   // ── Operaciones del editor ───────────────────────────────────────
@@ -162,13 +182,13 @@ export default function ListasPage() {
         || nombre.toLowerCase() === 'lista automática';
       if (dup) { setEditorError('Ya existe una lista con ese nombre'); return; }
       setListasGuardadas(p => [...p, { id: nextGuardadaId++, nombre, items: editorItems }]);
-      setView('guardadas');
+      navigate('/listas?v=guardadas', { replace: true });
     } else if (isSavedEdit) {
       if (!nombre) { setEditorError('El nombre no puede estar vacío'); return; }
       const dup = listasGuardadas.some(l => l.id !== view.id && l.nombre.toLowerCase() === nombre.toLowerCase());
       if (dup) { setEditorError('Ya existe una lista con ese nombre'); return; }
       setListasGuardadas(p => p.map(l => l.id === view.id ? { ...l, nombre, items: editorItems } : l));
-      setView('guardadas');
+      navigate('/listas?v=guardadas', { replace: true });
     }
   }
 
@@ -206,7 +226,9 @@ export default function ListasPage() {
             <ArrowLeft size={18} strokeWidth={1.5} />
           </button>
         ) : (
-          <img src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'} alt="Blyp" className="listas__mobile-logo" />
+          <Link to="/dashboard" className="listas__mobile-logo-link">
+            <img src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'} alt="Blyp" className="listas__mobile-logo" />
+          </Link>
         )}
         <span className="listas__mobile-title">{viewTitle}</span>
         <nav className={`listas__mobile-nav ${navOpen ? 'listas__mobile-nav--open' : ''}`}>
@@ -249,7 +271,7 @@ export default function ListasPage() {
               <main className="listas__hub-main">
                 <div className="listas__hub-grid">
                   {HUB_CARDS.map(({ id, title, icon: Icon, description }) => (
-                    <button key={id} className="listas-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : setView('guardadas')}>
+                    <button key={id} className="listas-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/listas?v=guardadas')}>
                       <div className="listas-card__icon-wrap"><Icon className="listas-card__icon" strokeWidth={1.5} /></div>
                       <h2 className="listas-card__title">{title}</h2>
                       <p className="listas-card__desc">{description}</p>
@@ -259,7 +281,7 @@ export default function ListasPage() {
               </main>
               <div className="listas__hub-mobile">
                 {HUB_CARDS.map(({ id, title, icon: Icon, description }) => (
-                  <button key={id} className="listas-nav-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : setView('guardadas')}>
+                  <button key={id} className="listas-nav-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/listas?v=guardadas')}>
                     <div className="listas-nav-card__icon"><Icon size={22} strokeWidth={1.5} /></div>
                     <div className="listas-nav-card__info">
                       <span className="listas-nav-card__title">{title}</span>
@@ -277,7 +299,7 @@ export default function ListasPage() {
             <>
               <header className="listas__header">
                 <div className="listas__header-title">
-                  <button className="listas__desktop-back" onClick={() => setView(null)} aria-label="Volver"><ArrowLeft size={20} strokeWidth={1.5} /></button>
+                  <button className="listas__desktop-back" onClick={() => navigate(-1)} aria-label="Volver"><ArrowLeft size={20} strokeWidth={1.5} /></button>
                   <Bookmark size={24} strokeWidth={1.5} className="listas__header-icon" />
                   <h1>Mis listas guardadas</h1>
                 </div>
@@ -429,10 +451,9 @@ export default function ListasPage() {
             </>
           )}
 
+          <Footer />
         </div>
       </div>
-
-      <Footer />
     </div>
   );
 }

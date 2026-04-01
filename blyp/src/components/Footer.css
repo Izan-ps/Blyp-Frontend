@@ -1,5 +1,6 @@
 .footer {
   width: 100%;
+  flex-shrink: 0;
   background-color: var(--color-cream-dark);
   border-top: 1px solid var(--color-warm-gray-light);
   display: flex;

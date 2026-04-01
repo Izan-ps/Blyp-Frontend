@@ -11,10 +11,6 @@
   display: none;
 }
 
-/* El footer no debe crecer ni encoger */
-.nevera > .footer {
-  flex-shrink: 0;
-}
 
 /* ── Body: nav + contenido ── */
 .nevera__body {
@@ -192,6 +188,10 @@
   flex-wrap: wrap;
 }
 
+.nevera__add-dropdown {
+  position: relative;
+}
+
 .nevera__add-open {
   display: inline-flex;
   align-items: center;
@@ -205,14 +205,82 @@
   border-radius: var(--radius-full);
   padding: var(--space-2) var(--space-4);
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
-  width: 100%;
-  justify-content: center;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), border-style var(--transition-fast);
 }
 
-.nevera__add-open:hover {
+.nevera__add-open:hover,
+.nevera__add-open--active {
   background-color: rgba(168, 166, 70, 0.08);
   border-color: var(--color-olive-dark);
+  border-style: solid;
+}
+
+.nevera__add-open--del {
+  color: var(--color-danger, #c0392b);
+  border-color: rgba(192, 57, 43, 0.35);
+}
+
+.nevera__add-open--del:hover,
+.nevera__add-open--del.nevera__add-open--active {
+  background-color: rgba(192, 57, 43, 0.06);
+  border-color: var(--color-danger, #c0392b);
+  border-style: solid;
+}
+
+.nevera__bar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.nevera__add-chevron {
+  transition: transform var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.nevera__add-chevron--open {
+  transform: rotate(180deg);
+}
+
+.nevera__add-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background: var(--color-white);
+  border: 1px solid var(--color-warm-gray-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  list-style: none;
+  padding: var(--space-1) 0;
+  margin: 0;
+  min-width: 150px;
+  z-index: 50;
+}
+
+.nevera__add-menu--del {
+  left: auto;
+  right: 0;
+}
+
+.nevera__add-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-4);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+  color: var(--color-brown);
+  text-align: left;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.nevera__add-menu-item:hover {
+  background-color: rgba(189, 89, 49, 0.05);
+  color: var(--color-terracotta);
 }
 
 .nevera__add-input {
@@ -256,6 +324,30 @@
   text-align: center;
 }
 
+.nevera__add-price {
+  width: 72px;
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+  color: var(--color-brown);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-warm-gray-light);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-2);
+  text-align: right;
+  outline: none;
+  flex-shrink: 0;
+  transition: border-color var(--transition-fast);
+}
+
+.nevera__add-price:focus {
+  border-color: var(--color-olive-light);
+}
+
+.nevera__add-price::-webkit-inner-spin-button,
+.nevera__add-price::-webkit-outer-spin-button {
+  opacity: 1;
+}
+
 .nevera__add-submit {
   font-size: var(--text-sm);
   font-weight: 600;
@@ -272,6 +364,14 @@
 
 .nevera__add-submit:hover {
   background-color: var(--color-olive-dark);
+}
+
+.nevera__add-submit--del {
+  background-color: var(--color-danger, #c0392b);
+}
+
+.nevera__add-submit--del:hover {
+  background-color: #a93226;
 }
 
 .nevera__add-cancel {
@@ -469,6 +569,13 @@
     background-color: var(--color-white);
     border-bottom: 1px solid var(--color-warm-gray-light);
     flex-shrink: 0;
+  }
+
+  .nevera__mobile-logo-link {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    line-height: 0;
   }
 
   .nevera__mobile-logo {

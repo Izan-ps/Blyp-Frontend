@@ -6,9 +6,6 @@
   overflow: hidden;
 }
 
-.listas > .footer {
-  flex-shrink: 0;
-}
 
 /* ── Header mobile (oculto en desktop) ── */
 .listas__mobile-header {
@@ -676,6 +673,33 @@
   .listas__editor-auto-note p {
     font-size: var(--text-base);
   }
+
+  /* Vista guardadas: mismas fuentes que el editor */
+  .saved-lista__nombre {
+    font-size: var(--text-base);
+  }
+
+  .saved-lista__meta {
+    font-size: var(--text-sm);
+  }
+
+  .saved-lista__item-row {
+    font-size: var(--text-sm);
+    padding: 3px 0;
+  }
+
+  .saved-lista__btn-editar {
+    font-size: var(--text-sm);
+    padding: 4px 14px;
+  }
+
+  .saved-lista__edit-input {
+    font-size: var(--text-base);
+  }
+
+  .saved-lista__badge {
+    font-size: 12px;
+  }
 }
 
 /* ── Mobile / tablet (< 1024px) ── */
@@ -695,6 +719,13 @@
     background-color: var(--color-white);
     border-bottom: 1px solid var(--color-warm-gray-light);
     flex-shrink: 0;
+  }
+
+  .listas__mobile-logo-link {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    line-height: 0;
   }
 
   .listas__mobile-logo {
