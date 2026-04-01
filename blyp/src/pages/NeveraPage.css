@@ -35,12 +35,12 @@
 
 /* ── Header desktop ── */
 .nevera__header {
-  height: 72px;
+  min-height: 72px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--space-8);
+  padding: var(--space-3) var(--space-8);
   border-bottom: 1px solid var(--color-warm-gray-light);
   flex-shrink: 0;
 }
@@ -78,24 +78,12 @@
   gap: var(--space-1);
 }
 
-.nevera__stat--warn {
-  color: var(--color-terracotta);
-  font-weight: 600;
-}
 
-/* ── Split: lista + caducan pronto ── */
-.nevera__split {
-  flex: 1;
-  display: flex;
-  overflow: hidden;
-  gap: 0;
-}
-
-/* ── Lista completa ── */
+/* ── Lista completa — ocupa todo el espacio disponible ── */
 .nevera__list {
   flex: 1;
   overflow-y: auto;
-  padding: var(--space-5) var(--space-8);
+  padding: var(--space-5) max(var(--space-8), calc((100% - 960px) / 2));
   min-width: 0;
   scrollbar-width: thin;
   scrollbar-color: var(--color-olive-light) transparent;
@@ -105,65 +93,270 @@
 .nevera__list::-webkit-scrollbar-track { background: transparent; }
 .nevera__list::-webkit-scrollbar-thumb { background-color: var(--color-olive-light); border-radius: 9999px; }
 
+.nevera__list-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.nevera__list-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.nevera__edit-btn {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-family: var(--font-body);
+  color: var(--color-olive-dark);
+  background-color: rgba(168, 166, 70, 0.08);
+  border: 1px solid var(--color-olive-light);
+  border-radius: var(--radius-full);
+  padding: 4px 14px;
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.nevera__edit-btn:hover {
+  background-color: rgba(168, 166, 70, 0.16);
+}
+
+.nevera__edit-btn--active {
+  color: var(--color-white);
+  background-color: var(--color-olive-dark);
+  border-color: var(--color-olive-dark);
+}
+
+.nevera__edit-btn--active:hover {
+  background-color: var(--color-olive);
+  border-color: var(--color-olive);
+}
+
 .nevera__section-title {
   font-family: var(--font-display);
   font-size: var(--text-base);
   font-weight: 600;
   color: var(--color-brown);
-  margin: 0 0 var(--space-4);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-warm-gray-light);
+  margin: 0;
+}
+
+/* ── Barra de ordenación ── */
+.nevera__sort {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.nevera__list .nevera__section-title {
-  border-bottom-color: var(--color-olive-light);
+.nevera__sort-label {
+  font-size: var(--text-xs);
+  color: var(--color-warm-gray);
+  font-weight: 500;
 }
 
-.nevera__products {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+.nevera__sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-brown-mid);
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-warm-gray-light);
+  border-radius: var(--radius-full);
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.nevera__sort-btn:hover {
+  color: var(--color-olive-dark);
+  border-color: var(--color-olive-light);
+}
+
+.nevera__sort-btn--active {
+  color: var(--color-olive-dark);
+  background-color: rgba(168, 166, 70, 0.1);
+  border-color: var(--color-olive-light);
+}
+
+/* ── Barra de añadir producto ── */
+.nevera__add-bar {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) 0 var(--space-4);
+  flex-wrap: wrap;
+}
+
+.nevera__add-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-family: var(--font-body);
+  color: var(--color-olive-dark);
+  background: none;
+  border: 1px dashed var(--color-olive-light);
+  border-radius: var(--radius-full);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  width: 100%;
+  justify-content: center;
+}
+
+.nevera__add-open:hover {
+  background-color: rgba(168, 166, 70, 0.08);
+  border-color: var(--color-olive-dark);
+}
+
+.nevera__add-input {
+  flex: 1;
+  min-width: 120px;
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+  color: var(--color-brown);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-warm-gray-light);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.nevera__add-input:focus {
+  border-color: var(--color-olive-light);
+}
+
+.nevera__add-input::placeholder {
+  color: var(--color-warm-gray);
+}
+
+.nevera__add-qty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-warm-gray-light);
+  border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-3);
+  flex-shrink: 0;
+}
+
+.nevera__add-qty-val {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-brown);
+  min-width: 36px;
+  text-align: center;
+}
+
+.nevera__add-submit {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-family: var(--font-body);
+  color: var(--color-white);
+  background-color: var(--color-olive);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast);
+}
+
+.nevera__add-submit:hover {
+  background-color: var(--color-olive-dark);
+}
+
+.nevera__add-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-warm-gray);
+  border-radius: var(--radius-full);
+  padding: 0;
+  flex-shrink: 0;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.nevera__add-cancel:hover {
+  color: var(--color-terracotta);
+  background-color: rgba(189, 89, 49, 0.08);
+}
+
+/* ── Tabla de productos ── */
+.nevera__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+/* Cabeceras */
+.nevera__th {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-warm-gray);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0 var(--space-3) var(--space-2) var(--space-3);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-olive-light);
+}
+
+.nevera__th--nombre {
+  text-align: left;
+  padding-left: 0;
+  width: 100%; /* absorbe todo el espacio sobrante */
+}
+
+.nevera__th--qty {
+  text-align: center;
+}
+
+.nevera__th--btns {
+  padding-right: 0;
 }
 
 /* ── Fila de producto ── */
 .producto {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  gap: var(--space-4);
+  border-bottom: 1px solid var(--color-warm-gray-light);
   transition: background-color var(--transition-fast);
 }
 
-.producto:not(:last-child) {
-  border-bottom: 1px solid var(--color-warm-gray-light);
+.producto:last-child {
+  border-bottom: none;
 }
 
 .producto:hover {
   background-color: rgba(168, 166, 70, 0.07);
 }
 
+/* Celda: nombre + categoría */
 .producto__info {
+  padding: var(--space-3) var(--space-3) var(--space-3) 0;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  flex: 1;
-  min-width: 0;
+  gap: var(--space-2);
 }
 
 .producto__nombre {
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-brown);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* sin white-space: nowrap → puede partir línea con fuentes grandes */
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .producto__categoria {
@@ -173,17 +366,18 @@
   padding: 2px 8px;
   border-radius: var(--radius-full);
   white-space: nowrap;
-}
-
-.producto__acciones {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   flex-shrink: 0;
 }
 
+/* Celda: contador de unidades */
+.producto__cantidad-cell {
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+  white-space: nowrap;
+}
+
 .producto__cantidad {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   background-color: var(--color-cream);
@@ -196,14 +390,28 @@
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-brown);
-  min-width: 32px;
+  min-width: 24px;
   text-align: center;
 }
 
-.producto__unidad {
-  font-size: var(--text-xs);
-  color: var(--color-warm-gray);
-  font-weight: 400;
+.producto__qty-readonly {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-brown);
+  display: block;
+  text-align: center;
+}
+
+/* Celda: botones de acción */
+.producto__acciones-cell {
+  padding: var(--space-2) 0 var(--space-2) var(--space-2);
+  white-space: nowrap;
+}
+
+.producto__acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 /* ── Botones de acción ── */
@@ -226,7 +434,6 @@
 .producto__btn--qty {
   width: 22px;
   height: 22px;
-  color: var(--color-brown-mid);
 }
 
 .producto__btn--qty:hover {
@@ -243,94 +450,9 @@
   background-color: rgba(189, 89, 49, 0.08);
 }
 
-/* ── Badges de caducidad ── */
-.badge {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.badge--red {
-  background-color: rgba(220, 38, 38, 0.1);
-  color: #dc2626;
-}
-
-.badge--orange {
-  background-color: rgba(234, 88, 12, 0.1);
-  color: #ea580c;
-}
-
-.badge--amber {
-  background-color: rgba(217, 119, 6, 0.1);
-  color: #d97706;
-}
-
-/* ── Aside: caducan pronto ── */
-.nevera__expiring {
-  width: 260px;
-  flex-shrink: 0;
-  background-color: var(--color-white);
-  border-left: 1px solid var(--color-warm-gray-light);
-  padding: var(--space-5) var(--space-5);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-warm-gray-light) transparent;
-}
-
-.nevera__expiring::-webkit-scrollbar { width: 4px; }
-.nevera__expiring::-webkit-scrollbar-track { background: transparent; }
-.nevera__expiring::-webkit-scrollbar-thumb { background-color: var(--color-warm-gray-light); border-radius: 9999px; }
-
-.nevera__expiring .nevera__section-title {
-  color: var(--color-terracotta);
-  flex-shrink: 0;
-}
-
-.nevera__expiring-empty {
-  font-size: var(--text-sm);
-  color: var(--color-warm-gray);
-  margin: 0;
-}
-
-.nevera__expiring-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.expiring-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background-color: var(--color-cream);
-}
-
-.expiring-item__nombre {
-  font-size: var(--text-sm);
-  color: var(--color-brown);
-  font-weight: 500;
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 /* ── Mobile / tablet (< 1024px) ── */
 @media (max-width: 1023px) {
-  /* La página sigue fija, sin scroll */
   .nevera__body {
     overflow: hidden;
     flex-direction: column;
@@ -341,9 +463,9 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    height: 56px;
+    min-height: 56px;
     box-sizing: border-box;
-    padding: 0 var(--space-5);
+    padding: var(--space-2) var(--space-5);
     background-color: var(--color-white);
     border-bottom: 1px solid var(--color-warm-gray-light);
     flex-shrink: 0;
@@ -380,7 +502,7 @@
     height: clamp(18px, 4.5vw, 22px);
   }
 
-  /* Nav inline: colapsada por defecto, se expande hacia la izquierda */
+  /* Nav inline: colapsada por defecto */
   .nevera__mobile-nav {
     display: flex;
     align-items: center;
@@ -394,7 +516,6 @@
   }
 
   .nevera__mobile-nav--open {
-    /* Reserva espacio suficiente para logo + título + botón X */
     max-width: min(360px, calc(100vw - 190px));
   }
 
@@ -449,50 +570,25 @@
     overflow: hidden;
   }
 
-  /* Split en columna, distribuye el espacio */
-  .nevera__split {
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  /* Caducan pronto: altura fija, no scrolleable */
-  .nevera__expiring {
-    width: 100%;
-    flex: 0 0 auto;
-    border-left: none;
-    border-bottom: 1px solid var(--color-warm-gray-light);
-    overflow: hidden;
-    padding: var(--space-3) var(--space-5);
-    gap: var(--space-3);
-  }
-
-  .nevera__expiring-list {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-2);
-  }
-
-  /* Lista de productos: ocupa el resto y scrollea internamente */
+  /* Lista: ocupa todo y scrollea internamente */
   .nevera__list {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: var(--space-3) var(--space-5) var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-5);
   }
 }
 
-@media (max-width: 540px) {
-  /* Oculta el título para dejar más espacio a los links del nav */
-  .nevera__mobile-title {
-    display: none;
-  }
+.nevera__mobile-header--nav-open .nevera__mobile-title {
+  display: none;
+}
 
-  /* Ahora que no hay título, el nav puede ocupar hasta el viewport menos logo+botón */
+@media (max-width: 540px) {
+
   .nevera__mobile-nav--open {
     max-width: calc(100vw - 80px);
   }
 
-  /* Nav mobile: solo iconos en teléfonos — libera espacio para el botón X */
   .mobile-nav__link {
     padding: 0 clamp(4px, 1.2vw, 8px);
     gap: 0;
@@ -508,12 +604,17 @@
   }
 }
 
-@media (max-width: 479px) {
-  .nevera__expiring-list {
-    grid-template-columns: 1fr;
-  }
-
+/* En pantallas muy pequeñas oculta la categoría para dar espacio al nombre */
+@media (max-width: 400px) {
   .producto__categoria {
     display: none;
+  }
+
+  .nevera__list {
+    padding: var(--space-3) var(--space-3) var(--space-4);
+  }
+
+  .producto__cantidad-cell {
+    padding: var(--space-2) var(--space-2);
   }
 }

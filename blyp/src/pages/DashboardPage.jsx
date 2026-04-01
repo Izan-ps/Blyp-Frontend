@@ -1,7 +1,13 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { UserCircle, Refrigerator, ClipboardList, Wallet, ChefHat, Lock, MessageSquare } from 'lucide-react';
+import { UserCircle, Refrigerator, ClipboardList, Wallet, ChefHat, Lock, MessageSquare, ChevronRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './DashboardPage.css';
+
+const HOY = new Date('2026-03-28T00:00:00');
+function diasDesdeHoy(fechaStr) {
+  return Math.floor((HOY - new Date(fechaStr + 'T00:00:00')) / 86400000);
+}
 
 const CARDS = [
   {
@@ -43,21 +49,27 @@ export default function DashboardPage() {
   const isPro = user?.isPro ?? false;
   const name = user?.name ?? 'Usuario';
 
+  const [filtro, setFiltro] = useState('recientes');
+
   // Mensajes de ejemplo — se sustituirán por llamadas al servidor
-  const mensajes = [
-    { id: 1,  texto: 'El yogur caduca mañana.',                    tipo: 'aviso' },
-    { id: 2,  texto: 'Añadiste 3 productos nuevos.',                tipo: 'info'  },
-    { id: 3,  texto: 'Tu lista de la compra está lista.',           tipo: 'ok'    },
-    { id: 4,  texto: 'La leche caduca en 2 días.',                  tipo: 'aviso' },
-    { id: 5,  texto: 'Sincronización completada correctamente.',     tipo: 'ok'    },
-    { id: 6,  texto: 'Tienes 5 productos sin categoría.',           tipo: 'info'  },
-    { id: 7,  texto: 'Los huevos caducan el domingo.',              tipo: 'aviso' },
-    { id: 8,  texto: 'Receta sugerida: tortilla de patatas.',       tipo: 'info'  },
-    { id: 9,  texto: 'Se eliminaron 2 productos caducados.',        tipo: 'ok'    },
-    { id: 10, texto: 'Actualiza tu lista antes de ir al súper.',    tipo: 'info'  },
-    { id: 11, texto: 'El queso fresco caduca hoy.',                 tipo: 'aviso' },
-    { id: 12, texto: 'Blyp ha analizado tu nevera con éxito.',      tipo: 'ok'    },
+  const todosMensajes = [
+    { id: 1,  texto: 'Tienes 3 productos con poco stock.',          tipo: 'aviso', fecha: '2026-03-28' },
+    { id: 2,  texto: 'Añadiste 3 productos nuevos.',                tipo: 'info',  fecha: '2026-03-28' },
+    { id: 3,  texto: 'Tu lista de la compra está lista.',           tipo: 'ok',    fecha: '2026-03-27' },
+    { id: 4,  texto: 'Hay 2 productos sin categoría en tu nevera.', tipo: 'aviso', fecha: '2026-03-27' },
+    { id: 5,  texto: 'Sincronización completada correctamente.',    tipo: 'ok',    fecha: '2026-03-26' },
+    { id: 6,  texto: 'Tienes 5 productos sin categoría.',           tipo: 'info',  fecha: '2026-03-25' },
+    { id: 7,  texto: 'Nueva lista compartida contigo.',             tipo: 'aviso', fecha: '2026-03-24' },
+    { id: 8,  texto: 'Receta sugerida: tortilla de patatas.',       tipo: 'info',  fecha: '2026-03-10' },
+    { id: 9,  texto: 'Se vaciaron 2 productos de tu nevera.',       tipo: 'ok',    fecha: '2026-03-08' },
+    { id: 10, texto: 'Actualiza tu lista antes de ir al súper.',    tipo: 'info',  fecha: '2026-03-05' },
+    { id: 11, texto: 'Stock bajo: solo queda 1 ud de mantequilla.', tipo: 'aviso', fecha: '2026-02-20' },
+    { id: 12, texto: 'Blyp ha analizado tu nevera con éxito.',      tipo: 'ok',    fecha: '2026-02-14' },
   ];
+
+  const mensajes = filtro === 'recientes'
+    ? todosMensajes.filter(m => diasDesdeHoy(m.fecha) <= 7)
+    : todosMensajes;
 
   return (
     <div className="dashboard">
@@ -80,52 +92,58 @@ export default function DashboardPage() {
           <Link to="/configuracion" className="mobile__config-link">Configuración</Link>
         </div>
 
-        {/* Mensajes */}
-        <section className="mobile__messages-section">
-          <div className="aside__section-header">
-            <MessageSquare className="aside__section-icon" strokeWidth={1.5} />
-            <span>Mensajes</span>
-          </div>
-          <ul className="mobile__messages">
-            {mensajes.map((m) => (
-              <li key={m.id} className={`aside__msg aside__msg--${m.tipo}`}>
-                {m.texto}
-              </li>
-            ))}
-          </ul>
-        </section>
+          {/* Área scrolleable — reparte espacio sobrante igual arriba y abajo */}
+        <div className="mobile__scroll-area">
+        <nav className="mobile__navlist">
+          {/* Mensajes */}
+          <Link to="/mensajes" className="mobile__nav-card mobile__nav-card--terracotta">
+            <div className="mobile__nav-card__icon">
+              <MessageSquare size={22} strokeWidth={1.5} />
+            </div>
+            <div className="mobile__nav-card__info">
+              <span className="mobile__nav-card__title">Mensajes</span>
+              <span className="mobile__nav-card__sub">{mensajes.length} mensajes recientes</span>
+            </div>
+            {mensajes.filter(m => m.tipo === 'aviso').length > 0 && (
+              <span className="mobile__nav-card__badge">
+                {mensajes.filter(m => m.tipo === 'aviso').length}
+              </span>
+            )}
+            <ChevronRight size={16} strokeWidth={1.5} className="mobile__nav-card__chevron" />
+          </Link>
 
-        {/* Tarjetas */}
-        <main className="mobile__cards">
-          <div className="dashboard__grid">
-            {CARDS.map(({ id, title, icon: Icon, description, to, pro }) => {
-              const locked = pro && !isPro;
+          {/* Secciones principales */}
+          {CARDS.map(({ id, title, icon: Icon, description, to, pro }) => {
+            const locked = pro && !isPro;
+            if (locked) {
               return (
-                <div key={id} className={`dash-card ${locked ? 'dash-card--locked' : ''}`}>
-                  <div className="dash-card__body">
-                    <div className="dash-card__icon-wrap">
-                      <Icon className="dash-card__icon" strokeWidth={1.5} />
-                    </div>
-                    <h2 className="dash-card__title">{title}</h2>
-                    <p className="dash-card__desc">{description}</p>
-                    {!locked && (
-                      <Link to={to} className="dash-card__link btn-primary">Abrir</Link>
-                    )}
+                <div key={id} className="mobile__nav-card mobile__nav-card--locked">
+                  <div className="mobile__nav-card__icon">
+                    <Icon size={22} strokeWidth={1.5} />
                   </div>
-                  {locked && (
-                    <div className="dash-card__overlay">
-                      <Lock className="dash-card__lock" strokeWidth={1.5} />
-                      <p className="dash-card__overlay-msg">
-                        Hazte <strong>Pro</strong> para desbloquear {title}
-                      </p>
-                      <Link to="/pro" className="btn-primary dash-card__upgrade">Ver planes</Link>
-                    </div>
-                  )}
+                  <div className="mobile__nav-card__info">
+                    <span className="mobile__nav-card__title">{title}</span>
+                    <span className="mobile__nav-card__sub">{description}</span>
+                  </div>
+                  <Lock size={16} strokeWidth={1.5} className="mobile__nav-card__lock-icon" />
                 </div>
               );
-            })}
-          </div>
-        </main>
+            }
+            return (
+              <Link key={id} to={to} className="mobile__nav-card">
+                <div className="mobile__nav-card__icon">
+                  <Icon size={22} strokeWidth={1.5} />
+                </div>
+                <div className="mobile__nav-card__info">
+                  <span className="mobile__nav-card__title">{title}</span>
+                  <span className="mobile__nav-card__sub">{description}</span>
+                </div>
+                <ChevronRight size={16} strokeWidth={1.5} className="mobile__nav-card__chevron" />
+              </Link>
+            );
+          })}
+        </nav>
+        </div>{/* fin mobile__scroll-area */}
 
       </div>
 
@@ -192,6 +210,21 @@ export default function DashboardPage() {
             <div className="aside__section-header">
               <MessageSquare className="aside__section-icon" strokeWidth={1.5} />
               <span>Mensajes</span>
+            </div>
+
+            <div className="aside__filter">
+              <button
+                className={`aside__filter-btn${filtro === 'recientes' ? ' aside__filter-btn--active' : ''}`}
+                onClick={() => setFiltro('recientes')}
+              >
+                7 días
+              </button>
+              <button
+                className={`aside__filter-btn${filtro === 'historico' ? ' aside__filter-btn--active' : ''}`}
+                onClick={() => setFiltro('historico')}
+              >
+                Histórico
+              </button>
             </div>
 
             <ul className="aside__messages">

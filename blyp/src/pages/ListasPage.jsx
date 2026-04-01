@@ -1,0 +1,438 @@
+import { useState } from 'react';
+import { NavLink } from 'react-router-dom';
+import {
+  ClipboardList, Plus, Minus, Trash2, Pencil, Check, ChevronDown,
+  ChevronRight, Zap, Bookmark, ArrowLeft,
+  Menu, X, Home, Refrigerator, Wallet, ChefHat, UserCircle, Lock,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import AppNav from '../components/AppNav';
+import Footer from '../components/Footer';
+import './ListasPage.css';
+
+const MOBILE_NAV = [
+  { to: '/dashboard', icon: Home,          label: 'Inicio'   },
+  { to: '/nevera',    icon: Refrigerator,  label: 'Nevera'   },
+  { to: '/listas',    icon: ClipboardList, label: 'Listas'   },
+  { to: '/gastos',    icon: Wallet,        label: 'Gastos',  pro: true },
+  { to: '/recetas',   icon: ChefHat,       label: 'Recetas', pro: true },
+  { to: '/cuenta',    icon: UserCircle,    label: 'Cuenta'   },
+];
+
+const HUB_CARDS = [
+  { id: 'guardadas', title: 'Mis listas guardadas', icon: Bookmark,      description: 'Accede y gestiona tus listas guardadas.' },
+  { id: 'auto',      title: 'Lista automática',     icon: Zap,           description: 'Lista generada automáticamente según tu nevera.' },
+  { id: 'nueva',     title: 'Crear mi lista',       icon: Plus,          description: 'Crea una nueva lista personalizada.' },
+];
+
+const LISTA_AUTO_INICIAL = [
+  { id: 1, nombre: 'Leche entera',   cantidad: 2 },
+  { id: 2, nombre: 'Pan de molde',   cantidad: 1 },
+  { id: 3, nombre: 'Huevos',         cantidad: 12 },
+  { id: 4, nombre: 'Tomates cherry', cantidad: 1 },
+  { id: 5, nombre: 'Yogur natural',  cantidad: 4 },
+];
+
+const LISTAS_GUARDADAS_INICIAL = [
+  { id: 1, nombre: 'Compra semanal', items: [
+    { id: 101, nombre: 'Pasta',        cantidad: 2 },
+    { id: 102, nombre: 'Tomate frito', cantidad: 3 },
+    { id: 103, nombre: 'Aceite',       cantidad: 1 },
+  ]},
+  { id: 2, nombre: 'Desayunos', items: [
+    { id: 201, nombre: 'Leche',        cantidad: 2 },
+    { id: 202, nombre: 'Cereales',     cantidad: 1 },
+    { id: 203, nombre: 'Mantequilla',  cantidad: 1 },
+  ]},
+];
+
+let nextGuardadaId = 10;
+let nextItemId     = 1000;
+
+function ItemRow({ item, onSumar, onRestar, onEliminar }) {
+  return (
+    <div className="listas-item">
+      <span className="listas-item__nombre">{item.nombre}</span>
+      <div className="listas-item__acciones">
+        <button className="listas-item__btn listas-item__btn--qty" onClick={() => onRestar(item.id)} aria-label="Restar"><Minus size={12} strokeWidth={2.5} /></button>
+        <span className="listas-item__qty">{item.cantidad} {item.cantidad === 1 ? 'ud' : 'uds'}</span>
+        <button className="listas-item__btn listas-item__btn--qty" onClick={() => onSumar(item.id)} aria-label="Sumar"><Plus size={12} strokeWidth={2.5} /></button>
+        <button className="listas-item__btn listas-item__btn--delete" onClick={() => onEliminar(item.id)} aria-label="Eliminar"><Trash2 size={14} strokeWidth={1.5} /></button>
+      </div>
+    </div>
+  );
+}
+
+export default function ListasPage() {
+  const { user } = useAuth();
+  const isPro = user?.isPro ?? false;
+
+  // view: null | 'guardadas' | 'auto' | 'nueva' | { id: number }
+  const [view, setView]   = useState(null);
+  const [navOpen, setNavOpen] = useState(false);
+
+  // ── Datos ────────────────────────────────────────────────────────
+  const [listaAuto, setListaAuto]             = useState(LISTA_AUTO_INICIAL);
+  const [listasGuardadas, setListasGuardadas] = useState(LISTAS_GUARDADAS_INICIAL);
+
+  // ── Estado del editor (compartido entre auto / nueva / saved) ────
+  // Para auto: editorItems refleja listaAuto en tiempo real
+  // Para nueva y saved: editorItems es una copia local que se confirma al guardar
+  const [editorItems, setEditorItems]   = useState([]);
+  const [editorNombre, setEditorNombre] = useState('');
+  const [editorError, setEditorError]   = useState('');
+
+  // Formulario añadir ítem (compartido)
+  const [addOpen, setAddOpen]         = useState(false);
+  const [addNombre, setAddNombre]     = useState('');
+  const [addCantidad, setAddCantidad] = useState(1);
+
+  // Edición de nombre en listas guardadas (vista guardadas)
+  const [editingId, setEditingId]         = useState(null);
+  const [editingNombre, setEditingNombre] = useState('');
+  const [editError, setEditError]         = useState('');
+  const [expandedId, setExpandedId]       = useState(null);
+
+  // ── Helpers de vista ─────────────────────────────────────────────
+  const isSavedEdit = view && typeof view === 'object' && view.id;
+  const isEditor    = view === 'auto' || view === 'nueva' || isSavedEdit;
+
+  function openEditor(mode) {
+    setAddOpen(false); setAddNombre(''); setAddCantidad(1); setEditorError('');
+    if (mode === 'auto') {
+      setView('auto');
+    } else if (mode === 'nueva') {
+      setEditorItems([]); setEditorNombre('');
+      setView('nueva');
+    } else {
+      // mode es una lista guardada
+      setEditorItems(mode.items.map(i => ({ ...i })));
+      setEditorNombre(mode.nombre);
+      setView({ id: mode.id });
+    }
+  }
+
+  function goBack() {
+    setView(isSavedEdit ? 'guardadas' : null);
+  }
+
+  // ── Operaciones del editor ───────────────────────────────────────
+  function editorSumar(id) {
+    if (view === 'auto') {
+      setListaAuto(p => p.map(i => i.id === id ? { ...i, cantidad: i.cantidad + 1 } : i));
+    } else {
+      setEditorItems(p => p.map(i => i.id === id ? { ...i, cantidad: i.cantidad + 1 } : i));
+    }
+  }
+
+  function editorRestar(id) {
+    if (view === 'auto') {
+      setListaAuto(p => p.map(i => i.id === id && i.cantidad > 1 ? { ...i, cantidad: i.cantidad - 1 } : i));
+    } else {
+      setEditorItems(p => p.map(i => i.id === id && i.cantidad > 1 ? { ...i, cantidad: i.cantidad - 1 } : i));
+    }
+  }
+
+  function editorEliminar(id) {
+    if (view === 'auto') {
+      setListaAuto(p => p.filter(i => i.id !== id));
+    } else {
+      setEditorItems(p => p.filter(i => i.id !== id));
+    }
+  }
+
+  function handleAddItem(e) {
+    e.preventDefault();
+    const nombre = addNombre.trim();
+    if (!nombre) return;
+    const newItem = { id: nextItemId++, nombre, cantidad: addCantidad };
+    if (view === 'auto') {
+      setListaAuto(p => [...p, newItem]);
+    } else {
+      setEditorItems(p => [...p, newItem]);
+    }
+    setAddNombre(''); setAddCantidad(1); setAddOpen(false);
+  }
+
+  function handleSaveEditor() {
+    const nombre = editorNombre.trim();
+    if (view === 'nueva') {
+      if (!nombre) { setEditorError('El nombre no puede estar vacío'); return; }
+      const dup = listasGuardadas.some(l => l.nombre.toLowerCase() === nombre.toLowerCase())
+        || nombre.toLowerCase() === 'lista automática';
+      if (dup) { setEditorError('Ya existe una lista con ese nombre'); return; }
+      setListasGuardadas(p => [...p, { id: nextGuardadaId++, nombre, items: editorItems }]);
+      setView('guardadas');
+    } else if (isSavedEdit) {
+      if (!nombre) { setEditorError('El nombre no puede estar vacío'); return; }
+      const dup = listasGuardadas.some(l => l.id !== view.id && l.nombre.toLowerCase() === nombre.toLowerCase());
+      if (dup) { setEditorError('Ya existe una lista con ese nombre'); return; }
+      setListasGuardadas(p => p.map(l => l.id === view.id ? { ...l, nombre, items: editorItems } : l));
+      setView('guardadas');
+    }
+  }
+
+  // ── Operaciones en vista guardadas ───────────────────────────────
+  function eliminarLista(id) {
+    setListasGuardadas(p => p.filter(l => l.id !== id));
+    if (expandedId === id) setExpandedId(null);
+  }
+
+  function confirmEdit(id) {
+    const nombre = editingNombre.trim();
+    if (!nombre) return;
+    const dup = listasGuardadas.some(l => l.id !== id && l.nombre.toLowerCase() === nombre.toLowerCase());
+    if (dup) { setEditError('Ya existe una lista con ese nombre'); return; }
+    setListasGuardadas(p => p.map(l => l.id === id ? { ...l, nombre } : l));
+    setEditingId(null); setEditError('');
+  }
+
+  // ── Títulos y datos actuales ─────────────────────────────────────
+  const viewTitle = view === 'guardadas' ? 'Mis listas guardadas'
+    : view === 'auto'  ? 'Lista automática'
+    : view === 'nueva' ? 'Crear mi lista'
+    : isSavedEdit      ? (listasGuardadas.find(l => l.id === view.id)?.nombre ?? 'Editar lista')
+    : 'Mis Listas';
+
+  const currentItems = view === 'auto' ? listaAuto : editorItems;
+
+  return (
+    <div className="listas">
+
+      {/* ── Header mobile ── */}
+      <div className={`listas__mobile-header${navOpen ? ' listas__mobile-header--nav-open' : ''}`}>
+        {view ? (
+          <button className="listas__back-btn" onClick={goBack} aria-label="Volver">
+            <ArrowLeft size={18} strokeWidth={1.5} />
+          </button>
+        ) : (
+          <img src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'} alt="Blyp" className="listas__mobile-logo" />
+        )}
+        <span className="listas__mobile-title">{viewTitle}</span>
+        <nav className={`listas__mobile-nav ${navOpen ? 'listas__mobile-nav--open' : ''}`}>
+          {MOBILE_NAV.map(({ to, icon: Icon, label, pro }) => {
+            const locked = pro && !isPro;
+            return (
+              <NavLink key={to} to={to}
+                className={({ isActive }) =>
+                  `mobile-nav__link ${isActive ? 'mobile-nav__link--active' : ''} ${locked ? 'mobile-nav__link--locked' : ''}`
+                }
+                onClick={locked ? e => e.preventDefault() : () => setNavOpen(false)}
+              >
+                <Icon size={16} strokeWidth={1.5} />
+                <span>{label}</span>
+                {locked && <Lock size={10} className="mobile-nav__lock" />}
+              </NavLink>
+            );
+          })}
+        </nav>
+        <button className="listas__mobile-hamburger" onClick={() => setNavOpen(v => !v)} aria-label={navOpen ? 'Cerrar navegación' : 'Abrir navegación'}>
+          {navOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
+        </button>
+      </div>
+
+      {/* ── Cuerpo ── */}
+      <div className="listas__body">
+        <AppNav isOpen={navOpen} onClose={() => setNavOpen(false)} />
+
+        <div className="listas__content">
+
+          {/* ══ HUB ══ */}
+          {!view && (
+            <>
+              <header className="listas__header">
+                <div className="listas__header-title">
+                  <ClipboardList size={28} strokeWidth={1.5} className="listas__header-icon" />
+                  <h1>Mis Listas</h1>
+                </div>
+              </header>
+              <main className="listas__hub-main">
+                <div className="listas__hub-grid">
+                  {HUB_CARDS.map(({ id, title, icon: Icon, description }) => (
+                    <button key={id} className="listas-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : setView('guardadas')}>
+                      <div className="listas-card__icon-wrap"><Icon className="listas-card__icon" strokeWidth={1.5} /></div>
+                      <h2 className="listas-card__title">{title}</h2>
+                      <p className="listas-card__desc">{description}</p>
+                    </button>
+                  ))}
+                </div>
+              </main>
+              <div className="listas__hub-mobile">
+                {HUB_CARDS.map(({ id, title, icon: Icon, description }) => (
+                  <button key={id} className="listas-nav-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : setView('guardadas')}>
+                    <div className="listas-nav-card__icon"><Icon size={22} strokeWidth={1.5} /></div>
+                    <div className="listas-nav-card__info">
+                      <span className="listas-nav-card__title">{title}</span>
+                      <span className="listas-nav-card__sub">{description}</span>
+                    </div>
+                    <ChevronRight size={16} strokeWidth={1.5} className="listas-nav-card__chevron" />
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* ══ VISTA: Mis listas guardadas ══ */}
+          {view === 'guardadas' && (
+            <>
+              <header className="listas__header">
+                <div className="listas__header-title">
+                  <button className="listas__desktop-back" onClick={() => setView(null)} aria-label="Volver"><ArrowLeft size={20} strokeWidth={1.5} /></button>
+                  <Bookmark size={24} strokeWidth={1.5} className="listas__header-icon" />
+                  <h1>Mis listas guardadas</h1>
+                </div>
+              </header>
+              <div className="listas__view-body">
+
+                {/* Auto list — solo expandible, sin edición desde aquí */}
+                <div className="saved-lista saved-lista--auto">
+                  <div className="saved-lista__top">
+                    <div className="saved-lista__name-row">
+                      <Zap size={13} strokeWidth={2} className="saved-lista__auto-icon" />
+                      <span className="saved-lista__nombre">Lista automática</span>
+                      <span className="saved-lista__badge">Auto</span>
+                    </div>
+                    <button className="saved-lista__expand-btn" onClick={() => setExpandedId(p => p === 'auto' ? null : 'auto')}>
+                      <ChevronDown size={14} strokeWidth={2} className={`saved-lista__chevron${expandedId === 'auto' ? ' saved-lista__chevron--open' : ''}`} />
+                    </button>
+                  </div>
+                  <span className="saved-lista__meta">{listaAuto.length} productos · se actualiza automáticamente</span>
+                  {expandedId === 'auto' && (
+                    <ul className="saved-lista__items">
+                      {listaAuto.map(item => (
+                        <li key={item.id} className="saved-lista__item-row">
+                          <span>{item.nombre}</span>
+                          <span className="saved-lista__item-qty">{item.cantidad} {item.cantidad === 1 ? 'ud' : 'uds'}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                {listasGuardadas.length === 0 ? (
+                  <p className="listas__view-empty">Aún no has guardado ninguna lista</p>
+                ) : listasGuardadas.map(lista => (
+                  <div key={lista.id} className="saved-lista">
+                    <div className="saved-lista__top">
+                      <div className="saved-lista__name-row">
+                        {editingId === lista.id ? (
+                          <>
+                            <input className="saved-lista__edit-input" value={editingNombre}
+                              onChange={e => { setEditingNombre(e.target.value); setEditError(''); }}
+                              onKeyDown={e => e.key === 'Enter' && confirmEdit(lista.id)} autoFocus />
+                            <button className="saved-lista__icon-btn saved-lista__icon-btn--confirm" onClick={() => confirmEdit(lista.id)}><Check size={14} strokeWidth={2.5} /></button>
+                            <button className="saved-lista__icon-btn" onClick={() => setEditingId(null)}><X size={14} strokeWidth={2} /></button>
+                          </>
+                        ) : (
+                          <>
+                            <span className="saved-lista__nombre">{lista.nombre}</span>
+                            <button className="saved-lista__icon-btn" onClick={() => { setEditingId(lista.id); setEditingNombre(lista.nombre); setEditError(''); }} title="Editar nombre"><Pencil size={13} strokeWidth={1.5} /></button>
+                            <button className="saved-lista__icon-btn saved-lista__icon-btn--delete" onClick={() => eliminarLista(lista.id)} title="Eliminar"><Trash2 size={13} strokeWidth={1.5} /></button>
+                          </>
+                        )}
+                      </div>
+                      <div className="saved-lista__right">
+                        <button className="saved-lista__btn-editar" onClick={() => openEditor(lista)}>Editar</button>
+                        <button className="saved-lista__expand-btn" onClick={() => setExpandedId(p => p === lista.id ? null : lista.id)}>
+                          <ChevronDown size={14} strokeWidth={2} className={`saved-lista__chevron${expandedId === lista.id ? ' saved-lista__chevron--open' : ''}`} />
+                        </button>
+                      </div>
+                    </div>
+                    {editError && editingId === lista.id && <span className="saved-lista__error">{editError}</span>}
+                    <span className="saved-lista__meta">{lista.items.length} productos</span>
+                    {expandedId === lista.id && (
+                      <ul className="saved-lista__items">
+                        {lista.items.map(item => (
+                          <li key={item.id} className="saved-lista__item-row">
+                            <span>{item.nombre}</span>
+                            <span className="saved-lista__item-qty">{item.cantidad} {item.cantidad === 1 ? 'ud' : 'uds'}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* ══ VISTA EDITORA (auto / nueva / saved) ══ */}
+          {isEditor && (
+            <>
+              <header className="listas__header">
+                <div className="listas__header-title">
+                  <button className="listas__desktop-back" onClick={goBack} aria-label="Volver"><ArrowLeft size={20} strokeWidth={1.5} /></button>
+                  {view === 'auto'  && <Zap      size={24} strokeWidth={1.5} className="listas__header-icon" />}
+                  {view === 'nueva' && <Plus     size={24} strokeWidth={1.5} className="listas__header-icon" />}
+                  {isSavedEdit      && <Bookmark size={24} strokeWidth={1.5} className="listas__header-icon" />}
+                  <h1>{viewTitle}</h1>
+                </div>
+              </header>
+              <div className="listas__view-body">
+                <div className="listas__editor-layout">
+
+                  {/* ── Columna izquierda: ítems ── */}
+                  <div className="listas__editor-items">
+                    <div className="listas__editor-items-scroll">
+                      {currentItems.length === 0 && !addOpen && (
+                        <p className="listas__view-empty">No hay productos en esta lista</p>
+                      )}
+                      {currentItems.map(item => (
+                        <ItemRow key={item.id} item={item} onSumar={editorSumar} onRestar={editorRestar} onEliminar={editorEliminar} />
+                      ))}
+                    </div>
+                    {addOpen ? (
+                      <form className="lista-add-form" onSubmit={handleAddItem}>
+                        <input className="lista-add-input" type="text" placeholder="Nombre del producto" value={addNombre} onChange={e => setAddNombre(e.target.value)} autoFocus />
+                        <div className="lista-add-qty">
+                          <button type="button" className="listas-item__btn listas-item__btn--qty" onClick={() => setAddCantidad(v => Math.max(1, v - 1))}><Minus size={12} strokeWidth={2.5} /></button>
+                          <span>{addCantidad} {addCantidad === 1 ? 'ud' : 'uds'}</span>
+                          <button type="button" className="listas-item__btn listas-item__btn--qty" onClick={() => setAddCantidad(v => v + 1)}><Plus size={12} strokeWidth={2.5} /></button>
+                        </div>
+                        <button type="submit" className="lista-add-submit">Añadir</button>
+                        <button type="button" className="lista-add-cancel" onClick={() => { setAddOpen(false); setAddNombre(''); setAddCantidad(1); }}><X size={15} strokeWidth={2} /></button>
+                      </form>
+                    ) : (
+                      <button className="lista-add-btn" onClick={() => setAddOpen(true)}><Plus size={14} strokeWidth={2.5} />Añadir producto</button>
+                    )}
+                  </div>
+
+                  {/* ── Columna derecha: nombre + guardar ── */}
+                  <div className="listas__editor-side">
+                    {(view === 'nueva' || isSavedEdit) ? (
+                      <>
+                        <div className="lista-nueva__name-row">
+                          <label className="lista-nueva__label">Nombre de la lista</label>
+                          <input
+                            className={`lista-nueva__name-input${editorError ? ' lista-nueva__name-input--error' : ''}`}
+                            type="text"
+                            placeholder="Nombre de la lista"
+                            value={editorNombre}
+                            onChange={e => { setEditorNombre(e.target.value); setEditorError(''); }}
+                          />
+                          {editorError && <span className="lista-nueva__error">{editorError}</span>}
+                        </div>
+                        <button className="lista-nueva__save-btn" onClick={handleSaveEditor}>
+                          {view === 'nueva' ? 'Guardar lista' : 'Guardar cambios'}
+                        </button>
+                      </>
+                    ) : (
+                      <div className="listas__editor-auto-note">
+                        <Zap size={18} strokeWidth={1.5} />
+                        <p>Los cambios en la lista automática se aplican en tiempo real y se reflejan en tus listas guardadas.</p>
+                      </div>
+                    )}
+                  </div>
+
+                </div>
+              </div>
+            </>
+          )}
+
+        </div>
+      </div>
+
+      <Footer />
+    </div>
+  );
+}

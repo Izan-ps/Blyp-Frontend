@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
-  Refrigerator, Plus, Minus, Trash2, ShoppingCart, AlertTriangle,
+  Refrigerator, Plus, Minus, Trash2, ShoppingCart,
   Menu, X, Home, ClipboardList, Wallet, ChefHat, UserCircle, Lock,
+  ArrowUp, ArrowDown, ChevronsUpDown,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AppNav from '../components/AppNav';
@@ -10,56 +11,60 @@ import Footer from '../components/Footer';
 import './NeveraPage.css';
 
 const MOBILE_NAV = [
-  { to: '/dashboard', icon: Home, label: 'Inicio'   },
-  { to: '/nevera',    icon: Refrigerator,    label: 'Nevera'   },
-  { to: '/listas',    icon: ClipboardList,   label: 'Listas'   },
-  { to: '/gastos',    icon: Wallet,          label: 'Gastos',  pro: true },
-  { to: '/recetas',   icon: ChefHat,         label: 'Recetas', pro: true },
-  { to: '/cuenta',    icon: UserCircle,      label: 'Cuenta'   },
+  { to: '/dashboard', icon: Home,          label: 'Inicio'   },
+  { to: '/nevera',    icon: Refrigerator,  label: 'Nevera'   },
+  { to: '/listas',    icon: ClipboardList, label: 'Listas'   },
+  { to: '/gastos',    icon: Wallet,        label: 'Gastos',  pro: true },
+  { to: '/recetas',   icon: ChefHat,       label: 'Recetas', pro: true },
+  { to: '/cuenta',    icon: UserCircle,    label: 'Cuenta'   },
 ];
 
 // ── Datos de ejemplo — se sustituirán por llamadas al servidor ──
 const PRODUCTOS_INICIALES = [
-  { id: 1,  nombre: 'Leche entera',     cantidad: 2,  unidad: 'ud', caducidad: '2026-03-28', categoria: 'Lácteos'  },
-  { id: 2,  nombre: 'Yogur natural',    cantidad: 4,  unidad: 'ud', caducidad: '2026-03-29', categoria: 'Lácteos'  },
-  { id: 3,  nombre: 'Queso fresco',     cantidad: 1,  unidad: 'ud', caducidad: '2026-03-27', categoria: 'Lácteos'  },
-  { id: 4,  nombre: 'Huevos',           cantidad: 6,  unidad: 'ud', caducidad: '2026-04-05', categoria: 'Huevos'   },
-  { id: 5,  nombre: 'Pechuga de pollo', cantidad: 2,  unidad: 'ud', caducidad: '2026-03-30', categoria: 'Carne'    },
-  { id: 6,  nombre: 'Salmón ahumado',   cantidad: 2,  unidad: 'ud', caducidad: '2026-03-29', categoria: 'Pescado'  },
-  { id: 7,  nombre: 'Lechuga romana',   cantidad: 1,  unidad: 'ud', caducidad: '2026-04-02', categoria: 'Verduras' },
-  { id: 8,  nombre: 'Tomates cherry',   cantidad: 12, unidad: 'ud', caducidad: '2026-04-04', categoria: 'Verduras' },
-  { id: 9,  nombre: 'Zanahoria',        cantidad: 3,  unidad: 'ud', caducidad: '2026-04-10', categoria: 'Verduras' },
-  { id: 10, nombre: 'Mantequilla',      cantidad: 1,  unidad: 'ud', caducidad: '2026-04-15', categoria: 'Lácteos'  },
-  { id: 11, nombre: 'Zumo de naranja',  cantidad: 2,  unidad: 'ud', caducidad: '2026-04-01', categoria: 'Bebidas'  },
-  { id: 12, nombre: 'Cerveza',          cantidad: 6,  unidad: 'ud', caducidad: '2026-06-01', categoria: 'Bebidas'  },
+  { id: 1,  nombre: 'Leche entera',     cantidad: 2,  caducidad: '2026-03-28', categoria: 'Lácteos'  },
+  { id: 2,  nombre: 'Yogur natural',    cantidad: 4,  caducidad: '2026-03-29', categoria: 'Lácteos'  },
+  { id: 3,  nombre: 'Queso fresco',     cantidad: 1,  caducidad: '2026-03-27', categoria: 'Lácteos'  },
+  { id: 4,  nombre: 'Huevos',           cantidad: 6,  caducidad: '2026-04-05', categoria: 'Huevos'   },
+  { id: 5,  nombre: 'Pechuga de pollo', cantidad: 2,  caducidad: '2026-03-30', categoria: 'Carne'    },
+  { id: 6,  nombre: 'Salmón ahumado',   cantidad: 2,  caducidad: '2026-03-29', categoria: 'Pescado'  },
+  { id: 7,  nombre: 'Lechuga romana',   cantidad: 1,  caducidad: '2026-04-02', categoria: 'Verduras' },
+  { id: 8,  nombre: 'Tomates cherry',   cantidad: 12, caducidad: '2026-04-04', categoria: 'Verduras' },
+  { id: 9,  nombre: 'Zanahoria',        cantidad: 3,  caducidad: '2026-04-10', categoria: 'Verduras' },
+  { id: 10, nombre: 'Mantequilla',      cantidad: 1,  caducidad: '2026-04-15', categoria: 'Lácteos'  },
+  { id: 11, nombre: 'Zumo de naranja',  cantidad: 2,  caducidad: '2026-04-01', categoria: 'Bebidas'  },
+  { id: 12, nombre: 'Cerveza',          cantidad: 6,  caducidad: '2026-06-01', categoria: 'Bebidas'  },
 ];
-
-const DIAS_PRONTO = 3;
-
-function diasRestantes(fechaStr) {
-  const hoy  = new Date(); hoy.setHours(0, 0, 0, 0);
-  const cad  = new Date(fechaStr);
-  return Math.ceil((cad - hoy) / (1000 * 60 * 60 * 24));
-}
-
-function badgeCaducidad(dias) {
-  if (dias < 0)  return { texto: 'Caducado',    clase: 'badge--red'    };
-  if (dias === 0) return { texto: 'Hoy',         clase: 'badge--red'    };
-  if (dias === 1) return { texto: '1 día',       clase: 'badge--orange' };
-  if (dias <= 3)  return { texto: `${dias} días`, clase: 'badge--amber' };
-  return null;
-}
 
 export default function NeveraPage() {
   const { user } = useAuth();
-  const isPro  = user?.isPro ?? false;
+  const isPro = user?.isPro ?? false;
 
   const [productos, setProductos] = useState(PRODUCTOS_INICIALES);
   const [navOpen, setNavOpen] = useState(false);
+  const [sortDir, setSortDir]   = useState(null);     // null | 'asc' | 'desc'
+  const [editMode, setEditMode] = useState(false);
+  const [addOpen, setAddOpen]   = useState(false);
+  const [addNombre, setAddNombre]   = useState('');
+  const [addCantidad, setAddCantidad] = useState(1);
 
-  const caducando = productos
-    .filter(p => diasRestantes(p.caducidad) <= DIAS_PRONTO)
-    .sort((a, b) => diasRestantes(a.caducidad) - diasRestantes(b.caducidad));
+  function handleAñadir() {
+    if (!addNombre.trim()) return;
+    setProductos(prev => [
+      ...prev,
+      { id: Date.now(), nombre: addNombre.trim(), cantidad: addCantidad, caducidad: '', categoria: '' },
+    ]);
+    setAddNombre('');
+    setAddCantidad(1);
+    setAddOpen(false);
+  }
+
+  function toggleSort() {
+    setSortDir(prev => prev === null ? 'asc' : prev === 'asc' ? 'desc' : null);
+  }
+
+  const sortedProductos = sortDir
+    ? [...productos].sort((a, b) => sortDir === 'asc' ? a.cantidad - b.cantidad : b.cantidad - a.cantidad)
+    : productos;
 
   function sumar(id) {
     setProductos(prev => prev.map(p => p.id === id ? { ...p, cantidad: p.cantidad + 1 } : p));
@@ -74,15 +79,16 @@ export default function NeveraPage() {
   }
 
   function añadirALista(producto) {
-    // Placeholder — conectar con el servidor
     console.log('Añadir a lista:', producto.nombre);
   }
+
+  const SortIcon = sortDir === 'asc' ? ArrowUp : sortDir === 'desc' ? ArrowDown : ChevronsUpDown;
 
   return (
     <div className="nevera">
 
       {/* ── Header mobile ── */}
-      <div className="nevera__mobile-header">
+      <div className={`nevera__mobile-header${navOpen ? ' nevera__mobile-header--nav-open' : ''}`}>
         <img
           src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'}
           alt="Blyp"
@@ -134,36 +140,85 @@ export default function NeveraPage() {
             </div>
             <div className="nevera__stats">
               <span className="nevera__stat">{productos.length} productos</span>
-              {caducando.length > 0 && (
-                <span className="nevera__stat nevera__stat--warn">
-                  <AlertTriangle size={14} strokeWidth={2} />
-                  {caducando.length} caducan pronto
-                </span>
-              )}
             </div>
           </header>
 
-          {/* Contenido dividido */}
-          <div className="nevera__split">
-
-            {/* ── Lista completa ── */}
-            <section className="nevera__list">
+          {/* ── Lista ── */}
+          <section className="nevera__list">
+            <div className="nevera__list-top">
               <h2 className="nevera__section-title">Todos los productos</h2>
-              <ul className="nevera__products">
-                {productos.map(producto => {
-                  const dias  = diasRestantes(producto.caducidad);
-                  const badge = badgeCaducidad(dias);
-                  return (
-                    <li key={producto.id} className="producto">
-                      <div className="producto__info">
-                        <span className="producto__nombre">{producto.nombre}</span>
-                        <span className="producto__categoria">{producto.categoria}</span>
-                        {badge && (
-                          <span className={`badge ${badge.clase}`}>{badge.texto}</span>
-                        )}
-                      </div>
+              <div className="nevera__list-actions">
+                {editMode && (
+                  <div className="nevera__sort">
+                    <span className="nevera__sort-label">Ordenar:</span>
+                    <button
+                      className={`nevera__sort-btn${sortDir ? ' nevera__sort-btn--active' : ''}`}
+                      onClick={toggleSort}
+                    >
+                      Uds.
+                      <SortIcon size={11} strokeWidth={2} />
+                    </button>
+                  </div>
+                )}
+                <button
+                  className={`nevera__edit-btn${editMode ? ' nevera__edit-btn--active' : ''}`}
+                  onClick={() => { setEditMode(v => !v); setAddOpen(false); }}
+                >
+                  {editMode ? 'Listo' : 'Modificar'}
+                </button>
+              </div>
+            </div>
 
-                      <div className="producto__acciones">
+            {/* ── Formulario añadir producto (solo en modo edición) ── */}
+            {editMode && (
+              <div className="nevera__add-bar">
+                {addOpen ? (
+                  <>
+                    <input
+                      className="nevera__add-input"
+                      type="text"
+                      placeholder="Nombre del producto"
+                      value={addNombre}
+                      onChange={e => setAddNombre(e.target.value)}
+                      onKeyDown={e => e.key === 'Enter' && handleAñadir()}
+                      autoFocus
+                    />
+                    <div className="nevera__add-qty">
+                      <button className="producto__btn producto__btn--qty" onClick={() => setAddCantidad(v => Math.max(1, v - 1))}><Minus size={14} strokeWidth={2.5} /></button>
+                      <span className="nevera__add-qty-val">{addCantidad} {addCantidad === 1 ? 'ud' : 'uds'}</span>
+                      <button className="producto__btn producto__btn--qty" onClick={() => setAddCantidad(v => v + 1)}><Plus size={14} strokeWidth={2.5} /></button>
+                    </div>
+                    <button className="nevera__add-submit" onClick={handleAñadir}>Añadir</button>
+                    <button className="nevera__add-cancel" onClick={() => { setAddOpen(false); setAddNombre(''); setAddCantidad(1); }} aria-label="Cancelar">
+                      <X size={16} strokeWidth={2} />
+                    </button>
+                  </>
+                ) : (
+                  <button className="nevera__add-open" onClick={() => setAddOpen(true)}>
+                    <Plus size={14} strokeWidth={2.5} />
+                    Añadir producto
+                  </button>
+                )}
+              </div>
+            )}
+
+            <table className="nevera__table">
+              <thead>
+                <tr>
+                  <th className="nevera__th nevera__th--nombre">Producto</th>
+                  <th className="nevera__th nevera__th--qty">ud</th>
+                  {editMode && <th className="nevera__th nevera__th--btns" />}
+                </tr>
+              </thead>
+              <tbody>
+                {sortedProductos.map(producto => (
+                  <tr key={producto.id} className="producto">
+                    <td className="producto__info">
+                      <span className="producto__nombre">{producto.nombre}</span>
+                      <span className="producto__categoria">{producto.categoria}</span>
+                    </td>
+                    <td className="producto__cantidad-cell">
+                      {editMode ? (
                         <div className="producto__cantidad">
                           <button
                             className="producto__btn producto__btn--qty"
@@ -172,9 +227,7 @@ export default function NeveraPage() {
                           >
                             <Minus size={14} strokeWidth={2.5} />
                           </button>
-                          <span className="producto__qty-val">
-                            {producto.cantidad} <span className="producto__unidad">{producto.unidad}</span>
-                          </span>
+                          <span className="producto__qty-val">{producto.cantidad}</span>
                           <button
                             className="producto__btn producto__btn--qty"
                             onClick={() => sumar(producto.id)}
@@ -183,57 +236,37 @@ export default function NeveraPage() {
                             <Plus size={14} strokeWidth={2.5} />
                           </button>
                         </div>
-
-                        <button
-                          className="producto__btn producto__btn--cart"
-                          onClick={() => añadirALista(producto)}
-                          aria-label="Añadir a lista de la compra"
-                          title="Añadir a lista"
-                        >
-                          <ShoppingCart size={16} strokeWidth={1.5} />
-                        </button>
-                        <button
-                          className="producto__btn producto__btn--delete"
-                          onClick={() => eliminar(producto.id)}
-                          aria-label="Eliminar producto"
-                          title="Eliminar"
-                        >
-                          <Trash2 size={16} strokeWidth={1.5} />
-                        </button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-
-            {/* ── Caducan pronto ── */}
-            <aside className="nevera__expiring">
-              <h2 className="nevera__section-title">
-                <AlertTriangle size={16} strokeWidth={2} />
-                Caducan pronto
-              </h2>
-              {caducando.length === 0 ? (
-                <p className="nevera__expiring-empty">Todo en orden</p>
-              ) : (
-                <ul className="nevera__expiring-list">
-                  {caducando.map(p => {
-                    const dias  = diasRestantes(p.caducidad);
-                    const badge = badgeCaducidad(dias);
-                    return (
-                      <li key={p.id} className="expiring-item">
-                        <span className="expiring-item__nombre">{p.nombre}</span>
-                        {badge && (
-                          <span className={`badge ${badge.clase}`}>{badge.texto}</span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </aside>
-
-          </div>
+                      ) : (
+                        <span className="producto__qty-readonly">{producto.cantidad}</span>
+                      )}
+                    </td>
+                    {editMode && (
+                      <td className="producto__acciones-cell">
+                        <div className="producto__acciones">
+                          <button
+                            className="producto__btn producto__btn--cart"
+                            onClick={() => añadirALista(producto)}
+                            aria-label="Añadir a lista de la compra"
+                            title="Añadir a lista"
+                          >
+                            <ShoppingCart size={16} strokeWidth={1.5} />
+                          </button>
+                          <button
+                            className="producto__btn producto__btn--delete"
+                            onClick={() => eliminar(producto.id)}
+                            aria-label="Eliminar producto"
+                            title="Eliminar"
+                          >
+                            <Trash2 size={16} strokeWidth={1.5} />
+                          </button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
         </div>
       </div>
 

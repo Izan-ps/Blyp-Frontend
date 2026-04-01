@@ -8,6 +8,8 @@ import HomePage from './pages/HomePage';
 // Páginas privadas
 import DashboardPage from './pages/DashboardPage';
 import NeveraPage    from './pages/NeveraPage';
+import ListasPage    from './pages/ListasPage';
+import MensajesPage  from './pages/MensajesPage';
 
 // Páginas que crearemos más adelante
 // import LoginPage     from './pages/LoginPage';
@@ -43,6 +45,8 @@ export default function App() {
           {/* ── Rutas privadas ── */}
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/nevera"    element={<NeveraPage />} />
+          <Route path="/listas"    element={<ListasPage />} />
+          <Route path="/mensajes"  element={<MensajesPage />} />
 
           {/* ── Fallback: ruta desconocida → inicio ── */}
           <Route path="*" element={<Navigate to="/" replace />} />
