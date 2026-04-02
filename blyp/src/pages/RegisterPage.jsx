@@ -1,0 +1,189 @@
+import { useState, useId } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useAuth } from '../context/AuthContext';
+import './auth.css';
+
+export default function RegisterPage() {
+  const { login } = useAuth();
+  const navigate  = useNavigate();
+  const { t } = useTranslation();
+
+  const [nombre,         setNombre]         = useState('');
+  const [email,          setEmail]          = useState('');
+  const [emailRepeat,    setEmailRepeat]    = useState('');
+  const [password,       setPassword]       = useState('');
+  const [passwordRepeat, setPasswordRepeat] = useState('');
+  const [legal,          setLegal]          = useState(false);
+  const [errors,         setErrors]         = useState({});
+  const checkboxId = useId();
+
+  function clearError(field) {
+    setErrors(v => ({ ...v, [field]: undefined }));
+  }
+
+  function validate() {
+    const errs = {};
+
+    if (!nombre.trim())
+      errs.nombre = t('register.err_username_required');
+
+    if (!email.trim())
+      errs.email = t('register.err_email_required');
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      errs.email = t('register.err_email_invalid');
+
+    if (!emailRepeat.trim())
+      errs.emailRepeat = t('register.err_emailRepeat_required');
+    else if (email !== emailRepeat)
+      errs.emailRepeat = t('register.err_emailRepeat_mismatch');
+
+    if (password.length < 8)
+      errs.password = t('register.err_password_min');
+
+    if (!passwordRepeat)
+      errs.passwordRepeat = t('register.err_passwordRepeat_required');
+    else if (password !== passwordRepeat)
+      errs.passwordRepeat = t('register.err_passwordRepeat_mismatch');
+
+    if (!legal)
+      errs.legal = t('register.err_legal_required');
+
+    return errs;
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const errs = validate();
+    if (Object.keys(errs).length > 0) { setErrors(errs); return; }
+
+    // TODO: POST /api/auth/register
+    login({ name: nombre.trim(), isPro: false });
+    navigate('/dashboard', { replace: true });
+  }
+
+  return (
+    <div className="auth-page">
+      <div className="auth-card">
+
+        <div className="auth-brand">
+          <img src="/Blyp-Normal-Icon.svg" alt="Blyp" className="auth-brand__logo" />
+          <span className="auth-brand__name">Blyp</span>
+        </div>
+
+        <div className="auth-heading">
+          <h1 className="auth-heading__title">{t('register.title')}</h1>
+          <p className="auth-heading__sub">{t('register.sub')}</p>
+        </div>
+
+        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+
+          <div className="auth-field">
+            <label className="auth-label" htmlFor="reg-nombre">
+              {t('register.username')}
+            </label>
+            <input
+              id="reg-nombre"
+              type="text"
+              className={`auth-input${errors.nombre ? ' auth-input--error' : ''}`}
+              placeholder={t('register.usernamePlaceholder')}
+              autoComplete="username"
+              value={nombre}
+              onChange={e => { setNombre(e.target.value); clearError('nombre'); }}
+            />
+            {errors.nombre && <span className="auth-error">{errors.nombre}</span>}
+          </div>
+
+          <div className="auth-field">
+            <label className="auth-label" htmlFor="reg-email">
+              {t('register.email')}
+            </label>
+            <input
+              id="reg-email"
+              type="email"
+              className={`auth-input${errors.email ? ' auth-input--error' : ''}`}
+              placeholder={t('register.emailPlaceholder')}
+              autoComplete="email"
+              value={email}
+              onChange={e => { setEmail(e.target.value); clearError('email'); }}
+            />
+            {errors.email && <span className="auth-error">{errors.email}</span>}
+          </div>
+
+          <div className="auth-field">
+            <label className="auth-label" htmlFor="reg-email-repeat">
+              {t('register.emailRepeat')}
+            </label>
+            <input
+              id="reg-email-repeat"
+              type="email"
+              className={`auth-input${errors.emailRepeat ? ' auth-input--error' : ''}`}
+              placeholder={t('register.emailPlaceholder')}
+              autoComplete="email"
+              value={emailRepeat}
+              onChange={e => { setEmailRepeat(e.target.value); clearError('emailRepeat'); }}
+            />
+            {errors.emailRepeat && <span className="auth-error">{errors.emailRepeat}</span>}
+          </div>
+
+          <div className="auth-field">
+            <label className="auth-label" htmlFor="reg-password">
+              {t('register.password')}
+            </label>
+            <input
+              id="reg-password"
+              type="password"
+              className={`auth-input${errors.password ? ' auth-input--error' : ''}`}
+              placeholder={t('register.passwordPlaceholder')}
+              autoComplete="new-password"
+              value={password}
+              onChange={e => { setPassword(e.target.value); clearError('password'); }}
+            />
+            {errors.password && <span className="auth-error">{errors.password}</span>}
+          </div>
+
+          <div className="auth-field">
+            <label className="auth-label" htmlFor="reg-password-repeat">
+              {t('register.passwordRepeat')}
+            </label>
+            <input
+              id="reg-password-repeat"
+              type="password"
+              className={`auth-input${errors.passwordRepeat ? ' auth-input--error' : ''}`}
+              placeholder={t('register.passwordRepeatPlaceholder')}
+              autoComplete="new-password"
+              value={passwordRepeat}
+              onChange={e => { setPasswordRepeat(e.target.value); clearError('passwordRepeat'); }}
+            />
+            {errors.passwordRepeat && <span className="auth-error">{errors.passwordRepeat}</span>}
+          </div>
+
+          <div className={`auth-checkbox${errors.legal ? ' auth-checkbox--error' : ''}`}>
+            <input
+              id={checkboxId}
+              type="checkbox"
+              className="auth-checkbox__input"
+              checked={legal}
+              onChange={e => { setLegal(e.target.checked); clearError('legal'); }}
+            />
+            <label htmlFor={checkboxId} className="auth-checkbox__label">
+              {t('register.legal_before')}<Link to="/privacidad">{t('register.legal_privacy')}</Link>{t('register.legal_middle')}<Link to="/terminos">{t('register.legal_terms')}</Link>{t('register.legal_after')}
+            </label>
+          </div>
+          {errors.legal && <span className="auth-error">{errors.legal}</span>}
+
+          <button type="submit" className="auth-submit">
+            {t('register.submit')}
+          </button>
+
+        </form>
+
+        <p className="auth-switch">
+          {t('register.hasAccount')}{' '}
+          <Link to="/login">{t('register.loginLink')}</Link>
+        </p>
+
+      </div>
+    </div>
+  );
+}

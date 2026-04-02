@@ -579,3 +579,194 @@
   color: var(--color-warm-gray);
   flex-shrink: 0;
 }
+
+/* ── Upsell Pro (mobile card) ── */
+.mobile__pro-upsell {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-top-color: #D4AF37;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.06) 0%, var(--color-white) 60%);
+}
+
+.mobile__pro-upsell__icon {
+  background-color: rgba(212, 175, 55, 0.12) !important;
+  color: #8A6A00 !important;
+}
+
+/* ── Tab Pro (aside desktop) ── */
+.aside__pro-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(212, 175, 55, 0.03) 100%);
+  cursor: pointer;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-family: var(--font-body);
+  color: #8A6A00;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.aside__pro-tab:hover {
+  border-color: rgba(212, 175, 55, 0.6);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.14) 0%, rgba(212, 175, 55, 0.06) 100%);
+}
+
+.aside__pro-tab span {
+  flex: 1;
+  text-align: left;
+}
+
+.aside__pro-tab__icon {
+  flex-shrink: 0;
+  color: #D4AF37;
+}
+
+/* ── Modal Pro ── */
+.pro-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.pro-modal__overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(44, 26, 14, 0.55);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.pro-modal__panel {
+  position: relative;
+  z-index: 1;
+  background-color: var(--color-white);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  border-top: 3px solid #D4AF37;
+}
+
+.pro-modal__close {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-warm-gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  padding: var(--space-1);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.pro-modal__close:hover {
+  color: var(--color-brown);
+  background-color: var(--color-cream);
+}
+
+.pro-modal__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pro-modal__sparkle {
+  color: #D4AF37;
+  margin-bottom: var(--space-1);
+}
+
+.pro-modal__title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-brown);
+  line-height: 1.1;
+}
+
+.pro-modal__title-pro {
+  color: #D4AF37;
+  text-shadow: 0 0 16px rgba(212, 175, 55, 0.3);
+}
+
+.pro-modal__subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-brown-mid);
+  line-height: 1.6;
+}
+
+.pro-modal__features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pro-modal__feature {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-brown-mid);
+  line-height: 1.45;
+}
+
+.pro-modal__check {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background-color: rgba(212, 175, 55, 0.15);
+  color: #8A6A00;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.pro-modal__cta {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-full);
+  border: none;
+  cursor: pointer;
+  font-size: var(--text-base);
+  font-weight: 700;
+  font-family: var(--font-body);
+  background-color: #D4AF37;
+  color: var(--color-brown);
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+  box-shadow: 0 2px 12px rgba(212, 175, 55, 0.3);
+}
+
+.pro-modal__cta:hover {
+  background-color: #C09B28;
+  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.45);
+}
+
+.pro-modal__note {
+  font-size: var(--text-xs);
+  color: var(--color-warm-gray);
+  text-align: center;
+  line-height: 1.5;
+}

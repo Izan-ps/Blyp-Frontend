@@ -1,11 +1,16 @@
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
-import { AuthProvider } from './context/AuthContext';
-import { useAuth } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 
 
 // Páginas públicas
-import HomePage from './pages/HomePage';
+import HomePage       from './pages/HomePage';
+import LoginPage      from './pages/LoginPage';
+import RegisterPage   from './pages/RegisterPage';
+import PrivacidadPage from './pages/PrivacidadPage';
+import TerminosPage   from './pages/TerminosPage';
+import CookiesPage    from './pages/CookiesPage';
+import ContactoPage   from './pages/ContactoPage';
 
 // Páginas privadas
 import DashboardPage from './pages/DashboardPage';
@@ -48,22 +53,21 @@ function FaviconSync() {
   return null;
 }
 
+function RequireAuth({ children }) {
+  const { isAuth } = useAuth();
+  if (!isAuth) return <Navigate to="/" replace />;
+  return children;
+}
+
 function RequirePro({ children }) {
   const { user } = useAuth();
-  const navigate  = useNavigate();
-  const isPro     = user?.isPro ?? false;
+  if (!user?.isPro) return <Navigate to="/dashboard" replace />;
+  return children;
+}
 
-  useEffect(() => {
-    if (!isPro) {
-      if (window.history.length > 1) {
-        navigate(-1);
-      } else {
-        navigate('/dashboard', { replace: true });
-      }
-    }
-  }, [isPro, navigate]);
-
-  if (!isPro) return null;
+function RedirectIfAuth({ children }) {
+  const { isAuth } = useAuth();
+  if (isAuth) return <Navigate to="/dashboard" replace />;
   return children;
 }
 
@@ -77,19 +81,24 @@ export default function App() {
           {/* ── Rutas públicas ── */}
           <Route path="/" element={<HomePage />} />
 
-          {/* Descomenta cuando tengas las páginas creadas: */}
-          {/* <Route path="/login"    element={<LoginPage />} /> */}
-          {/* <Route path="/register" element={<RegisterPage />} /> */}
+          <Route path="/login"    element={<RedirectIfAuth><LoginPage /></RedirectIfAuth>} />
+          <Route path="/register" element={<RedirectIfAuth><RegisterPage /></RedirectIfAuth>} />
 
           {/* ── Rutas privadas ── */}
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/nevera"    element={<NeveraPage />} />
-          <Route path="/listas"    element={<ListasPage />} />
-          <Route path="/mensajes"  element={<MensajesPage />} />
-          <Route path="/cuenta"          element={<CuentaPage />} />
-          <Route path="/configuracion"   element={<CuentaPage />} />
-          <Route path="/gastos"    element={<RequirePro><GastosPage /></RequirePro>} />
-          <Route path="/recetas"   element={<RequirePro><RecetasPage /></RequirePro>} />
+          <Route path="/dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />
+          <Route path="/nevera"    element={<RequireAuth><NeveraPage /></RequireAuth>} />
+          <Route path="/listas"    element={<RequireAuth><ListasPage /></RequireAuth>} />
+          <Route path="/mensajes"  element={<RequireAuth><MensajesPage /></RequireAuth>} />
+          <Route path="/cuenta"        element={<RequireAuth><CuentaPage /></RequireAuth>} />
+          <Route path="/configuracion" element={<RequireAuth><CuentaPage /></RequireAuth>} />
+          <Route path="/gastos"  element={<RequireAuth><RequirePro><GastosPage /></RequirePro></RequireAuth>} />
+          <Route path="/recetas" element={<RequireAuth><RequirePro><RecetasPage /></RequirePro></RequireAuth>} />
+
+          {/* ── Rutas públicas adicionales ── */}
+          <Route path="/privacidad" element={<PrivacidadPage />} />
+          <Route path="/terminos"   element={<TerminosPage />} />
+          <Route path="/cookies"    element={<CookiesPage />} />
+          <Route path="/contacto"   element={<ContactoPage />} />
 
           {/* ── Fallback: ruta desconocida → inicio ── */}
           <Route path="*" element={<Navigate to="/" replace />} />

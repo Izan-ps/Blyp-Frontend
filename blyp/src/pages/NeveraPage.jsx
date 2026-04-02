@@ -6,22 +6,14 @@ import {
   ArrowUp, ArrowDown, ChevronsUpDown,
   ChevronDown, Pencil, Receipt, ScanLine,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import AppNav from '../components/AppNav';
 import Footer from '../components/Footer';
 import CameraModal from '../components/CameraModal';
 import './NeveraPage.css';
 
-const MOBILE_NAV = [
-  { to: '/dashboard', icon: Home,          label: 'Inicio'   },
-  { to: '/nevera',    icon: Refrigerator,  label: 'Nevera'   },
-  { to: '/listas',    icon: ClipboardList, label: 'Listas'   },
-  { to: '/gastos',    icon: Wallet,        label: 'Gastos',  pro: true },
-  { to: '/recetas',   icon: ChefHat,       label: 'Recetas', pro: true },
-  { to: '/cuenta',    icon: UserCircle,    label: 'Cuenta'   },
-];
-
-// ── Datos de ejemplo — se sustituirán por llamadas al servidor ──
+// Datos de ejemplo — se sustituirán por llamadas al servidor
 const PRODUCTOS_INICIALES = [
   { id: 1,  nombre: 'Leche entera',     cantidad: 2,  caducidad: '2026-03-28', categoria: 'Lácteos'  },
   { id: 2,  nombre: 'Yogur natural',    cantidad: 4,  caducidad: '2026-03-29', categoria: 'Lácteos'  },
@@ -39,19 +31,29 @@ const PRODUCTOS_INICIALES = [
 
 export default function NeveraPage() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const isPro = user?.isPro ?? false;
+
+  const MOBILE_NAV = [
+    { to: '/dashboard', icon: Home,          label: t('appnav.home')     },
+    { to: '/nevera',    icon: Refrigerator,  label: t('appnav.fridge')   },
+    { to: '/listas',    icon: ClipboardList, label: t('appnav.lists')    },
+    { to: '/gastos',    icon: Wallet,        label: t('appnav.expenses'), pro: true },
+    { to: '/recetas',   icon: ChefHat,       label: t('appnav.recipes'),  pro: true },
+    { to: '/cuenta',    icon: UserCircle,    label: t('appnav.account')  },
+  ];
 
   const [productos, setProductos] = useState(PRODUCTOS_INICIALES);
   const [navOpen, setNavOpen] = useState(false);
-  const [sortDir, setSortDir]   = useState(null);     // null | 'asc' | 'desc'
+  const [sortDir, setSortDir]   = useState(null);
   const [editMode, setEditMode] = useState(false);
   const [addOpen, setAddOpen]         = useState(false);
   const [addNombre, setAddNombre]     = useState('');
   const [addCantidad, setAddCantidad] = useState(1);
   const [addPrecio, setAddPrecio]     = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [cameraMode,   setCameraMode]   = useState(null); // null | 'ticket' | 'barcode'
-  const [cameraAction, setCameraAction] = useState('add'); // 'add' | 'remove'
+  const [cameraMode,   setCameraMode]   = useState(null);
+  const [cameraAction, setCameraAction] = useState('add');
   const [delDropdownOpen, setDelDropdownOpen] = useState(false);
   const [delOpen,    setDelOpen]    = useState(false);
   const [delNombre,  setDelNombre]  = useState('');
@@ -155,7 +157,7 @@ export default function NeveraPage() {
         />
       )}
 
-      {/* ── Header mobile ── */}
+      {/* Header mobile */}
       <div className={`nevera__mobile-header${navOpen ? ' nevera__mobile-header--nav-open' : ''}`}>
         <Link to="/dashboard" className="nevera__mobile-logo-link">
           <img
@@ -165,7 +167,7 @@ export default function NeveraPage() {
           />
         </Link>
 
-        <span className="nevera__mobile-title">Mi Nevera</span>
+        <span className="nevera__mobile-title">{t('nevera.title')}</span>
 
         <nav className={`nevera__mobile-nav ${navOpen ? 'nevera__mobile-nav--open' : ''}`}>
           {MOBILE_NAV.map(({ to, icon: Icon, label, pro }) => {
@@ -190,13 +192,13 @@ export default function NeveraPage() {
         <button
           className="nevera__mobile-hamburger"
           onClick={() => setNavOpen(v => !v)}
-          aria-label={navOpen ? 'Cerrar navegación' : 'Abrir navegación'}
+          aria-label={navOpen ? t('nevera.close_nav') : t('nevera.open_nav')}
         >
           {navOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
         </button>
       </div>
 
-      {/* ── Cuerpo ── */}
+      {/* Cuerpo */}
       <div className="nevera__body">
         <AppNav isOpen={navOpen} onClose={() => setNavOpen(false)} />
 
@@ -206,26 +208,26 @@ export default function NeveraPage() {
           <header className="nevera__header">
             <div className="nevera__header-title">
               <Refrigerator size={28} strokeWidth={1.5} className="nevera__header-icon" />
-              <h1>Mi Nevera</h1>
+              <h1>{t('nevera.title')}</h1>
             </div>
             <div className="nevera__stats">
-              <span className="nevera__stat">{productos.length} productos</span>
+              <span className="nevera__stat">{t('nevera.products_count_other', { count: productos.length })}</span>
             </div>
           </header>
 
-          {/* ── Lista ── */}
+          {/* Lista */}
           <section className="nevera__list">
             <div className="nevera__list-top">
-              <h2 className="nevera__section-title">Todos los productos</h2>
+              <h2 className="nevera__section-title">{t('nevera.all_products')}</h2>
               <div className="nevera__list-actions">
                 {editMode && (
                   <div className="nevera__sort">
-                    <span className="nevera__sort-label">Ordenar:</span>
+                    <span className="nevera__sort-label">{t('nevera.sort_label')}</span>
                     <button
                       className={`nevera__sort-btn${sortDir ? ' nevera__sort-btn--active' : ''}`}
                       onClick={toggleSort}
                     >
-                      Uds.
+                      {t('nevera.sort_qty')}
                       <SortIcon size={11} strokeWidth={2} />
                     </button>
                   </div>
@@ -234,12 +236,12 @@ export default function NeveraPage() {
                   className={`nevera__edit-btn${editMode ? ' nevera__edit-btn--active' : ''}`}
                   onClick={() => { setEditMode(v => !v); setAddOpen(false); setDropdownOpen(false); }}
                 >
-                  {editMode ? 'Listo' : 'Modificar'}
+                  {editMode ? t('nevera.done') : t('nevera.modify')}
                 </button>
               </div>
             </div>
 
-            {/* ── Barra añadir / eliminar (solo en modo edición) ── */}
+            {/* Barra añadir / eliminar (solo en modo edición) */}
             {editMode && (
               <div className="nevera__add-bar">
                 {addOpen ? (
@@ -247,7 +249,7 @@ export default function NeveraPage() {
                     <input
                       className="nevera__add-input"
                       type="text"
-                      placeholder="Nombre del producto"
+                      placeholder={t('nevera.product_placeholder')}
                       value={addNombre}
                       onChange={e => setAddNombre(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && handleAñadir()}
@@ -255,7 +257,7 @@ export default function NeveraPage() {
                     />
                     <div className="nevera__add-qty">
                       <button className="producto__btn producto__btn--qty" onClick={() => setAddCantidad(v => Math.max(1, v - 1))}><Minus size={14} strokeWidth={2.5} /></button>
-                      <span className="nevera__add-qty-val">{addCantidad} {addCantidad === 1 ? 'ud' : 'uds'}</span>
+                      <span className="nevera__add-qty-val">{addCantidad} {addCantidad === 1 ? t('nevera.unit_singular') : t('nevera.unit_plural')}</span>
                       <button className="producto__btn producto__btn--qty" onClick={() => setAddCantidad(v => v + 1)}><Plus size={14} strokeWidth={2.5} /></button>
                     </div>
                     <input
@@ -263,12 +265,12 @@ export default function NeveraPage() {
                       type="number"
                       min="0"
                       step="0.01"
-                      placeholder="€/ud"
+                      placeholder={t('nevera.price_placeholder')}
                       value={addPrecio}
                       onChange={e => setAddPrecio(e.target.value)}
                     />
-                    <button className="nevera__add-submit" onClick={handleAñadir}>Añadir</button>
-                    <button className="nevera__add-cancel" onClick={() => { setAddOpen(false); setAddNombre(''); setAddCantidad(1); setAddPrecio(''); }} aria-label="Cancelar">
+                    <button className="nevera__add-submit" onClick={handleAñadir}>{t('nevera.submit_add')}</button>
+                    <button className="nevera__add-cancel" onClick={() => { setAddOpen(false); setAddNombre(''); setAddCantidad(1); setAddPrecio(''); }} aria-label={t('nevera.cancel')}>
                       <X size={16} strokeWidth={2} />
                     </button>
                   </>
@@ -277,7 +279,7 @@ export default function NeveraPage() {
                     <input
                       className="nevera__add-input"
                       type="text"
-                      placeholder="Nombre del producto"
+                      placeholder={t('nevera.product_placeholder')}
                       value={delNombre}
                       onChange={e => setDelNombre(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && handleEliminarManual()}
@@ -285,11 +287,11 @@ export default function NeveraPage() {
                     />
                     <div className="nevera__add-qty">
                       <button className="producto__btn producto__btn--qty" onClick={() => setDelCantidad(v => Math.max(1, v - 1))}><Minus size={14} strokeWidth={2.5} /></button>
-                      <span className="nevera__add-qty-val">{delCantidad} {delCantidad === 1 ? 'ud' : 'uds'}</span>
+                      <span className="nevera__add-qty-val">{delCantidad} {delCantidad === 1 ? t('nevera.unit_singular') : t('nevera.unit_plural')}</span>
                       <button className="producto__btn producto__btn--qty" onClick={() => setDelCantidad(v => v + 1)}><Plus size={14} strokeWidth={2.5} /></button>
                     </div>
-                    <button className="nevera__add-submit nevera__add-submit--del" onClick={handleEliminarManual}>Eliminar</button>
-                    <button className="nevera__add-cancel" onClick={() => { setDelOpen(false); setDelNombre(''); setDelCantidad(1); }} aria-label="Cancelar">
+                    <button className="nevera__add-submit nevera__add-submit--del" onClick={handleEliminarManual}>{t('nevera.submit_remove')}</button>
+                    <button className="nevera__add-cancel" onClick={() => { setDelOpen(false); setDelNombre(''); setDelCantidad(1); }} aria-label={t('nevera.cancel')}>
                       <X size={16} strokeWidth={2} />
                     </button>
                   </>
@@ -301,7 +303,7 @@ export default function NeveraPage() {
                         onClick={() => setDropdownOpen(v => !v)}
                       >
                         <Plus size={14} strokeWidth={2.5} />
-                        Añadir
+                        {t('nevera.add')}
                         <ChevronDown size={13} strokeWidth={2} className={`nevera__add-chevron${dropdownOpen ? ' nevera__add-chevron--open' : ''}`} />
                       </button>
                       {dropdownOpen && (
@@ -309,19 +311,19 @@ export default function NeveraPage() {
                           <li>
                             <button className="nevera__add-menu-item" onClick={() => { setDropdownOpen(false); setAddOpen(true); }}>
                               <Pencil size={14} strokeWidth={1.5} />
-                              Manual
+                              {t('nevera.manual')}
                             </button>
                           </li>
                           <li>
                             <button className="nevera__add-menu-item" onClick={() => { setDropdownOpen(false); setCameraAction('add'); setCameraMode('ticket'); }}>
                               <Receipt size={14} strokeWidth={1.5} />
-                              Ticket
+                              {t('nevera.ticket')}
                             </button>
                           </li>
                           <li>
                             <button className="nevera__add-menu-item" onClick={() => { setDropdownOpen(false); setCameraAction('add'); setCameraMode('barcode'); }}>
                               <ScanLine size={14} strokeWidth={1.5} />
-                              Cod. Barras
+                              {t('nevera.barcode')}
                             </button>
                           </li>
                         </ul>
@@ -334,7 +336,7 @@ export default function NeveraPage() {
                         onClick={() => setDelDropdownOpen(v => !v)}
                       >
                         <Minus size={14} strokeWidth={2.5} />
-                        Eliminar
+                        {t('nevera.remove')}
                         <ChevronDown size={13} strokeWidth={2} className={`nevera__add-chevron${delDropdownOpen ? ' nevera__add-chevron--open' : ''}`} />
                       </button>
                       {delDropdownOpen && (
@@ -342,19 +344,19 @@ export default function NeveraPage() {
                           <li>
                             <button className="nevera__add-menu-item" onClick={() => { setDelDropdownOpen(false); setDelOpen(true); }}>
                               <Pencil size={14} strokeWidth={1.5} />
-                              Manual
+                              {t('nevera.manual')}
                             </button>
                           </li>
                           <li>
                             <button className="nevera__add-menu-item" onClick={() => { setDelDropdownOpen(false); setCameraAction('remove'); setCameraMode('ticket'); }}>
                               <Receipt size={14} strokeWidth={1.5} />
-                              Ticket
+                              {t('nevera.ticket')}
                             </button>
                           </li>
                           <li>
                             <button className="nevera__add-menu-item" onClick={() => { setDelDropdownOpen(false); setCameraAction('remove'); setCameraMode('barcode'); }}>
                               <ScanLine size={14} strokeWidth={1.5} />
-                              Cod. Barras
+                              {t('nevera.barcode')}
                             </button>
                           </li>
                         </ul>
@@ -368,8 +370,8 @@ export default function NeveraPage() {
             <table className="nevera__table">
               <thead>
                 <tr>
-                  <th className="nevera__th nevera__th--nombre">Producto</th>
-                  <th className="nevera__th nevera__th--qty">ud</th>
+                  <th className="nevera__th nevera__th--nombre">{t('nevera.product_header')}</th>
+                  <th className="nevera__th nevera__th--qty">{t('nevera.qty_header')}</th>
                   {editMode && <th className="nevera__th nevera__th--btns" />}
                 </tr>
               </thead>
@@ -386,7 +388,7 @@ export default function NeveraPage() {
                           <button
                             className="producto__btn producto__btn--qty"
                             onClick={() => restar(producto.id)}
-                            aria-label="Restar uno"
+                            aria-label={t('nevera.subtract_label')}
                           >
                             <Minus size={14} strokeWidth={2.5} />
                           </button>
@@ -394,7 +396,7 @@ export default function NeveraPage() {
                           <button
                             className="producto__btn producto__btn--qty"
                             onClick={() => sumar(producto.id)}
-                            aria-label="Sumar uno"
+                            aria-label={t('nevera.add_label')}
                           >
                             <Plus size={14} strokeWidth={2.5} />
                           </button>
@@ -409,16 +411,16 @@ export default function NeveraPage() {
                           <button
                             className="producto__btn producto__btn--cart"
                             onClick={() => añadirALista(producto)}
-                            aria-label="Añadir a lista de la compra"
-                            title="Añadir a lista"
+                            aria-label={t('nevera.add_to_list')}
+                            title={t('nevera.add_to_list_title')}
                           >
                             <ShoppingCart size={16} strokeWidth={1.5} />
                           </button>
                           <button
                             className="producto__btn producto__btn--delete"
                             onClick={() => eliminar(producto.id)}
-                            aria-label="Eliminar producto"
-                            title="Eliminar"
+                            aria-label={t('nevera.delete_product')}
+                            title={t('nevera.delete_title')}
                           >
                             <Trash2 size={16} strokeWidth={1.5} />
                           </button>
