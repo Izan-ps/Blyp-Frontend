@@ -1,23 +1,13 @@
 import { useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
 import {
-  Wallet, Home, Refrigerator, ClipboardList,
-  ChefHat, UserCircle, Lock, Menu, X,
+  Wallet,
   TrendingUp, TrendingDown,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AppNav from '../components/AppNav';
+import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
 import './GastosPage.css';
-
-const MOBILE_NAV = [
-  { to: '/dashboard', icon: Home,          label: 'Inicio'              },
-  { to: '/nevera',    icon: Refrigerator,  label: 'Nevera'              },
-  { to: '/listas',    icon: ClipboardList, label: 'Listas'              },
-  { to: '/gastos',    icon: Wallet,        label: 'Gastos',  pro: true  },
-  { to: '/recetas',   icon: ChefHat,       label: 'Recetas', pro: true  },
-  { to: '/cuenta',    icon: UserCircle,    label: 'Cuenta'              },
-];
 
 // ── Mock data — sustituir por llamadas al servidor ─────────────────────────
 // TODO: reemplazar con GET /api/gastos?periodo=mes|año
@@ -71,44 +61,7 @@ export default function GastosPage() {
     <div className="gastos">
 
       {/* ── Header mobile ── */}
-      <div className={`gastos__mobile-header${navOpen ? ' gastos__mobile-header--nav-open' : ''}`}>
-        <Link to="/dashboard" className="gastos__mobile-logo-link">
-          <img
-            src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'}
-            alt="Blyp"
-            className="gastos__mobile-logo"
-          />
-        </Link>
-        <span className="gastos__mobile-title">Mis Gastos</span>
-
-        <nav className={`gastos__mobile-nav ${navOpen ? 'gastos__mobile-nav--open' : ''}`}>
-          {MOBILE_NAV.map(({ to, icon: Icon, label, pro }) => {
-            const locked = pro && !isPro;
-            return (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `mobile-nav__link ${isActive ? 'mobile-nav__link--active' : ''} ${locked ? 'mobile-nav__link--locked' : ''}`
-                }
-                onClick={locked ? e => e.preventDefault() : () => setNavOpen(false)}
-              >
-                <Icon size={16} strokeWidth={1.5} />
-                <span>{label}</span>
-                {locked && <Lock size={10} className="mobile-nav__lock" />}
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        <button
-          className="gastos__mobile-hamburger"
-          onClick={() => setNavOpen(v => !v)}
-          aria-label={navOpen ? 'Cerrar navegación' : 'Abrir navegación'}
-        >
-          {navOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
-        </button>
-      </div>
+      <MobilePageHeader title="Mis Gastos" navOpen={navOpen} setNavOpen={setNavOpen} />
 
       {/* ── Cuerpo ── */}
       <div className="gastos__body">

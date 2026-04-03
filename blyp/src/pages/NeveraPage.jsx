@@ -1,14 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
-import { NavLink, Link } from 'react-router-dom';
 import {
   Refrigerator, Plus, Minus, Trash2, ShoppingCart,
-  Menu, X, Home, ClipboardList, Wallet, ChefHat, UserCircle, Lock,
   ArrowUp, ArrowDown, ChevronsUpDown,
   ChevronDown, Pencil, Receipt, ScanLine,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../context/AuthContext';
 import AppNav from '../components/AppNav';
+import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
 import CameraModal from '../components/CameraModal';
 import './NeveraPage.css';
@@ -30,19 +28,7 @@ const PRODUCTOS_INICIALES = [
 ];
 
 export default function NeveraPage() {
-  const { user } = useAuth();
   const { t } = useTranslation();
-  const isPro = user?.isPro ?? false;
-
-  const MOBILE_NAV = [
-    { to: '/dashboard', icon: Home,          label: t('appnav.home')     },
-    { to: '/nevera',    icon: Refrigerator,  label: t('appnav.fridge')   },
-    { to: '/listas',    icon: ClipboardList, label: t('appnav.lists')    },
-    { to: '/gastos',    icon: Wallet,        label: t('appnav.expenses'), pro: true },
-    { to: '/recetas',   icon: ChefHat,       label: t('appnav.recipes'),  pro: true },
-    { to: '/cuenta',    icon: UserCircle,    label: t('appnav.account')  },
-  ];
-
   const [productos, setProductos] = useState(PRODUCTOS_INICIALES);
   const [navOpen, setNavOpen] = useState(false);
   const [sortDir, setSortDir]   = useState(null);
@@ -158,45 +144,7 @@ export default function NeveraPage() {
       )}
 
       {/* Header mobile */}
-      <div className={`nevera__mobile-header${navOpen ? ' nevera__mobile-header--nav-open' : ''}`}>
-        <Link to="/dashboard" className="nevera__mobile-logo-link">
-          <img
-            src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'}
-            alt="Blyp"
-            className="nevera__mobile-logo"
-          />
-        </Link>
-
-        <span className="nevera__mobile-title">{t('nevera.title')}</span>
-
-        <nav className={`nevera__mobile-nav ${navOpen ? 'nevera__mobile-nav--open' : ''}`}>
-          {MOBILE_NAV.map(({ to, icon: Icon, label, pro }) => {
-            const locked = pro && !isPro;
-            return (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `mobile-nav__link ${isActive ? 'mobile-nav__link--active' : ''} ${locked ? 'mobile-nav__link--locked' : ''}`
-                }
-                onClick={locked ? e => e.preventDefault() : () => setNavOpen(false)}
-              >
-                <Icon size={16} strokeWidth={1.5} />
-                <span>{label}</span>
-                {locked && <Lock size={10} className="mobile-nav__lock" />}
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        <button
-          className="nevera__mobile-hamburger"
-          onClick={() => setNavOpen(v => !v)}
-          aria-label={navOpen ? t('nevera.close_nav') : t('nevera.open_nav')}
-        >
-          {navOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
-        </button>
-      </div>
+      <MobilePageHeader title={t('nevera.title')} navOpen={navOpen} setNavOpen={setNavOpen} />
 
       {/* Cuerpo */}
       <div className="nevera__body">

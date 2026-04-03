@@ -6,11 +6,6 @@
   overflow: hidden;
 }
 
-/* ── Header mobile (oculto en desktop) ── */
-.nevera__mobile-header {
-  display: none;
-}
-
 
 /* ── Body: nav + contenido ── */
 .nevera__body {
@@ -94,7 +89,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  flex-wrap: wrap;
   margin-bottom: var(--space-3);
 }
 
@@ -558,116 +552,6 @@
     flex-direction: column;
   }
 
-  /* Header mobile visible */
-  .nevera__mobile-header {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-height: 56px;
-    box-sizing: border-box;
-    padding: var(--space-2) var(--space-5);
-    background-color: var(--color-white);
-    border-bottom: 1px solid var(--color-warm-gray-light);
-    flex-shrink: 0;
-  }
-
-  .nevera__mobile-logo-link {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    line-height: 0;
-  }
-
-  .nevera__mobile-logo {
-    height: clamp(24px, 5vw, 34px);
-    width: auto;
-    flex-shrink: 0;
-  }
-
-  .nevera__mobile-title {
-    font-family: var(--font-display);
-    font-size: clamp(13px, 3.5vw, 17px);
-    font-weight: 600;
-    color: var(--color-brown);
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  .nevera__mobile-hamburger {
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--color-brown-mid);
-    display: flex;
-    align-items: center;
-    padding: 0;
-    flex-shrink: 0;
-  }
-
-  .nevera__mobile-hamburger svg {
-    width: clamp(18px, 4.5vw, 22px);
-    height: clamp(18px, 4.5vw, 22px);
-  }
-
-  /* Nav inline: colapsada por defecto */
-  .nevera__mobile-nav {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    margin-left: auto;
-    height: 100%;
-    max-width: 0;
-    overflow: hidden;
-    transition: max-width var(--transition-base);
-    flex-shrink: 0;
-  }
-
-  .nevera__mobile-nav--open {
-    max-width: min(360px, calc(100vw - 190px));
-  }
-
-  .mobile-nav__link {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(1px, 0.5vw, 3px);
-    padding: 0 clamp(6px, 2vw, 16px);
-    height: 100%;
-    color: var(--color-brown-mid);
-    text-decoration: none;
-    font-size: clamp(9px, 2.2vw, 11px);
-    white-space: nowrap;
-    flex-shrink: 0;
-    border-bottom: 2px solid transparent;
-    box-sizing: border-box;
-    position: relative;
-    transition: color var(--transition-fast);
-  }
-
-  .mobile-nav__link svg {
-    width: clamp(13px, 3.5vw, 18px);
-    height: clamp(13px, 3.5vw, 18px);
-  }
-
-  .mobile-nav__link.active,
-  .mobile-nav__link--active {
-    color: var(--color-terracotta);
-    border-bottom-color: var(--color-terracotta);
-  }
-
-  .mobile-nav__link--locked {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  .mobile-nav__lock {
-    position: absolute;
-    top: 6px;
-    right: 2px;
-    color: var(--color-warm-gray);
-  }
-
   /* Header desktop oculto */
   .nevera__header {
     display: none;
@@ -686,9 +570,6 @@
   }
 }
 
-.nevera__mobile-header--nav-open .nevera__mobile-title {
-  display: none;
-}
 
 @media (max-width: 540px) {
 

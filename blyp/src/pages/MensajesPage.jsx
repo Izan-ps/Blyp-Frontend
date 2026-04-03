@@ -1,22 +1,13 @@
 import { useState, useEffect } from 'react';
-import { NavLink, useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   MessageSquare, AlertTriangle, CheckCircle, Info,
-  Menu, X, Home, Refrigerator, ClipboardList, Wallet, ChefHat, UserCircle, Lock,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AppNav from '../components/AppNav';
+import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
 import './MensajesPage.css';
-
-const MOBILE_NAV = [
-  { to: '/dashboard', icon: Home,          label: 'Inicio'   },
-  { to: '/nevera',    icon: Refrigerator,  label: 'Nevera'   },
-  { to: '/listas',    icon: ClipboardList, label: 'Listas'   },
-  { to: '/gastos',    icon: Wallet,        label: 'Gastos',  pro: true },
-  { to: '/recetas',   icon: ChefHat,       label: 'Recetas', pro: true },
-  { to: '/cuenta',    icon: UserCircle,    label: 'Cuenta'   },
-];
 
 const TIPO_META = {
   aviso: { icon: AlertTriangle, label: 'Aviso'        },
@@ -72,45 +63,7 @@ export default function MensajesPage() {
     <div className="mensajes">
 
       {/* ── Header mobile ── */}
-      <div className={`mensajes__mobile-header${navOpen ? ' mensajes__mobile-header--nav-open' : ''}`}>
-        <Link to="/dashboard" className="mensajes__mobile-logo-link">
-          <img
-            src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'}
-            alt="Blyp"
-            className="mensajes__mobile-logo"
-          />
-        </Link>
-
-        <span className="mensajes__mobile-title">Mensajes</span>
-
-        <nav className={`mensajes__mobile-nav ${navOpen ? 'mensajes__mobile-nav--open' : ''}`}>
-          {MOBILE_NAV.map(({ to, icon: Icon, label, pro }) => {
-            const locked = pro && !isPro;
-            return (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `mobile-nav__link ${isActive ? 'mobile-nav__link--active' : ''} ${locked ? 'mobile-nav__link--locked' : ''}`
-                }
-                onClick={locked ? e => e.preventDefault() : () => setNavOpen(false)}
-              >
-                <Icon size={16} strokeWidth={1.5} />
-                <span>{label}</span>
-                {locked && <Lock size={10} className="mobile-nav__lock" />}
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        <button
-          className="mensajes__mobile-hamburger"
-          onClick={() => setNavOpen(v => !v)}
-          aria-label={navOpen ? 'Cerrar navegación' : 'Abrir navegación'}
-        >
-          {navOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
-        </button>
-      </div>
+      <MobilePageHeader title="Mensajes" navOpen={navOpen} setNavOpen={setNavOpen} />
 
       {/* ── Cuerpo ── */}
       <div className="mensajes__body">

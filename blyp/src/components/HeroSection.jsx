@@ -43,6 +43,9 @@ export default function HeroSection() {
             src="/nevera-hero.png"
             alt={t('hero.imgAlt')}
             className="hero__image"
+            fetchpriority="high"
+            width="600"
+            height="500"
           />
         </div>
 

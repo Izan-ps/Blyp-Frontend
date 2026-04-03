@@ -1,7 +1,9 @@
 import { useState, useId } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { getPasswordStrength, STRENGTH_COLOR } from '../utils/passwordStrength';
 import './auth.css';
 
 export default function RegisterPage() {
@@ -17,6 +19,8 @@ export default function RegisterPage() {
   const [legal,          setLegal]          = useState(false);
   const [errors,         setErrors]         = useState({});
   const checkboxId = useId();
+
+  const pwdStrength = getPasswordStrength(password);
 
   function clearError(field) {
     setErrors(v => ({ ...v, [field]: undefined }));
@@ -38,8 +42,8 @@ export default function RegisterPage() {
     else if (email !== emailRepeat)
       errs.emailRepeat = t('register.err_emailRepeat_mismatch');
 
-    if (password.length < 8)
-      errs.password = t('register.err_password_min');
+    if (getPasswordStrength(password) < 4)
+      errs.password = t('register.err_password_strength');
 
     if (!passwordRepeat)
       errs.passwordRepeat = t('register.err_passwordRepeat_required');
@@ -139,6 +143,35 @@ export default function RegisterPage() {
               value={password}
               onChange={e => { setPassword(e.target.value); clearError('password'); }}
             />
+            {password && (
+              <>
+                <div className="auth-strength">
+                  <div className="auth-strength__bars">
+                    {[1, 2, 3, 4].map(n => (
+                      <div
+                        key={n}
+                        className={`auth-strength__bar${pwdStrength >= n ? ' auth-strength__bar--on' : ''}`}
+                        style={pwdStrength >= n ? { backgroundColor: STRENGTH_COLOR[pwdStrength] } : {}}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <ul className="auth-reqs">
+                  <li className={password.length >= 8  ? 'auth-req--ok' : ''}>
+                    <CheckCircle2 size={12} strokeWidth={2} />{t('register.pwd_req_length')}
+                  </li>
+                  <li className={/[A-Z]/.test(password) ? 'auth-req--ok' : ''}>
+                    <CheckCircle2 size={12} strokeWidth={2} />{t('register.pwd_req_upper')}
+                  </li>
+                  <li className={/[0-9]/.test(password) ? 'auth-req--ok' : ''}>
+                    <CheckCircle2 size={12} strokeWidth={2} />{t('register.pwd_req_number')}
+                  </li>
+                  <li className={/[^A-Za-z0-9]/.test(password) ? 'auth-req--ok' : ''}>
+                    <CheckCircle2 size={12} strokeWidth={2} />{t('register.pwd_req_symbol')}
+                  </li>
+                </ul>
+              </>
+            )}
             {errors.password && <span className="auth-error">{errors.password}</span>}
           </div>
 

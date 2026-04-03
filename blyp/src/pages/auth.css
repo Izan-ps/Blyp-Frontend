@@ -133,6 +133,58 @@
   margin-top: 2px;
 }
 
+/* ── Indicador de fortaleza de contraseña ── */
+.auth-strength {
+  margin-top: var(--space-2);
+}
+
+.auth-strength__bars {
+  display: flex;
+  gap: 4px;
+}
+
+.auth-strength__bar {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-warm-gray-light);
+  transition: background-color 0.25s;
+}
+
+/* ── Requisitos de contraseña ── */
+.auth-reqs {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1) var(--space-3);
+}
+
+.auth-reqs li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--color-warm-gray);
+  transition: color 0.2s;
+}
+
+.auth-reqs li svg {
+  flex-shrink: 0;
+  opacity: 0.3;
+  transition: opacity 0.2s;
+}
+
+.auth-req--ok {
+  color: #4a7c59 !important;
+}
+
+.auth-req--ok svg {
+  opacity: 1 !important;
+}
+
 /* ── Submit ── */
 .auth-submit {
   margin-top: var(--space-2);

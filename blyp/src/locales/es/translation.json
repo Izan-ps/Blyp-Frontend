@@ -122,7 +122,12 @@
     "err_password_min": "La contraseña debe tener al menos 8 caracteres",
     "err_passwordRepeat_required": "Repite tu contraseña",
     "err_passwordRepeat_mismatch": "Las contraseñas no coinciden",
-    "err_legal_required": "Debes aceptar los términos para continuar"
+    "err_legal_required": "Debes aceptar los términos para continuar",
+    "err_password_strength": "La contraseña no cumple todos los requisitos",
+    "pwd_req_length": "8 caracteres mínimo",
+    "pwd_req_upper": "Una mayúscula",
+    "pwd_req_number": "Un número",
+    "pwd_req_symbol": "Un símbolo"
   },
   "dashboard": {
     "hello": "Hola,",
@@ -179,6 +184,11 @@
     "expenses": "Mis Gastos",
     "recipes": "Recetas",
     "account": "Mi Cuenta"
+  },
+  "theme": {
+    "light": "Modo claro",
+    "dark": "Modo oscuro",
+    "colorblind": "Modo daltónico"
   },
   "nevera": {
     "title": "Mi Nevera",

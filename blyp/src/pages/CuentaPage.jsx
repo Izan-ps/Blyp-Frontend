@@ -1,24 +1,16 @@
 import { useState } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
-  UserCircle, Home, Refrigerator, ClipboardList,
-  Wallet, ChefHat, Lock, Menu, X,
+  UserCircle,
   ShieldCheck, ShieldOff, KeyRound, LogOut, Trash2,
-  ChevronRight,
+  ChevronRight, Sun, Moon, Palette,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import AppNav from '../components/AppNav';
+import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
 import './CuentaPage.css';
-
-const MOBILE_NAV = [
-  { to: '/dashboard', icon: Home,          label: 'Inicio'             },
-  { to: '/nevera',    icon: Refrigerator,  label: 'Nevera'             },
-  { to: '/listas',    icon: ClipboardList, label: 'Listas'             },
-  { to: '/gastos',    icon: Wallet,        label: 'Gastos',  pro: true },
-  { to: '/recetas',   icon: ChefHat,       label: 'Recetas', pro: true },
-  { to: '/cuenta',    icon: UserCircle,    label: 'Cuenta'             },
-];
 
 // ── Mock — sustituir por datos reales del servidor ────────────────────────────
 // TODO: obtener joinDate y has2FA de /api/cuenta/perfil
@@ -34,6 +26,7 @@ function formatJoinDate(dateStr) {
 
 export default function CuentaPage() {
   const { user, logout } = useAuth();
+  const { theme, toggle: toggleTheme, colorblind, toggleColorblind } = useTheme();
   const isPro   = user?.isPro ?? false;
   const nombre  = user?.name  ?? 'Usuario';
 
@@ -48,8 +41,7 @@ export default function CuentaPage() {
   }
 
   function handleCambiarPassword() {
-    // TODO: navegar a /cuenta/cambiar-password o abrir modal
-    console.log('Cambiar contraseña');
+    navigate('/cuenta/cambiar-password');
   }
 
   function handleLogout() {
@@ -67,45 +59,7 @@ export default function CuentaPage() {
     <div className="cuenta">
 
       {/* ── Header mobile ── */}
-      <div className={`cuenta__mobile-header${navOpen ? ' cuenta__mobile-header--nav-open' : ''}`}>
-        <Link to="/dashboard" className="cuenta__mobile-logo-link">
-          <img
-            src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'}
-            alt="Blyp"
-            className="cuenta__mobile-logo"
-          />
-        </Link>
-
-        <span className="cuenta__mobile-title">Mi Cuenta</span>
-
-        <nav className={`cuenta__mobile-nav ${navOpen ? 'cuenta__mobile-nav--open' : ''}`}>
-          {MOBILE_NAV.map(({ to, icon: Icon, label, pro }) => {
-            const locked = pro && !isPro;
-            return (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `mobile-nav__link ${isActive ? 'mobile-nav__link--active' : ''} ${locked ? 'mobile-nav__link--locked' : ''}`
-                }
-                onClick={locked ? e => e.preventDefault() : () => setNavOpen(false)}
-              >
-                <Icon size={16} strokeWidth={1.5} />
-                <span>{label}</span>
-                {locked && <Lock size={10} className="mobile-nav__lock" />}
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        <button
-          className="cuenta__mobile-hamburger"
-          onClick={() => setNavOpen(v => !v)}
-          aria-label={navOpen ? 'Cerrar navegación' : 'Abrir navegación'}
-        >
-          {navOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
-        </button>
-      </div>
+      <MobilePageHeader title="Mi Cuenta" navOpen={navOpen} setNavOpen={setNavOpen} />
 
       {/* ── Cuerpo ── */}
       <div className="cuenta__body">
@@ -142,8 +96,60 @@ export default function CuentaPage() {
                 </div>
               </section>
 
-              {/* ── Opciones ── */}
-              <section className="cuenta__options">
+              {/* ── Apariencia ── */}
+              <section>
+                <h3 className="cuenta__section-title">Apariencia</h3>
+                <div className="cuenta__options">
+                <div className="cuenta__appearance">
+                  <div className="cuenta__option-row">
+                    <div className="cuenta__option-left">
+                      <div className="cuenta__option-icon-wrap">
+                        {theme === 'dark' ? <Sun size={20} strokeWidth={1.5} /> : <Moon size={20} strokeWidth={1.5} />}
+                      </div>
+                      <div className="cuenta__option-text">
+                        <span className="cuenta__option-label">Modo oscuro</span>
+                        <span className="cuenta__option-desc">
+                          {theme === 'dark' ? 'Activado' : 'Desactivado'}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      className={`cuenta__option-btn${theme === 'dark' ? ' cuenta__option-btn--danger-outline' : ''}`}
+                      onClick={toggleTheme}
+                    >
+                      {theme === 'dark' ? 'Desactivar' : 'Activar'}
+                    </button>
+                  </div>
+
+                  <div className="cuenta__divider cuenta__divider--appearance" />
+
+                  <div className="cuenta__option-row">
+                    <div className="cuenta__option-left">
+                      <div className="cuenta__option-icon-wrap">
+                        <Palette size={20} strokeWidth={1.5} />
+                      </div>
+                      <div className="cuenta__option-text">
+                        <span className="cuenta__option-label">Modo daltónico</span>
+                        <span className="cuenta__option-desc">
+                          {colorblind ? 'Activado — paleta azul/ámbar' : 'Desactivado'}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      className={`cuenta__option-btn${colorblind ? ' cuenta__option-btn--danger-outline' : ''}`}
+                      onClick={toggleColorblind}
+                    >
+                      {colorblind ? 'Desactivar' : 'Activar'}
+                    </button>
+                  </div>
+                </div>
+                </div>
+              </section>
+
+              {/* ── Seguridad ── */}
+              <section>
+                <h3 className="cuenta__section-title">Seguridad</h3>
+                <div className="cuenta__options">
 
                 {/* Verificación en 2 pasos */}
                 <div className="cuenta__option-row">
@@ -238,6 +244,7 @@ export default function CuentaPage() {
                   </button>
                 )}
 
+                </div>
               </section>
 
             </div>

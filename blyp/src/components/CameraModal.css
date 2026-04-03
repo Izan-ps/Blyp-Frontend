@@ -114,6 +114,13 @@
   animation: spin 1s linear infinite;
 }
 
+.cam-modal__analyzing-overlay--full {
+  position: relative;
+  inset: unset;
+  min-height: 200px;
+  background-color: #000;
+}
+
 /* ── Barcode scan overlay ────────────────────────────────────────────────── */
 .cam-modal__scan-overlay {
   position: absolute;

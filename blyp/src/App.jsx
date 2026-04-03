@@ -1,30 +1,26 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-
+import { ThemeProvider } from './context/ThemeContext';
 
 // Páginas públicas
-import HomePage       from './pages/HomePage';
-import LoginPage      from './pages/LoginPage';
-import RegisterPage   from './pages/RegisterPage';
-import PrivacidadPage from './pages/PrivacidadPage';
-import TerminosPage   from './pages/TerminosPage';
-import CookiesPage    from './pages/CookiesPage';
-import ContactoPage   from './pages/ContactoPage';
+const HomePage       = lazy(() => import('./pages/HomePage'));
+const LoginPage      = lazy(() => import('./pages/LoginPage'));
+const RegisterPage   = lazy(() => import('./pages/RegisterPage'));
+const PrivacidadPage = lazy(() => import('./pages/PrivacidadPage'));
+const TerminosPage   = lazy(() => import('./pages/TerminosPage'));
+const CookiesPage    = lazy(() => import('./pages/CookiesPage'));
+const ContactoPage   = lazy(() => import('./pages/ContactoPage'));
 
 // Páginas privadas
-import DashboardPage from './pages/DashboardPage';
-import NeveraPage    from './pages/NeveraPage';
-import ListasPage    from './pages/ListasPage';
-import MensajesPage  from './pages/MensajesPage';
-import GastosPage    from './pages/GastosPage';
-import RecetasPage   from './pages/RecetasPage';
-import CuentaPage    from './pages/CuentaPage';
-
-// Páginas que crearemos más adelante
-// import LoginPage     from './pages/LoginPage';
-// import RegisterPage  from './pages/RegisterPage';
-// import MiNeveraPage  from './pages/MiNeveraPage';
+const DashboardPage       = lazy(() => import('./pages/DashboardPage'));
+const CambiarPasswordPage = lazy(() => import('./pages/CambiarPasswordPage'));
+const NeveraPage          = lazy(() => import('./pages/NeveraPage'));
+const ListasPage          = lazy(() => import('./pages/ListasPage'));
+const MensajesPage        = lazy(() => import('./pages/MensajesPage'));
+const GastosPage          = lazy(() => import('./pages/GastosPage'));
+const RecetasPage         = lazy(() => import('./pages/RecetasPage'));
+const CuentaPage          = lazy(() => import('./pages/CuentaPage'));
 
 /**
  * App — Define todas las rutas de la aplicación
@@ -73,10 +69,12 @@ function RedirectIfAuth({ children }) {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <FaviconSync />
-        <Routes>
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <FaviconSync />
+          <Suspense fallback={null}>
+          <Routes>
 
           {/* ── Rutas públicas ── */}
           <Route path="/" element={<HomePage />} />
@@ -89,8 +87,9 @@ export default function App() {
           <Route path="/nevera"    element={<RequireAuth><NeveraPage /></RequireAuth>} />
           <Route path="/listas"    element={<RequireAuth><ListasPage /></RequireAuth>} />
           <Route path="/mensajes"  element={<RequireAuth><MensajesPage /></RequireAuth>} />
-          <Route path="/cuenta"        element={<RequireAuth><CuentaPage /></RequireAuth>} />
-          <Route path="/configuracion" element={<RequireAuth><CuentaPage /></RequireAuth>} />
+          <Route path="/cuenta"                    element={<RequireAuth><CuentaPage /></RequireAuth>} />
+          <Route path="/configuracion"             element={<RequireAuth><CuentaPage /></RequireAuth>} />
+          <Route path="/cuenta/cambiar-password"   element={<RequireAuth><CambiarPasswordPage /></RequireAuth>} />
           <Route path="/gastos"  element={<RequireAuth><RequirePro><GastosPage /></RequirePro></RequireAuth>} />
           <Route path="/recetas" element={<RequireAuth><RequirePro><RecetasPage /></RequirePro></RequireAuth>} />
 
@@ -103,8 +102,10 @@ export default function App() {
           {/* ── Fallback: ruta desconocida → inicio ── */}
           <Route path="*" element={<Navigate to="/" replace />} />
 
-        </Routes>
-      </AuthProvider>
-    </BrowserRouter>
+          </Routes>
+          </Suspense>
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }

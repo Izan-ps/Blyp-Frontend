@@ -3,21 +3,13 @@ import { NavLink, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import {
   ClipboardList, Plus, Minus, Trash2, Pencil, Check, ChevronDown,
   ChevronRight, Zap, Bookmark, ArrowLeft,
-  Menu, X, Home, Refrigerator, Wallet, ChefHat, UserCircle, Lock,
+  Menu, X, Lock,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useNavItems } from '../hooks/useNavItems';
 import AppNav from '../components/AppNav';
 import Footer from '../components/Footer';
 import './ListasPage.css';
-
-const MOBILE_NAV = [
-  { to: '/dashboard', icon: Home,          label: 'Inicio'   },
-  { to: '/nevera',    icon: Refrigerator,  label: 'Nevera'   },
-  { to: '/listas',    icon: ClipboardList, label: 'Listas'   },
-  { to: '/gastos',    icon: Wallet,        label: 'Gastos',  pro: true },
-  { to: '/recetas',   icon: ChefHat,       label: 'Recetas', pro: true },
-  { to: '/cuenta',    icon: UserCircle,    label: 'Cuenta'   },
-];
 
 const HUB_CARDS = [
   { id: 'guardadas', title: 'Mis listas guardadas', icon: Bookmark,      description: 'Accede y gestiona tus listas guardadas.' },
@@ -66,6 +58,7 @@ function ItemRow({ item, onSumar, onRestar, onEliminar }) {
 export default function ListasPage() {
   const { user } = useAuth();
   const isPro = user?.isPro ?? false;
+  const navItems = useNavItems();
 
   // Vista derivada de la URL para que el botón atrás del navegador funcione
   const [searchParams] = useSearchParams();
@@ -221,18 +214,20 @@ export default function ListasPage() {
 
       {/* ── Header mobile ── */}
       <div className={`listas__mobile-header${navOpen ? ' listas__mobile-header--nav-open' : ''}`}>
-        {view ? (
-          <button className="listas__back-btn" onClick={goBack} aria-label="Volver">
-            <ArrowLeft size={18} strokeWidth={1.5} />
-          </button>
-        ) : (
-          <Link to="/dashboard" className="listas__mobile-logo-link">
-            <img src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'} alt="Blyp" className="listas__mobile-logo" />
-          </Link>
-        )}
-        <span className="listas__mobile-title">{viewTitle}</span>
+        <div className={`listas__mobile-brand${view ? ' listas__mobile-brand--back' : ''}`}>
+          {view ? (
+            <button className="listas__back-btn" onClick={goBack} aria-label="Volver">
+              <ArrowLeft size={18} strokeWidth={1.5} />
+            </button>
+          ) : (
+            <Link to="/dashboard" className="listas__mobile-logo-link">
+              <img src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'} alt="Blyp" className="listas__mobile-logo" />
+            </Link>
+          )}
+          <span className="listas__mobile-title">{viewTitle}</span>
+        </div>
         <nav className={`listas__mobile-nav ${navOpen ? 'listas__mobile-nav--open' : ''}`}>
-          {MOBILE_NAV.map(({ to, icon: Icon, label, pro }) => {
+          {navItems.map(({ to, icon: Icon, label, pro }) => {
             const locked = pro && !isPro;
             return (
               <NavLink key={to} to={to}

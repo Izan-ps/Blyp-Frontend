@@ -1,25 +1,13 @@
 import { NavLink } from 'react-router-dom';
-import {
-  Home, Refrigerator, ClipboardList,
-  Wallet, ChefHat, UserCircle, Lock,
-} from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { Lock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useNavItems } from '../hooks/useNavItems';
 import './AppNav.css';
 
 export default function AppNav({ isOpen = false, onClose = () => {} }) {
   const { user } = useAuth();
-  const { t } = useTranslation();
   const isPro = user?.isPro ?? false;
-
-  const NAV_ITEMS = [
-    { to: '/dashboard', icon: Home,          label: t('appnav.home')     },
-    { to: '/nevera',    icon: Refrigerator,  label: t('appnav.fridge')   },
-    { to: '/listas',    icon: ClipboardList, label: t('appnav.lists')    },
-    { to: '/gastos',    icon: Wallet,        label: t('appnav.expenses'), pro: true },
-    { to: '/recetas',   icon: ChefHat,       label: t('appnav.recipes'),  pro: true },
-    { to: '/cuenta',    icon: UserCircle,    label: t('appnav.account')  },
-  ];
+  const NAV_ITEMS = useNavItems();
 
   return (
     <nav className={`app-nav ${isOpen ? 'app-nav--open' : ''}`} aria-label="Navegación de la app">

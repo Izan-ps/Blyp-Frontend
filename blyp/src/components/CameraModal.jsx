@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-import { BrowserMultiFormatReader } from '@zxing/browser';
+import { BrowserMultiFormatReader, BrowserCodeReader } from '@zxing/browser';
+import { BarcodeFormat, DecodeHintType } from '@zxing/library';
 import {
   X, Camera, RotateCcw, Plus, Minus,
   CheckSquare, Square, Loader2,
@@ -22,17 +23,16 @@ async function fetchProductByBarcode(barcode) {
 }
 
 // TODO: reemplazar por llamada real cuando el back esté listo
-async function analyzeTicketImage(dataUrl) {
+async function analyzeTicketImage(_dataUrl) {
   await new Promise(r => setTimeout(r, 2500));
   return MOCK_TICKET_PRODUCTS;
 }
 
 export default function CameraModal({ mode, onClose, onAddProducts, action = 'add' }) {
   const { t } = useTranslation();
-  const videoRef    = useRef(null);
-  const streamRef   = useRef(null);
-  const canvasRef   = useRef(null);
-  const readerRef   = useRef(null);
+  const videoRef  = useRef(null);
+  const streamRef = useRef(null);
+  const canvasRef = useRef(null);
 
   const [phase,          setPhase]          = useState(mode === 'ticket' ? 'camera' : 'scanning');
   const [capturedSrc,    setCapturedSrc]    = useState(null);
@@ -42,6 +42,7 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
   const [barcodeProduct, setBarcodeProduct] = useState(null);
   const [barcodeQty,     setBarcodeQty]     = useState(1);
   const [barcodePrice,   setBarcodePrice]   = useState('');
+  const [barcodeRaw,     setBarcodeRaw]     = useState('');
 
   // Ticket: abre cámara al montar
   useEffect(() => {
@@ -50,72 +51,87 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
     openCamera().catch(() => {
       if (!cancelled) setCamError(t('camera.cam_error'));
     });
-    return () => {
-      cancelled = true;
-      stopCamera();
-    };
+    return () => { cancelled = true; stopCamera(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Barcode: gestión manual de stream + polling con ZXing decode()
-  // (evita el playVideoOnLoadAsync de ZXing que falla en iOS Safari)
+  // Barcode: escaneo continuo automático con ZXing
   useEffect(() => {
     if (mode !== 'barcode' || phase !== 'scanning') return;
 
-    let cancelled = false;
-    let timerId = null;
-    const reader = new BrowserMultiFormatReader();
-    readerRef.current = reader;
+    const hints = new Map([
+      [DecodeHintType.POSSIBLE_FORMATS, [
+        BarcodeFormat.EAN_13, BarcodeFormat.EAN_8,
+        BarcodeFormat.UPC_A,  BarcodeFormat.UPC_E,
+        BarcodeFormat.CODE_128, BarcodeFormat.CODE_39,
+        BarcodeFormat.QR_CODE,
+      ]],
+      [DecodeHintType.TRY_HARDER, true],
+    ]);
+    const codeReader = new BrowserMultiFormatReader(hints, { delayBetweenScanAttempts: 150 });
+    let detected = false;
+    let scanControls = null;
 
-    async function startScanner() {
-      let stream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-        });
-      } catch {
-        if (!cancelled) setCamError(t('camera.scanner_error'));
-        return;
+    // Preprocesado: contrast stretching por frame para códigos semiborrados.
+    // ZXing llama a drawImageOnCanvas antes de binarizar — lo sobreescribimos
+    // para expandir el rango de luminosidad real al rango completo [0, 255],
+    // convirtiendo grises apagados en blanco/negro nítido.
+    const originalDraw = BrowserCodeReader.drawImageOnCanvas;
+    BrowserCodeReader.drawImageOnCanvas = function stretchContrast(ctx, src) {
+      ctx.drawImage(src, 0, 0);
+      const { width, height } = ctx.canvas;
+      if (!width || !height) return;
+      const img = ctx.getImageData(0, 0, width, height);
+      const d = img.data;
+      let lo = 255, hi = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
       }
+      const range = hi - lo || 1;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = Math.round(((d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8) - lo) * 255 / range;
+        d[i] = d[i + 1] = d[i + 2] = v < 0 ? 0 : v > 255 ? 255 : v;
+      }
+      ctx.putImageData(img, 0, 0);
+    };
 
-      if (cancelled) { stream.getTracks().forEach(tr => tr.stop()); return; }
+    // Alta resolución: los códigos de barras EAN/UPC necesitan suficientes píxeles
+    // para resolver las barras finas. Con la resolución por defecto no se detectan.
+    const constraints = {
+      video: {
+        facingMode: { ideal: 'environment' },
+        width:  { ideal: 1920, min: 1280 },
+        height: { ideal: 1080, min: 720 },
+      },
+    };
 
-      streamRef.current = stream;
-      const video = videoRef.current;
-      if (!video) { stream.getTracks().forEach(tr => tr.stop()); return; }
-
-      // Asegurar atributos HTML (React no setea muted/playsinline como atributos en iOS)
-      video.setAttribute('muted', '');
-      video.setAttribute('playsinline', '');
-      video.setAttribute('autoplay', '');
-      video.srcObject = stream;
-
-      try { await video.play(); } catch { /* política autoplay — continuar */ }
-
-      if (cancelled) return;
-
-      timerId = setInterval(() => {
-        if (cancelled || !video.srcObject || video.readyState < 2) return;
-        try {
-          const result = reader.decode(video);
-          cancelled = true;
-          clearInterval(timerId);
-          fetchProductByBarcode(result.getText())
+    codeReader.decodeFromConstraints(
+      constraints,
+      videoRef.current,
+      (result, _, controls) => {
+        scanControls = controls;
+        if (detected) return;
+        if (result) {
+          detected = true;
+          controls.stop();
+          const value = result.getText();
+          setPhase('analyzing');
+          setBarcodeRaw(value);
+          fetchProductByBarcode(value)
             .then(producto => { setBarcodeProduct(producto); setPhase('detected'); })
             .catch(() => setCamError(t('camera.barcode_error')));
-        } catch {
-          // NotFoundException: sin código en este fotograma, continuar
         }
-      }, 250);
-    }
-
-    startScanner();
+        // _err es NotFoundException en frames sin código — normal, ignorar
+      },
+    ).catch(() => {
+      if (!detected) setCamError(t('camera.scanner_error'));
+    });
 
     return () => {
-      cancelled = true;
-      if (timerId) clearInterval(timerId);
-      streamRef.current?.getTracks().forEach(tr => tr.stop());
-      streamRef.current = null;
-      if (videoRef.current) videoRef.current.srcObject = null;
+      detected = true;
+      scanControls?.stop();
+      BrowserCodeReader.drawImageOnCanvas = originalDraw;
     };
   }, [mode, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -128,10 +144,11 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
   }
 
   function stopCamera() {
-    streamRef.current?.getTracks().forEach(t => t.stop());
+    streamRef.current?.getTracks().forEach(tr => tr.stop());
     streamRef.current = null;
   }
 
+  // Ticket: captura foto y analiza con IA
   async function capturePhoto() {
     const video  = videoRef.current;
     const canvas = canvasRef.current;
@@ -178,8 +195,9 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
     setBarcodeProduct(null);
     setBarcodeQty(1);
     setBarcodePrice('');
+    setCapturedSrc(null);
     setCamError(null);
-    setPhase('scanning'); // el useEffect se encarga de abrir la cámara
+    setPhase('scanning');
   }
 
   function confirmBarcode() {
@@ -306,11 +324,23 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
                 </>
               )}
 
+              {phase === 'analyzing' && (
+                <div className="cam-modal__viewfinder">
+                  <div className="cam-modal__analyzing-overlay cam-modal__analyzing-overlay--full">
+                    <Loader2 size={36} strokeWidth={1.5} className="cam-modal__spinner" />
+                    <p>{t('camera.analyzing')}</p>
+                  </div>
+                </div>
+              )}
+
               {phase === 'detected' && barcodeProduct && (
                 <div className="cam-modal__results">
                   <div className="cam-modal__barcode-card">
                     <p className="cam-modal__barcode-label">{t('camera.detected')}</p>
                     <p className="cam-modal__barcode-name">{barcodeProduct.nombre}</p>
+                    {barcodeRaw && (
+                      <p style={{ fontSize: '0.7rem', color: '#888', fontFamily: 'monospace', margin: '2px 0 0' }}>{barcodeRaw}</p>
+                    )}
                     {barcodeProduct.categoria && (
                       <span className="cam-modal__barcode-cat">{barcodeProduct.categoria}</span>
                     )}

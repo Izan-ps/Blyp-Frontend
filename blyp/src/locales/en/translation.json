@@ -122,7 +122,12 @@
     "err_password_min": "Password must be at least 8 characters",
     "err_passwordRepeat_required": "Please repeat your password",
     "err_passwordRepeat_mismatch": "Passwords do not match",
-    "err_legal_required": "You must accept the terms to continue"
+    "err_legal_required": "You must accept the terms to continue",
+    "err_password_strength": "Password does not meet all requirements",
+    "pwd_req_length": "At least 8 characters",
+    "pwd_req_upper": "One uppercase letter",
+    "pwd_req_number": "One number",
+    "pwd_req_symbol": "One symbol"
   },
   "dashboard": {
     "hello": "Hello,",
@@ -179,6 +184,11 @@
     "expenses": "My Expenses",
     "recipes": "Recipes",
     "account": "My Account"
+  },
+  "theme": {
+    "light": "Light mode",
+    "dark": "Dark mode",
+    "colorblind": "Colorblind mode"
   },
   "nevera": {
     "title": "My Fridge",

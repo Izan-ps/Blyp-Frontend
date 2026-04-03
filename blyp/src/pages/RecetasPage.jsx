@@ -1,22 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
-import { NavLink, Link } from 'react-router-dom';
 import {
-  ChefHat, Home, Refrigerator, ClipboardList,
-  Wallet, UserCircle, Lock, Menu, X,
+  ChefHat,
   Send, RotateCcw, Loader2,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
 import AppNav from '../components/AppNav';
+import MobilePageHeader from '../components/MobilePageHeader';
 import './RecetasPage.css';
-
-const MOBILE_NAV = [
-  { to: '/dashboard', icon: Home,          label: 'Inicio'             },
-  { to: '/nevera',    icon: Refrigerator,  label: 'Nevera'             },
-  { to: '/listas',    icon: ClipboardList, label: 'Listas'             },
-  { to: '/gastos',    icon: Wallet,        label: 'Gastos',  pro: true },
-  { to: '/recetas',   icon: ChefHat,       label: 'Recetas', pro: true },
-  { to: '/cuenta',    icon: UserCircle,    label: 'Cuenta'             },
-];
 
 const SUGERENCIAS = [
   'Algo rápido con lo que tengo en la nevera',
@@ -60,9 +49,6 @@ Puedes acompañarla con la lechuga romana y los tomates cherry que también tien
 // ──────────────────────────────────────────────────────────────────────────
 
 export default function RecetasPage() {
-  const { user } = useAuth();
-  const isPro = user?.isPro ?? false;
-
   const [navOpen, setNavOpen] = useState(false);
   const [input,   setInput]   = useState('');
   const [phase,   setPhase]   = useState('idle'); // 'idle' | 'loading' | 'result'
@@ -109,44 +95,7 @@ export default function RecetasPage() {
     <div className="recetas">
 
       {/* ── Header mobile ── */}
-      <div className={`recetas__mobile-header${navOpen ? ' recetas__mobile-header--nav-open' : ''}`}>
-        <Link to="/dashboard" className="recetas__mobile-logo-link">
-          <img
-            src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'}
-            alt="Blyp"
-            className="recetas__mobile-logo"
-          />
-        </Link>
-        <span className="recetas__mobile-title">Recetas</span>
-
-        <nav className={`recetas__mobile-nav ${navOpen ? 'recetas__mobile-nav--open' : ''}`}>
-          {MOBILE_NAV.map(({ to, icon: Icon, label, pro }) => {
-            const locked = pro && !isPro;
-            return (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `mobile-nav__link ${isActive ? 'mobile-nav__link--active' : ''} ${locked ? 'mobile-nav__link--locked' : ''}`
-                }
-                onClick={locked ? e => e.preventDefault() : () => setNavOpen(false)}
-              >
-                <Icon size={16} strokeWidth={1.5} />
-                <span>{label}</span>
-                {locked && <Lock size={10} className="mobile-nav__lock" />}
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        <button
-          className="recetas__mobile-hamburger"
-          onClick={() => setNavOpen(v => !v)}
-          aria-label={navOpen ? 'Cerrar navegación' : 'Abrir navegación'}
-        >
-          {navOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
-        </button>
-      </div>
+      <MobilePageHeader title="Recetas" navOpen={navOpen} setNavOpen={setNavOpen} />
 
       {/* ── Cuerpo ── */}
       <div className="recetas__body">

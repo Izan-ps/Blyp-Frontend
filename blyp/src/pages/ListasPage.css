@@ -721,6 +721,17 @@
     flex-shrink: 0;
   }
 
+  .listas__mobile-brand {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+    flex-shrink: 0;
+  }
+
+  .listas__mobile-brand--back {
+    align-items: center;
+  }
+
   .listas__mobile-logo-link {
     display: flex;
     align-items: center;
@@ -741,6 +752,7 @@
     color: var(--color-brown);
     white-space: nowrap;
     flex-shrink: 0;
+    line-height: 1;
   }
 
   .listas__mobile-hamburger {
@@ -896,19 +908,5 @@
 @media (max-width: 540px) {
   .listas__mobile-nav--open {
     max-width: calc(100vw - 80px);
-  }
-
-  .mobile-nav__link {
-    padding: 0 clamp(4px, 1.2vw, 8px);
-    gap: 0;
-  }
-
-  .mobile-nav__link span {
-    display: none;
-  }
-
-  .mobile-nav__link svg {
-    width: clamp(17px, 4.5vw, 22px);
-    height: clamp(17px, 4.5vw, 22px);
   }
 }
