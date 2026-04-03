@@ -1,14 +1,17 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import './HeroSection.css';
 
 export default function HeroSection() {
+  const { t } = useTranslation();
+
   return (
     <section className="hero" aria-label="Bienvenida a Blyp">
       <div className="hero__bg-texture" aria-hidden="true" />
 
       <div className="container hero__inner">
 
-        {/* ── Columna izquierda: texto ── */}
+        {/* Columna izquierda: texto */}
         <div className="hero__content">
           <div className="hero__brand">
             <h1 className="hero__brand-title">Blyp</h1>
@@ -16,30 +19,33 @@ export default function HeroSection() {
 
           <div className="hero__text">
             <p className="hero__title">
-              Tu nevera, bajo control.<br />
-              <em>Sin esfuerzo.</em>
+              {t('hero.title')}<br />
+              <em>{t('hero.em')}</em>
             </p>
             <p className="hero__subtitle">
-              Blyp transforma la gestión de tu alimentación: inventario automático, cero desperdicio y recetas con lo que tienes en casa.
+              {t('hero.desc')}
             </p>
           </div>
 
           <div className="hero__ctas">
             <Link to="/register" className="btn-primary">
-              Empieza gratis
+              {t('hero.startFree')}
             </Link>
             <Link to="/login" className="btn-secondary">
-              Iniciar sesión
+              {t('hero.login')}
             </Link>
           </div>
         </div>
 
-        {/* ── Columna derecha: imagen ── */}
+        {/* Columna derecha: imagen */}
         <div className="hero__image-wrap">
           <img
             src="/nevera-hero.png"
-            alt="Nevera organizada con Blyp"
+            alt={t('hero.imgAlt')}
             className="hero__image"
+            fetchpriority="high"
+            width="600"
+            height="500"
           />
         </div>
 
@@ -47,7 +53,7 @@ export default function HeroSection() {
 
       {/* Scroll hint */}
       <div className="hero__scroll-hint" aria-hidden="true">
-        <span>Descubre Blyp</span>
+        <span>{t('hero.scroll')}</span>
         <div className="hero__scroll-arrow" />
       </div>
     </section>

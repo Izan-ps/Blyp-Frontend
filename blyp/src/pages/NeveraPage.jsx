@@ -1,65 +1,84 @@
-import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
 import {
-  Refrigerator, Plus, Minus, Trash2, ShoppingCart, AlertTriangle,
-  Menu, X, Home, ClipboardList, Wallet, ChefHat, UserCircle, Lock,
+  Refrigerator, Plus, Minus, Trash2, ShoppingCart,
+  ArrowUp, ArrowDown, ChevronsUpDown,
+  ChevronDown, Pencil, Receipt, ScanLine,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useTranslation } from 'react-i18next';
 import AppNav from '../components/AppNav';
+import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
+import CameraModal from '../components/CameraModal';
 import './NeveraPage.css';
 
-const MOBILE_NAV = [
-  { to: '/dashboard', icon: Home, label: 'Inicio'   },
-  { to: '/nevera',    icon: Refrigerator,    label: 'Nevera'   },
-  { to: '/listas',    icon: ClipboardList,   label: 'Listas'   },
-  { to: '/gastos',    icon: Wallet,          label: 'Gastos',  pro: true },
-  { to: '/recetas',   icon: ChefHat,         label: 'Recetas', pro: true },
-  { to: '/cuenta',    icon: UserCircle,      label: 'Cuenta'   },
-];
-
-// ── Datos de ejemplo — se sustituirán por llamadas al servidor ──
+// Datos de ejemplo — se sustituirán por llamadas al servidor
 const PRODUCTOS_INICIALES = [
-  { id: 1,  nombre: 'Leche entera',     cantidad: 2,  unidad: 'ud', caducidad: '2026-03-28', categoria: 'Lácteos'  },
-  { id: 2,  nombre: 'Yogur natural',    cantidad: 4,  unidad: 'ud', caducidad: '2026-03-29', categoria: 'Lácteos'  },
-  { id: 3,  nombre: 'Queso fresco',     cantidad: 1,  unidad: 'ud', caducidad: '2026-03-27', categoria: 'Lácteos'  },
-  { id: 4,  nombre: 'Huevos',           cantidad: 6,  unidad: 'ud', caducidad: '2026-04-05', categoria: 'Huevos'   },
-  { id: 5,  nombre: 'Pechuga de pollo', cantidad: 2,  unidad: 'ud', caducidad: '2026-03-30', categoria: 'Carne'    },
-  { id: 6,  nombre: 'Salmón ahumado',   cantidad: 2,  unidad: 'ud', caducidad: '2026-03-29', categoria: 'Pescado'  },
-  { id: 7,  nombre: 'Lechuga romana',   cantidad: 1,  unidad: 'ud', caducidad: '2026-04-02', categoria: 'Verduras' },
-  { id: 8,  nombre: 'Tomates cherry',   cantidad: 12, unidad: 'ud', caducidad: '2026-04-04', categoria: 'Verduras' },
-  { id: 9,  nombre: 'Zanahoria',        cantidad: 3,  unidad: 'ud', caducidad: '2026-04-10', categoria: 'Verduras' },
-  { id: 10, nombre: 'Mantequilla',      cantidad: 1,  unidad: 'ud', caducidad: '2026-04-15', categoria: 'Lácteos'  },
-  { id: 11, nombre: 'Zumo de naranja',  cantidad: 2,  unidad: 'ud', caducidad: '2026-04-01', categoria: 'Bebidas'  },
-  { id: 12, nombre: 'Cerveza',          cantidad: 6,  unidad: 'ud', caducidad: '2026-06-01', categoria: 'Bebidas'  },
+  { id: 1,  nombre: 'Leche entera',     cantidad: 2,  caducidad: '2026-03-28', categoria: 'Lácteos'  },
+  { id: 2,  nombre: 'Yogur natural',    cantidad: 4,  caducidad: '2026-03-29', categoria: 'Lácteos'  },
+  { id: 3,  nombre: 'Queso fresco',     cantidad: 1,  caducidad: '2026-03-27', categoria: 'Lácteos'  },
+  { id: 4,  nombre: 'Huevos',           cantidad: 6,  caducidad: '2026-04-05', categoria: 'Huevos'   },
+  { id: 5,  nombre: 'Pechuga de pollo', cantidad: 2,  caducidad: '2026-03-30', categoria: 'Carne'    },
+  { id: 6,  nombre: 'Salmón ahumado',   cantidad: 2,  caducidad: '2026-03-29', categoria: 'Pescado'  },
+  { id: 7,  nombre: 'Lechuga romana',   cantidad: 1,  caducidad: '2026-04-02', categoria: 'Verduras' },
+  { id: 8,  nombre: 'Tomates cherry',   cantidad: 12, caducidad: '2026-04-04', categoria: 'Verduras' },
+  { id: 9,  nombre: 'Zanahoria',        cantidad: 3,  caducidad: '2026-04-10', categoria: 'Verduras' },
+  { id: 10, nombre: 'Mantequilla',      cantidad: 1,  caducidad: '2026-04-15', categoria: 'Lácteos'  },
+  { id: 11, nombre: 'Zumo de naranja',  cantidad: 2,  caducidad: '2026-04-01', categoria: 'Bebidas'  },
+  { id: 12, nombre: 'Cerveza',          cantidad: 6,  caducidad: '2026-06-01', categoria: 'Bebidas'  },
 ];
-
-const DIAS_PRONTO = 3;
-
-function diasRestantes(fechaStr) {
-  const hoy  = new Date(); hoy.setHours(0, 0, 0, 0);
-  const cad  = new Date(fechaStr);
-  return Math.ceil((cad - hoy) / (1000 * 60 * 60 * 24));
-}
-
-function badgeCaducidad(dias) {
-  if (dias < 0)  return { texto: 'Caducado',    clase: 'badge--red'    };
-  if (dias === 0) return { texto: 'Hoy',         clase: 'badge--red'    };
-  if (dias === 1) return { texto: '1 día',       clase: 'badge--orange' };
-  if (dias <= 3)  return { texto: `${dias} días`, clase: 'badge--amber' };
-  return null;
-}
 
 export default function NeveraPage() {
-  const { user } = useAuth();
-  const isPro  = user?.isPro ?? false;
-
+  const { t } = useTranslation();
   const [productos, setProductos] = useState(PRODUCTOS_INICIALES);
   const [navOpen, setNavOpen] = useState(false);
+  const [sortDir, setSortDir]   = useState(null);
+  const [editMode, setEditMode] = useState(false);
+  const [addOpen, setAddOpen]         = useState(false);
+  const [addNombre, setAddNombre]     = useState('');
+  const [addCantidad, setAddCantidad] = useState(1);
+  const [addPrecio, setAddPrecio]     = useState('');
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [cameraMode,   setCameraMode]   = useState(null);
+  const [cameraAction, setCameraAction] = useState('add');
+  const [delDropdownOpen, setDelDropdownOpen] = useState(false);
+  const [delOpen,    setDelOpen]    = useState(false);
+  const [delNombre,  setDelNombre]  = useState('');
+  const [delCantidad, setDelCantidad] = useState(1);
+  const dropdownRef    = useRef(null);
+  const delDropdownRef = useRef(null);
 
-  const caducando = productos
-    .filter(p => diasRestantes(p.caducidad) <= DIAS_PRONTO)
-    .sort((a, b) => diasRestantes(a.caducidad) - diasRestantes(b.caducidad));
+  useEffect(() => {
+    function handleOutside(e) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+      if (delDropdownRef.current && !delDropdownRef.current.contains(e.target)) {
+        setDelDropdownOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  function handleAñadir() {
+    if (!addNombre.trim()) return;
+    setProductos(prev => [
+      ...prev,
+      { id: Date.now(), nombre: addNombre.trim(), cantidad: addCantidad, precio: parseFloat(addPrecio) || 0, caducidad: '', categoria: '' },
+    ]);
+    setAddNombre('');
+    setAddCantidad(1);
+    setAddPrecio('');
+    setAddOpen(false);
+  }
+
+  function toggleSort() {
+    setSortDir(prev => prev === null ? 'asc' : prev === 'asc' ? 'desc' : null);
+  }
+
+  const sortedProductos = sortDir
+    ? [...productos].sort((a, b) => sortDir === 'asc' ? a.cantidad - b.cantidad : b.cantidad - a.cantidad)
+    : productos;
 
   function sumar(id) {
     setProductos(prev => prev.map(p => p.id === id ? { ...p, cantidad: p.cantidad + 1 } : p));
@@ -73,54 +92,61 @@ export default function NeveraPage() {
     setProductos(prev => prev.filter(p => p.id !== id));
   }
 
+  function eliminarLote(products) {
+    setProductos(prev => {
+      let updated = [...prev];
+      products.forEach(({ nombre, cantidad }) => {
+        const idx = updated.findIndex(p => p.nombre.toLowerCase() === nombre.toLowerCase());
+        if (idx !== -1) {
+          updated[idx] = { ...updated[idx], cantidad: updated[idx].cantidad - cantidad };
+        }
+      });
+      return updated.filter(p => p.cantidad > 0);
+    });
+  }
+
+  function handleEliminarManual() {
+    if (!delNombre.trim()) return;
+    eliminarLote([{ nombre: delNombre.trim(), cantidad: delCantidad }]);
+    setDelNombre('');
+    setDelCantidad(1);
+    setDelOpen(false);
+  }
+
   function añadirALista(producto) {
-    // Placeholder — conectar con el servidor
     console.log('Añadir a lista:', producto.nombre);
   }
 
+  function añadirLote(products) {
+    setProductos(prev => [
+      ...prev,
+      ...products.map(p => ({
+        id: Date.now() + Math.random(),
+        nombre: p.nombre,
+        cantidad: p.cantidad,
+        caducidad: '',
+        categoria: '',
+      })),
+    ]);
+  }
+
+  const SortIcon = sortDir === 'asc' ? ArrowUp : sortDir === 'desc' ? ArrowDown : ChevronsUpDown;
+
   return (
     <div className="nevera">
-
-      {/* ── Header mobile ── */}
-      <div className="nevera__mobile-header">
-        <img
-          src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'}
-          alt="Blyp"
-          className="nevera__mobile-logo"
+      {cameraMode && (
+        <CameraModal
+          mode={cameraMode}
+          action={cameraAction}
+          onClose={() => setCameraMode(null)}
+          onAddProducts={cameraAction === 'remove' ? eliminarLote : añadirLote}
         />
+      )}
 
-        <span className="nevera__mobile-title">Mi Nevera</span>
+      {/* Header mobile */}
+      <MobilePageHeader title={t('nevera.title')} navOpen={navOpen} setNavOpen={setNavOpen} />
 
-        <nav className={`nevera__mobile-nav ${navOpen ? 'nevera__mobile-nav--open' : ''}`}>
-          {MOBILE_NAV.map(({ to, icon: Icon, label, pro }) => {
-            const locked = pro && !isPro;
-            return (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `mobile-nav__link ${isActive ? 'mobile-nav__link--active' : ''} ${locked ? 'mobile-nav__link--locked' : ''}`
-                }
-                onClick={locked ? e => e.preventDefault() : () => setNavOpen(false)}
-              >
-                <Icon size={16} strokeWidth={1.5} />
-                <span>{label}</span>
-                {locked && <Lock size={10} className="mobile-nav__lock" />}
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        <button
-          className="nevera__mobile-hamburger"
-          onClick={() => setNavOpen(v => !v)}
-          aria-label={navOpen ? 'Cerrar navegación' : 'Abrir navegación'}
-        >
-          {navOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
-        </button>
-      </div>
-
-      {/* ── Cuerpo ── */}
+      {/* Cuerpo */}
       <div className="nevera__body">
         <AppNav isOpen={navOpen} onClose={() => setNavOpen(false)} />
 
@@ -130,114 +156,233 @@ export default function NeveraPage() {
           <header className="nevera__header">
             <div className="nevera__header-title">
               <Refrigerator size={28} strokeWidth={1.5} className="nevera__header-icon" />
-              <h1>Mi Nevera</h1>
+              <h1>{t('nevera.title')}</h1>
             </div>
             <div className="nevera__stats">
-              <span className="nevera__stat">{productos.length} productos</span>
-              {caducando.length > 0 && (
-                <span className="nevera__stat nevera__stat--warn">
-                  <AlertTriangle size={14} strokeWidth={2} />
-                  {caducando.length} caducan pronto
-                </span>
-              )}
+              <span className="nevera__stat">{t('nevera.products_count_other', { count: productos.length })}</span>
             </div>
           </header>
 
-          {/* Contenido dividido */}
-          <div className="nevera__split">
+          {/* Lista */}
+          <section className="nevera__list">
+            <div className="nevera__list-top">
+              <h2 className="nevera__section-title">{t('nevera.all_products')}</h2>
+              <div className="nevera__list-actions">
+                {editMode && (
+                  <div className="nevera__sort">
+                    <span className="nevera__sort-label">{t('nevera.sort_label')}</span>
+                    <button
+                      className={`nevera__sort-btn${sortDir ? ' nevera__sort-btn--active' : ''}`}
+                      onClick={toggleSort}
+                    >
+                      {t('nevera.sort_qty')}
+                      <SortIcon size={11} strokeWidth={2} />
+                    </button>
+                  </div>
+                )}
+                <button
+                  className={`nevera__edit-btn${editMode ? ' nevera__edit-btn--active' : ''}`}
+                  onClick={() => { setEditMode(v => !v); setAddOpen(false); setDropdownOpen(false); }}
+                >
+                  {editMode ? t('nevera.done') : t('nevera.modify')}
+                </button>
+              </div>
+            </div>
 
-            {/* ── Lista completa ── */}
-            <section className="nevera__list">
-              <h2 className="nevera__section-title">Todos los productos</h2>
-              <ul className="nevera__products">
-                {productos.map(producto => {
-                  const dias  = diasRestantes(producto.caducidad);
-                  const badge = badgeCaducidad(dias);
-                  return (
-                    <li key={producto.id} className="producto">
-                      <div className="producto__info">
-                        <span className="producto__nombre">{producto.nombre}</span>
-                        <span className="producto__categoria">{producto.categoria}</span>
-                        {badge && (
-                          <span className={`badge ${badge.clase}`}>{badge.texto}</span>
-                        )}
-                      </div>
+            {/* Barra añadir / eliminar (solo en modo edición) */}
+            {editMode && (
+              <div className="nevera__add-bar">
+                {addOpen ? (
+                  <>
+                    <input
+                      className="nevera__add-input"
+                      type="text"
+                      placeholder={t('nevera.product_placeholder')}
+                      value={addNombre}
+                      onChange={e => setAddNombre(e.target.value)}
+                      onKeyDown={e => e.key === 'Enter' && handleAñadir()}
+                      autoFocus
+                    />
+                    <div className="nevera__add-qty">
+                      <button className="producto__btn producto__btn--qty" onClick={() => setAddCantidad(v => Math.max(1, v - 1))}><Minus size={14} strokeWidth={2.5} /></button>
+                      <span className="nevera__add-qty-val">{addCantidad} {addCantidad === 1 ? t('nevera.unit_singular') : t('nevera.unit_plural')}</span>
+                      <button className="producto__btn producto__btn--qty" onClick={() => setAddCantidad(v => v + 1)}><Plus size={14} strokeWidth={2.5} /></button>
+                    </div>
+                    <input
+                      className="nevera__add-price"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder={t('nevera.price_placeholder')}
+                      value={addPrecio}
+                      onChange={e => setAddPrecio(e.target.value)}
+                    />
+                    <button className="nevera__add-submit" onClick={handleAñadir}>{t('nevera.submit_add')}</button>
+                    <button className="nevera__add-cancel" onClick={() => { setAddOpen(false); setAddNombre(''); setAddCantidad(1); setAddPrecio(''); }} aria-label={t('nevera.cancel')}>
+                      <X size={16} strokeWidth={2} />
+                    </button>
+                  </>
+                ) : delOpen ? (
+                  <>
+                    <input
+                      className="nevera__add-input"
+                      type="text"
+                      placeholder={t('nevera.product_placeholder')}
+                      value={delNombre}
+                      onChange={e => setDelNombre(e.target.value)}
+                      onKeyDown={e => e.key === 'Enter' && handleEliminarManual()}
+                      autoFocus
+                    />
+                    <div className="nevera__add-qty">
+                      <button className="producto__btn producto__btn--qty" onClick={() => setDelCantidad(v => Math.max(1, v - 1))}><Minus size={14} strokeWidth={2.5} /></button>
+                      <span className="nevera__add-qty-val">{delCantidad} {delCantidad === 1 ? t('nevera.unit_singular') : t('nevera.unit_plural')}</span>
+                      <button className="producto__btn producto__btn--qty" onClick={() => setDelCantidad(v => v + 1)}><Plus size={14} strokeWidth={2.5} /></button>
+                    </div>
+                    <button className="nevera__add-submit nevera__add-submit--del" onClick={handleEliminarManual}>{t('nevera.submit_remove')}</button>
+                    <button className="nevera__add-cancel" onClick={() => { setDelOpen(false); setDelNombre(''); setDelCantidad(1); }} aria-label={t('nevera.cancel')}>
+                      <X size={16} strokeWidth={2} />
+                    </button>
+                  </>
+                ) : (
+                  <div className="nevera__bar-actions">
+                    <div className="nevera__add-dropdown" ref={dropdownRef}>
+                      <button
+                        className={`nevera__add-open${dropdownOpen ? ' nevera__add-open--active' : ''}`}
+                        onClick={() => setDropdownOpen(v => !v)}
+                      >
+                        <Plus size={14} strokeWidth={2.5} />
+                        {t('nevera.add')}
+                        <ChevronDown size={13} strokeWidth={2} className={`nevera__add-chevron${dropdownOpen ? ' nevera__add-chevron--open' : ''}`} />
+                      </button>
+                      {dropdownOpen && (
+                        <ul className="nevera__add-menu">
+                          <li>
+                            <button className="nevera__add-menu-item" onClick={() => { setDropdownOpen(false); setAddOpen(true); }}>
+                              <Pencil size={14} strokeWidth={1.5} />
+                              {t('nevera.manual')}
+                            </button>
+                          </li>
+                          <li>
+                            <button className="nevera__add-menu-item" onClick={() => { setDropdownOpen(false); setCameraAction('add'); setCameraMode('ticket'); }}>
+                              <Receipt size={14} strokeWidth={1.5} />
+                              {t('nevera.ticket')}
+                            </button>
+                          </li>
+                          <li>
+                            <button className="nevera__add-menu-item" onClick={() => { setDropdownOpen(false); setCameraAction('add'); setCameraMode('barcode'); }}>
+                              <ScanLine size={14} strokeWidth={1.5} />
+                              {t('nevera.barcode')}
+                            </button>
+                          </li>
+                        </ul>
+                      )}
+                    </div>
 
-                      <div className="producto__acciones">
+                    <div className="nevera__add-dropdown" ref={delDropdownRef}>
+                      <button
+                        className={`nevera__add-open nevera__add-open--del${delDropdownOpen ? ' nevera__add-open--active' : ''}`}
+                        onClick={() => setDelDropdownOpen(v => !v)}
+                      >
+                        <Minus size={14} strokeWidth={2.5} />
+                        {t('nevera.remove')}
+                        <ChevronDown size={13} strokeWidth={2} className={`nevera__add-chevron${delDropdownOpen ? ' nevera__add-chevron--open' : ''}`} />
+                      </button>
+                      {delDropdownOpen && (
+                        <ul className="nevera__add-menu nevera__add-menu--del">
+                          <li>
+                            <button className="nevera__add-menu-item" onClick={() => { setDelDropdownOpen(false); setDelOpen(true); }}>
+                              <Pencil size={14} strokeWidth={1.5} />
+                              {t('nevera.manual')}
+                            </button>
+                          </li>
+                          <li>
+                            <button className="nevera__add-menu-item" onClick={() => { setDelDropdownOpen(false); setCameraAction('remove'); setCameraMode('ticket'); }}>
+                              <Receipt size={14} strokeWidth={1.5} />
+                              {t('nevera.ticket')}
+                            </button>
+                          </li>
+                          <li>
+                            <button className="nevera__add-menu-item" onClick={() => { setDelDropdownOpen(false); setCameraAction('remove'); setCameraMode('barcode'); }}>
+                              <ScanLine size={14} strokeWidth={1.5} />
+                              {t('nevera.barcode')}
+                            </button>
+                          </li>
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <table className="nevera__table">
+              <thead>
+                <tr>
+                  <th className="nevera__th nevera__th--nombre">{t('nevera.product_header')}</th>
+                  <th className="nevera__th nevera__th--qty">{t('nevera.qty_header')}</th>
+                  {editMode && <th className="nevera__th nevera__th--btns" />}
+                </tr>
+              </thead>
+              <tbody>
+                {sortedProductos.map(producto => (
+                  <tr key={producto.id} className="producto">
+                    <td className="producto__info">
+                      <span className="producto__nombre">{producto.nombre}</span>
+                      <span className="producto__categoria">{producto.categoria}</span>
+                    </td>
+                    <td className="producto__cantidad-cell">
+                      {editMode ? (
                         <div className="producto__cantidad">
                           <button
                             className="producto__btn producto__btn--qty"
                             onClick={() => restar(producto.id)}
-                            aria-label="Restar uno"
+                            aria-label={t('nevera.subtract_label')}
                           >
                             <Minus size={14} strokeWidth={2.5} />
                           </button>
-                          <span className="producto__qty-val">
-                            {producto.cantidad} <span className="producto__unidad">{producto.unidad}</span>
-                          </span>
+                          <span className="producto__qty-val">{producto.cantidad}</span>
                           <button
                             className="producto__btn producto__btn--qty"
                             onClick={() => sumar(producto.id)}
-                            aria-label="Sumar uno"
+                            aria-label={t('nevera.add_label')}
                           >
                             <Plus size={14} strokeWidth={2.5} />
                           </button>
                         </div>
-
-                        <button
-                          className="producto__btn producto__btn--cart"
-                          onClick={() => añadirALista(producto)}
-                          aria-label="Añadir a lista de la compra"
-                          title="Añadir a lista"
-                        >
-                          <ShoppingCart size={16} strokeWidth={1.5} />
-                        </button>
-                        <button
-                          className="producto__btn producto__btn--delete"
-                          onClick={() => eliminar(producto.id)}
-                          aria-label="Eliminar producto"
-                          title="Eliminar"
-                        >
-                          <Trash2 size={16} strokeWidth={1.5} />
-                        </button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-
-            {/* ── Caducan pronto ── */}
-            <aside className="nevera__expiring">
-              <h2 className="nevera__section-title">
-                <AlertTriangle size={16} strokeWidth={2} />
-                Caducan pronto
-              </h2>
-              {caducando.length === 0 ? (
-                <p className="nevera__expiring-empty">Todo en orden</p>
-              ) : (
-                <ul className="nevera__expiring-list">
-                  {caducando.map(p => {
-                    const dias  = diasRestantes(p.caducidad);
-                    const badge = badgeCaducidad(dias);
-                    return (
-                      <li key={p.id} className="expiring-item">
-                        <span className="expiring-item__nombre">{p.nombre}</span>
-                        {badge && (
-                          <span className={`badge ${badge.clase}`}>{badge.texto}</span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </aside>
-
-          </div>
+                      ) : (
+                        <span className="producto__qty-readonly">{producto.cantidad}</span>
+                      )}
+                    </td>
+                    {editMode && (
+                      <td className="producto__acciones-cell">
+                        <div className="producto__acciones">
+                          <button
+                            className="producto__btn producto__btn--cart"
+                            onClick={() => añadirALista(producto)}
+                            aria-label={t('nevera.add_to_list')}
+                            title={t('nevera.add_to_list_title')}
+                          >
+                            <ShoppingCart size={16} strokeWidth={1.5} />
+                          </button>
+                          <button
+                            className="producto__btn producto__btn--delete"
+                            onClick={() => eliminar(producto.id)}
+                            aria-label={t('nevera.delete_product')}
+                            title={t('nevera.delete_title')}
+                          >
+                            <Trash2 size={16} strokeWidth={1.5} />
+                          </button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+          <Footer />
         </div>
       </div>
-
-      <Footer />
     </div>
   );
 }

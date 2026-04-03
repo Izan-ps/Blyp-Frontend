@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \":*)",
+      "Bash(node -e \"const zb = require\\(''''./node_modules/@zxing/browser/esm/index.js''''\\); console.log\\(Object.keys\\(zb\\)\\)\")"
+    ]
+  }
+}

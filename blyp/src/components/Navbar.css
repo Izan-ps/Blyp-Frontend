@@ -119,11 +119,85 @@
   background-color: var(--color-olive);
 }
 
+/* ── Iconos de tema ── */
+.navbar__theme-icons {
+  display: none; /* mobile: ocultos en navbar, se ven como flotantes */
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--color-warm-gray-light);
+}
+
+.navbar__theme-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-brown-mid);
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.navbar__theme-btn:hover {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: var(--color-brown);
+}
+
+.navbar__theme-btn--active {
+  background-color: var(--color-olive-light);
+  color: var(--color-olive-dark);
+  border-color: var(--color-olive-light);
+}
+
+/* Flotantes mobile */
+.navbar__theme-float {
+  position: fixed;
+  bottom: var(--space-6);
+  right: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  z-index: 200;
+}
+
+.navbar__theme-float-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-warm-gray-light);
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-brown-mid);
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.navbar__theme-float-btn:hover {
+  box-shadow: var(--shadow-md);
+  color: var(--color-brown);
+}
+
+.navbar__theme-float-btn--active {
+  background-color: var(--color-olive-light);
+  color: var(--color-olive-dark);
+  border-color: var(--color-olive-light);
+}
+
 /* ── Desktop (≥ 768px) ── */
 @media (min-width: 768px) {
   .navbar__actions { display: flex; }
   .navbar__hamburger { display: none; }
   .navbar__mobile-menu { display: none; }
+  .navbar__theme-float { display: none; }
+  .navbar__theme-icons { display: flex; }
 
   .navbar__logo-img--full {
     display: block;

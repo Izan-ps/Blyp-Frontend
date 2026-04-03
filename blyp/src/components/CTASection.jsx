@@ -1,34 +1,33 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import './CTASection.css';
 
-/**
- * CTASection — Sección final que invita al usuario a registrarse o iniciar sesión
- * para acceder a MiNevera (la app principal)
- */
 export default function CTASection() {
+  const { t } = useTranslation();
+
   return (
     <section className="cta-section" aria-labelledby="cta-title">
       <div className="cta-section__bg" aria-hidden="true" />
 
       <div className="container cta-section__inner">
         <div className="cta-section__content">
-          <span className="cta-section__eyebrow">Tu nevera te espera</span>
+          <span className="cta-section__eyebrow">{t('cta.eyebrow')}</span>
 
           <h2 id="cta-title" className="cta-section__title">
-            Empieza a gestionar<br />
-            <em>MiNevera</em> hoy
+            {t('cta.title_line1')}<br />
+            <em>{t('cta.title_em')}</em> {t('cta.title_line2')}
           </h2>
 
           <p className="cta-section__desc">
-            Regístrate gratis o inicia sesión para acceder a todas las funcionalidades de Blyp: inventario, recetas, compras automatizadas y mucho más.
+            {t('cta.desc')}
           </p>
 
           <div className="cta-section__actions">
             <Link to="/register" className="btn-primary cta-section__btn-main">
-              Crear cuenta gratis
+              {t('cta.createAccount')}
             </Link>
             <Link to="/login" className="cta-section__login-link">
-              ¿Ya tienes cuenta? <span>Inicia sesión</span>
+              {t('cta.hasAccount')} <span>{t('cta.loginLink')}</span>
             </Link>
           </div>
         </div>

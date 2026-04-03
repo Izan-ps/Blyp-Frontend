@@ -1,62 +1,62 @@
 import { useRef, useState, useEffect } from 'react';
 import { Eye, Clock, ShoppingCart, BarChart2, ChefHat } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import './RoadmapCards.css';
 
-const FEATURES = [
-  {
-    id: 'visibilidad',
-    icon: Eye,
-    color: 'olive',
-    tag: 'Inventario',
-    title: 'Visibilidad total',
-    desc: 'Consulta en tiempo real el inventario disponible y las cantidades exactas de cada producto en tu nevera y despensa.',
-    details: ['Cantidades exactas por producto', 'Acceso desde cualquier dispositivo', 'Actualización automática'],
-  },
-  {
-    id: 'caducidad',
-    icon: Clock,
-    color: 'terracotta',
-    tag: 'Consumo',
-    title: 'Consumo responsable',
-    desc: 'Alertas de caducidad próximas y sugerencias de consumo inteligentes para eliminar el desperdicio.',
-    details: ['Alertas de caducidad', 'Sugerencias de uso prioritario', 'Reduce el desperdicio un 80%'],
-  },
-  {
-    id: 'compras',
-    icon: ShoppingCart,
-    color: 'olive',
-    tag: 'Compras',
-    title: 'Compras automatizadas',
-    desc: 'Listas automáticas basadas en productos terminados, con opción de comparar precios para ahorrar al máximo.',
-    details: ['Listas generadas automáticamente', 'Comparativa de precios', 'Pedidos programables'],
-  },
-  {
-    id: 'analisis',
-    icon: BarChart2,
-    color: 'terracotta',
-    tag: 'Análisis',
-    title: 'Análisis de hábitos',
-    desc: 'Feedback mensual y anual detallado sobre tus hábitos de consumo, productos más comprados y tendencias.',
-    details: ['Informes mensuales y anuales', 'Productos más consumidos', 'Tendencias de gasto'],
-  },
-  {
-    id: 'recetas',
-    icon: ChefHat,
-    color: 'olive',
-    tag: 'IA',
-    title: 'Recetas con IA',
-    desc: 'Un asistente inteligente que crea recetas personalizadas basándose en los ingredientes que tienes disponibles.',
-    details: ['Recetas con lo que tienes', 'Adaptadas a tus preferencias', 'Nuevas ideas cada día'],
-  },
-];
-
 export default function RoadmapCards() {
+  const { t } = useTranslation();
   const scrollRef = useRef(null);
   const trackRef  = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Ajusta el padding para que la 1ª y última card puedan centrarse,
-  // luego salta sin animación a la card indicada
+  const FEATURES = [
+    {
+      id: 'visibilidad',
+      icon: Eye,
+      color: 'olive',
+      tag: t('roadmap.feat1_tag'),
+      title: t('roadmap.feat1_title'),
+      desc: t('roadmap.feat1_desc'),
+      details: [t('roadmap.feat1_d1'), t('roadmap.feat1_d2'), t('roadmap.feat1_d3')],
+    },
+    {
+      id: 'caducidad',
+      icon: Clock,
+      color: 'terracotta',
+      tag: t('roadmap.feat2_tag'),
+      title: t('roadmap.feat2_title'),
+      desc: t('roadmap.feat2_desc'),
+      details: [t('roadmap.feat2_d1'), t('roadmap.feat2_d2'), t('roadmap.feat2_d3')],
+    },
+    {
+      id: 'compras',
+      icon: ShoppingCart,
+      color: 'olive',
+      tag: t('roadmap.feat3_tag'),
+      title: t('roadmap.feat3_title'),
+      desc: t('roadmap.feat3_desc'),
+      details: [t('roadmap.feat3_d1'), t('roadmap.feat3_d2'), t('roadmap.feat3_d3')],
+    },
+    {
+      id: 'analisis',
+      icon: BarChart2,
+      color: 'terracotta',
+      tag: t('roadmap.feat4_tag'),
+      title: t('roadmap.feat4_title'),
+      desc: t('roadmap.feat4_desc'),
+      details: [t('roadmap.feat4_d1'), t('roadmap.feat4_d2'), t('roadmap.feat4_d3')],
+    },
+    {
+      id: 'recetas',
+      icon: ChefHat,
+      color: 'olive',
+      tag: t('roadmap.feat5_tag'),
+      title: t('roadmap.feat5_title'),
+      desc: t('roadmap.feat5_desc'),
+      details: [t('roadmap.feat5_d1'), t('roadmap.feat5_d2'), t('roadmap.feat5_d3')],
+    },
+  ];
+
   const setupLayout = (jumpTo = 0) => {
     const container = scrollRef.current;
     const track     = trackRef.current;
@@ -76,7 +76,6 @@ export default function RoadmapCards() {
     }
   };
 
-  // Detectar qué card está más centrada en el viewport
   const handleScroll = () => {
     const container = scrollRef.current;
     const track     = trackRef.current;
@@ -92,7 +91,6 @@ export default function RoadmapCards() {
     setActiveIndex(closest);
   };
 
-  // Centrar la card del punto pulsado
   const scrollToCard = (index) => {
     const container = scrollRef.current;
     const track     = trackRef.current;
@@ -119,18 +117,19 @@ export default function RoadmapCards() {
       container.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', onResize);
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section className="roadmap" aria-labelledby="roadmap-title">
       <div className="container roadmap__header-wrap">
         <div className="roadmap__header">
-          <span className="roadmap__label">Funcionalidades</span>
+          <span className="roadmap__label">{t('roadmap.label')}</span>
           <h2 id="roadmap-title" className="roadmap__title">
-            Todo lo que Blyp<br />hace por ti
+            {t('roadmap.title_line1')}<br />
+            {t('roadmap.title_line2')}
           </h2>
           <p className="roadmap__subtitle">
-            Desliza para descubrir cada funcionalidad
+            {t('roadmap.subtitle')}
           </p>
         </div>
       </div>
@@ -139,7 +138,7 @@ export default function RoadmapCards() {
         className="roadmap__scroll"
         ref={scrollRef}
         role="region"
-        aria-label="Funcionalidades de Blyp"
+        aria-label={t('roadmap.label')}
         tabIndex={0}
       >
         <div className="roadmap__track" ref={trackRef}>
@@ -155,7 +154,7 @@ export default function RoadmapCards() {
               </div>
               <h3 className="roadmap__card-title">{feature.title}</h3>
               <p className="roadmap__card-desc">{feature.desc}</p>
-              <ul className="roadmap__card-details" aria-label={`Detalles de ${feature.title}`}>
+              <ul className="roadmap__card-details" aria-label={feature.title}>
                 {feature.details.map((d, j) => (
                   <li key={j} className="roadmap__card-detail">
                     <span className="roadmap__card-check" aria-hidden="true">✓</span>
@@ -172,13 +171,13 @@ export default function RoadmapCards() {
         </div>
       </div>
 
-      <div className="roadmap__dots" role="tablist" aria-label="Navegación de funcionalidades">
+      <div className="roadmap__dots" role="tablist" aria-label={t('roadmap.label')}>
         {FEATURES.map((_, i) => (
           <button
             key={i}
             className={`roadmap__dot ${activeIndex === i ? 'roadmap__dot--active' : ''}`}
             onClick={() => scrollToCard(i)}
-            aria-label={`Ir a tarjeta ${i + 1}`}
+            aria-label={`${i + 1}`}
             aria-selected={activeIndex === i}
             role="tab"
           />
