@@ -25,7 +25,14 @@
     overflow: visible;
   }
 
-  /* Logo */
+  /* Brand: logo + título agrupados */
+  .mobile-page-header__brand {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+    flex-shrink: 0;
+  }
+
   .mobile-page-header__logo-link {
     display: flex;
     align-items: center;
@@ -39,14 +46,15 @@
     flex-shrink: 0;
   }
 
-  /* Título centrado */
+  /* Título */
   .mobile-page-header__title {
     font-family: var(--font-display);
-    font-size: var(--text-lg);
+    font-size: clamp(13px, 3.5vw, 17px);
     font-weight: 600;
     color: var(--color-brown);
-    flex: 1;
-    text-align: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1;
   }
 
   /* Ocultar título cuando la nav está abierta */

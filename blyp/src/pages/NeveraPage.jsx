@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import {
-  Refrigerator, Plus, Minus, Trash2, ShoppingCart,
+  Refrigerator, Plus, Minus, Trash2,
   ArrowUp, ArrowDown, ChevronsUpDown,
-  ChevronDown, Pencil, Receipt, ScanLine,
+  ChevronDown, Pencil, Receipt, ScanLine, X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AppNav from '../components/AppNav';
@@ -13,18 +13,18 @@ import './NeveraPage.css';
 
 // Datos de ejemplo — se sustituirán por llamadas al servidor
 const PRODUCTOS_INICIALES = [
-  { id: 1,  nombre: 'Leche entera',     cantidad: 2,  caducidad: '2026-03-28', categoria: 'Lácteos'  },
-  { id: 2,  nombre: 'Yogur natural',    cantidad: 4,  caducidad: '2026-03-29', categoria: 'Lácteos'  },
-  { id: 3,  nombre: 'Queso fresco',     cantidad: 1,  caducidad: '2026-03-27', categoria: 'Lácteos'  },
-  { id: 4,  nombre: 'Huevos',           cantidad: 6,  caducidad: '2026-04-05', categoria: 'Huevos'   },
-  { id: 5,  nombre: 'Pechuga de pollo', cantidad: 2,  caducidad: '2026-03-30', categoria: 'Carne'    },
-  { id: 6,  nombre: 'Salmón ahumado',   cantidad: 2,  caducidad: '2026-03-29', categoria: 'Pescado'  },
-  { id: 7,  nombre: 'Lechuga romana',   cantidad: 1,  caducidad: '2026-04-02', categoria: 'Verduras' },
-  { id: 8,  nombre: 'Tomates cherry',   cantidad: 12, caducidad: '2026-04-04', categoria: 'Verduras' },
-  { id: 9,  nombre: 'Zanahoria',        cantidad: 3,  caducidad: '2026-04-10', categoria: 'Verduras' },
-  { id: 10, nombre: 'Mantequilla',      cantidad: 1,  caducidad: '2026-04-15', categoria: 'Lácteos'  },
-  { id: 11, nombre: 'Zumo de naranja',  cantidad: 2,  caducidad: '2026-04-01', categoria: 'Bebidas'  },
-  { id: 12, nombre: 'Cerveza',          cantidad: 6,  caducidad: '2026-06-01', categoria: 'Bebidas'  },
+  { id: 1,  nombre: 'Leche entera',     cantidad: 2,  categoria: 'Lácteos'  },
+  { id: 2,  nombre: 'Yogur natural',    cantidad: 4,  categoria: 'Lácteos'  },
+  { id: 3,  nombre: 'Queso fresco',     cantidad: 1,  categoria: 'Lácteos'  },
+  { id: 4,  nombre: 'Huevos',           cantidad: 6,  categoria: 'Huevos'   },
+  { id: 5,  nombre: 'Pechuga de pollo', cantidad: 2,  categoria: 'Carne'    },
+  { id: 6,  nombre: 'Salmón ahumado',   cantidad: 2,  categoria: 'Pescado'  },
+  { id: 7,  nombre: 'Lechuga romana',   cantidad: 1,  categoria: 'Verduras' },
+  { id: 8,  nombre: 'Tomates cherry',   cantidad: 12, categoria: 'Verduras' },
+  { id: 9,  nombre: 'Zanahoria',        cantidad: 3,  categoria: 'Verduras' },
+  { id: 10, nombre: 'Mantequilla',      cantidad: 1,  categoria: 'Lácteos'  },
+  { id: 11, nombre: 'Zumo de naranja',  cantidad: 2,  categoria: 'Bebidas'  },
+  { id: 12, nombre: 'Cerveza',          cantidad: 6,  categoria: 'Bebidas'  },
 ];
 
 export default function NeveraPage() {
@@ -36,10 +36,10 @@ export default function NeveraPage() {
   const [addOpen, setAddOpen]         = useState(false);
   const [addNombre, setAddNombre]     = useState('');
   const [addCantidad, setAddCantidad] = useState(1);
-  const [addPrecio, setAddPrecio]     = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [cameraMode,   setCameraMode]   = useState(null);
   const [cameraAction, setCameraAction] = useState('add');
+  const [addedToListId, setAddedToListId] = useState(null);
   const [delDropdownOpen, setDelDropdownOpen] = useState(false);
   const [delOpen,    setDelOpen]    = useState(false);
   const [delNombre,  setDelNombre]  = useState('');
@@ -64,11 +64,10 @@ export default function NeveraPage() {
     if (!addNombre.trim()) return;
     setProductos(prev => [
       ...prev,
-      { id: Date.now(), nombre: addNombre.trim(), cantidad: addCantidad, precio: parseFloat(addPrecio) || 0, caducidad: '', categoria: '' },
+      { id: crypto.randomUUID(), nombre: addNombre.trim(), cantidad: addCantidad, categoria: '' },
     ]);
     setAddNombre('');
     setAddCantidad(1);
-    setAddPrecio('');
     setAddOpen(false);
   }
 
@@ -114,17 +113,28 @@ export default function NeveraPage() {
   }
 
   function añadirALista(producto) {
-    console.log('Añadir a lista:', producto.nombre);
+    try {
+      const current = JSON.parse(localStorage.getItem('blyp_pending_lista') ?? '[]');
+      const idx = current.findIndex(i => i.nombre.toLowerCase() === producto.nombre.toLowerCase());
+      if (idx !== -1) {
+        current[idx].cantidad += 1;
+      } else {
+        current.push({ nombre: producto.nombre, cantidad: 1 });
+      }
+      localStorage.setItem('blyp_pending_lista', JSON.stringify(current));
+    } catch (_) {}
+
+    setAddedToListId(producto.id);
+    setTimeout(() => setAddedToListId(prev => prev === producto.id ? null : prev), 1200);
   }
 
   function añadirLote(products) {
     setProductos(prev => [
       ...prev,
       ...products.map(p => ({
-        id: Date.now() + Math.random(),
+        id: crypto.randomUUID(),
         nombre: p.nombre,
         cantidad: p.cantidad,
-        caducidad: '',
         categoria: '',
       })),
     ]);
@@ -208,17 +218,8 @@ export default function NeveraPage() {
                       <span className="nevera__add-qty-val">{addCantidad} {addCantidad === 1 ? t('nevera.unit_singular') : t('nevera.unit_plural')}</span>
                       <button className="producto__btn producto__btn--qty" onClick={() => setAddCantidad(v => v + 1)}><Plus size={14} strokeWidth={2.5} /></button>
                     </div>
-                    <input
-                      className="nevera__add-price"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder={t('nevera.price_placeholder')}
-                      value={addPrecio}
-                      onChange={e => setAddPrecio(e.target.value)}
-                    />
                     <button className="nevera__add-submit" onClick={handleAñadir}>{t('nevera.submit_add')}</button>
-                    <button className="nevera__add-cancel" onClick={() => { setAddOpen(false); setAddNombre(''); setAddCantidad(1); setAddPrecio(''); }} aria-label={t('nevera.cancel')}>
+                    <button className="nevera__add-cancel" onClick={() => { setAddOpen(false); setAddNombre(''); setAddCantidad(1); }} aria-label={t('nevera.cancel')}>
                       <X size={16} strokeWidth={2} />
                     </button>
                   </>
@@ -327,8 +328,16 @@ export default function NeveraPage() {
                 {sortedProductos.map(producto => (
                   <tr key={producto.id} className="producto">
                     <td className="producto__info">
-                      <span className="producto__nombre">{producto.nombre}</span>
-                      <span className="producto__categoria">{producto.categoria}</span>
+                      <div className="producto__info-top">
+                        <span className="producto__nombre">{producto.nombre}</span>
+                        {producto.categoria ? <span className="producto__categoria">{producto.categoria}</span> : null}
+                      </div>
+                      <button
+                        className={`producto__add-lista-btn${addedToListId === producto.id ? ' producto__add-lista-btn--added' : ''}`}
+                        onClick={() => añadirALista(producto)}
+                      >
+                        {addedToListId === producto.id ? '✓ Añadido' : '+ Añadir a mi lista'}
+                      </button>
                     </td>
                     <td className="producto__cantidad-cell">
                       {editMode ? (
@@ -356,14 +365,6 @@ export default function NeveraPage() {
                     {editMode && (
                       <td className="producto__acciones-cell">
                         <div className="producto__acciones">
-                          <button
-                            className="producto__btn producto__btn--cart"
-                            onClick={() => añadirALista(producto)}
-                            aria-label={t('nevera.add_to_list')}
-                            title={t('nevera.add_to_list_title')}
-                          >
-                            <ShoppingCart size={16} strokeWidth={1.5} />
-                          </button>
                           <button
                             className="producto__btn producto__btn--delete"
                             onClick={() => eliminar(producto.id)}

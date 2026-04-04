@@ -17,8 +17,7 @@ const MOCK_TICKET_PRODUCTS = [
 ];
 
 // TODO: reemplazar por llamada real cuando el back esté listo
-async function fetchProductByBarcode(barcode) {
-  console.log('[barcode detectado]', barcode);
+async function fetchProductByBarcode(_barcode) {
   return { nombre: 'Leche entera Pascual 1L', categoria: 'Lácteos' };
 }
 

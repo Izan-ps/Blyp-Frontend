@@ -5,7 +5,6 @@ import './PlansSection.css';
 const NORMAL_FEATURES = [
   'Control de inventario completo',
   'Listas de la compra',
-  'Alertas de caducidad',
   '2 lecturas de ticket al mes',
 ];
 

@@ -92,6 +92,7 @@ export default function RegisterPage() {
               className={`auth-input${errors.nombre ? ' auth-input--error' : ''}`}
               placeholder={t('register.usernamePlaceholder')}
               autoComplete="username"
+              maxLength={50}
               value={nombre}
               onChange={e => { setNombre(e.target.value); clearError('nombre'); }}
             />
@@ -108,6 +109,7 @@ export default function RegisterPage() {
               className={`auth-input${errors.email ? ' auth-input--error' : ''}`}
               placeholder={t('register.emailPlaceholder')}
               autoComplete="email"
+              maxLength={254}
               value={email}
               onChange={e => { setEmail(e.target.value); clearError('email'); }}
             />
@@ -124,6 +126,7 @@ export default function RegisterPage() {
               className={`auth-input${errors.emailRepeat ? ' auth-input--error' : ''}`}
               placeholder={t('register.emailPlaceholder')}
               autoComplete="email"
+              maxLength={254}
               value={emailRepeat}
               onChange={e => { setEmailRepeat(e.target.value); clearError('emailRepeat'); }}
             />
@@ -140,6 +143,7 @@ export default function RegisterPage() {
               className={`auth-input${errors.password ? ' auth-input--error' : ''}`}
               placeholder={t('register.passwordPlaceholder')}
               autoComplete="new-password"
+              maxLength={128}
               value={password}
               onChange={e => { setPassword(e.target.value); clearError('password'); }}
             />
@@ -185,6 +189,7 @@ export default function RegisterPage() {
               className={`auth-input${errors.passwordRepeat ? ' auth-input--error' : ''}`}
               placeholder={t('register.passwordRepeatPlaceholder')}
               autoComplete="new-password"
+              maxLength={128}
               value={passwordRepeat}
               onChange={e => { setPasswordRepeat(e.target.value); clearError('passwordRepeat'); }}
             />

@@ -51,7 +51,6 @@ export default function CuentaPage() {
 
   function handleDeleteAccount() {
     // TODO: DELETE /api/cuenta
-    console.log('Borrar cuenta');
     setConfirmDelete(false);
   }
 
