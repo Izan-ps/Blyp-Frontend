@@ -1,17 +1,47 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import './auth.css';
+
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_MS   = 30_000;
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate  = useNavigate();
   const { t } = useTranslation();
 
-  const [email,    setEmail]    = useState('');
-  const [password, setPassword] = useState('');
-  const [errors,   setErrors]   = useState({});
+  const [email,       setEmail]       = useState('');
+  const [password,    setPassword]    = useState('');
+  const [errors,      setErrors]      = useState({});
+  const [attempts,    setAttempts]    = useState(0);
+  const [lockedUntil, setLockedUntil] = useState(0);
+  const [countdown,   setCountdown]   = useState(0);
+
+  const isLocked = lockedUntil > Date.now();
+
+  useEffect(() => {
+    if (!lockedUntil) return;
+    const id = setInterval(() => {
+      const remaining = Math.ceil((lockedUntil - Date.now()) / 1000);
+      if (remaining <= 0) { setLockedUntil(0); setAttempts(0); setCountdown(0); }
+      else setCountdown(remaining);
+    }, 500);
+    return () => clearInterval(id);
+  }, [lockedUntil]);
+
+  // Llamar cuando el backend devuelva error de credenciales (401/403)
+  function recordFailure() {
+    const next = attempts + 1;
+    if (next >= MAX_ATTEMPTS) {
+      setLockedUntil(Date.now() + LOCKOUT_MS);
+      setCountdown(LOCKOUT_MS / 1000);
+      setAttempts(0);
+    } else {
+      setAttempts(next);
+    }
+  }
 
   function validate() {
     const errs = {};
@@ -26,10 +56,13 @@ export default function LoginPage() {
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (isLocked) return;
     const errs = validate();
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
 
     // TODO: POST /api/auth/login
+    // En caso de error 401/403 del backend: llamar a recordFailure()
+    setAttempts(0);
     login({ name: 'Usuario', isPro: false });
     navigate('/dashboard', { replace: true });
   }
@@ -60,6 +93,7 @@ export default function LoginPage() {
               className={`auth-input${errors.email ? ' auth-input--error' : ''}`}
               placeholder={t('login.emailPlaceholder')}
               autoComplete="email"
+              maxLength={254}
               value={email}
               onChange={e => { setEmail(e.target.value); setErrors(v => ({ ...v, email: undefined })); }}
             />
@@ -76,13 +110,20 @@ export default function LoginPage() {
               className={`auth-input${errors.password ? ' auth-input--error' : ''}`}
               placeholder={t('login.passwordPlaceholder')}
               autoComplete="current-password"
+              maxLength={128}
               value={password}
               onChange={e => { setPassword(e.target.value); setErrors(v => ({ ...v, password: undefined })); }}
             />
             {errors.password && <span className="auth-error">{errors.password}</span>}
           </div>
 
-          <button type="submit" className="auth-submit">
+          {isLocked && (
+            <p className="auth-error" role="alert">
+              Demasiados intentos fallidos. Espera {countdown}s.
+            </p>
+          )}
+
+          <button type="submit" className="auth-submit" disabled={isLocked}>
             {t('login.submit')}
           </button>
 

@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import Footer from '../components/Footer';
 import './DashboardPage.css';
 
-const HOY = new Date('2026-03-28T00:00:00');
+const HOY = new Date();
 function diasDesdeHoy(fechaStr) {
   return Math.floor((HOY - new Date(fechaStr + 'T00:00:00')) / 86400000);
 }

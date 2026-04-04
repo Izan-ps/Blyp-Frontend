@@ -2,14 +2,9 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <script>
-      try {
-        const t = localStorage.getItem('theme');
-        if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-        const c = localStorage.getItem('colorblind');
-        if (c === 'true') document.documentElement.setAttribute('data-colorblind', 'true');
-      } catch {}
-    </script>
+    <script src="/theme-init.js"></script>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Blyp — Gestiona tu nevera, listas de la compra, gastos y recetas desde un solo lugar." />

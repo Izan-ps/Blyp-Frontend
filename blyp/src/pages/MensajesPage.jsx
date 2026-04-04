@@ -31,7 +31,7 @@ const MENSAJES_INICIALES = [
   { id: 12, texto: 'Blyp ha analizado tu nevera con éxito.',      tipo: 'ok',    fecha: '2026-02-14' },
 ];
 
-const HOY = new Date('2026-03-28T00:00:00');
+const HOY = new Date();
 
 function diasDesdeHoy(fechaStr) {
   const d = new Date(fechaStr + 'T00:00:00');

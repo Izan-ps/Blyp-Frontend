@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { Eye, Clock, ShoppingCart, BarChart2, ChefHat } from 'lucide-react';
+import { Eye, ShoppingCart, BarChart2, ChefHat } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import './RoadmapCards.css';
 
@@ -18,15 +18,6 @@ export default function RoadmapCards() {
       title: t('roadmap.feat1_title'),
       desc: t('roadmap.feat1_desc'),
       details: [t('roadmap.feat1_d1'), t('roadmap.feat1_d2'), t('roadmap.feat1_d3')],
-    },
-    {
-      id: 'caducidad',
-      icon: Clock,
-      color: 'terracotta',
-      tag: t('roadmap.feat2_tag'),
-      title: t('roadmap.feat2_title'),
-      desc: t('roadmap.feat2_desc'),
-      details: [t('roadmap.feat2_d1'), t('roadmap.feat2_d2'), t('roadmap.feat2_d3')],
     },
     {
       id: 'compras',

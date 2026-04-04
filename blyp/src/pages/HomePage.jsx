@@ -26,7 +26,7 @@ export default function HomePage() {
     if (meta) {
       meta.setAttribute(
         'content',
-        'Blyp automatiza la gestión de tu inventario alimentario: control de caducidades, recetas con IA, compras automáticas y análisis de hábitos. Empieza gratis.'
+        'Blyp automatiza la gestión de tu inventario alimentario: recetas con IA, listas de compra automáticas y análisis de hábitos. Empieza gratis.'
       );
     }
   }, []);

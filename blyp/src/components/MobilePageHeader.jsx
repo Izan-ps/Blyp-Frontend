@@ -11,15 +11,16 @@ export default function MobilePageHeader({ title, navOpen, setNavOpen }) {
 
   return (
     <div className={`mobile-page-header${navOpen ? ' mobile-page-header--nav-open' : ''}`}>
-      <Link to="/dashboard" className="mobile-page-header__logo-link">
-        <img
-          src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'}
-          alt="Blyp"
-          className="mobile-page-header__logo"
-        />
-      </Link>
-
-      <span className="mobile-page-header__title">{title}</span>
+      <div className="mobile-page-header__brand">
+        <Link to="/dashboard" className="mobile-page-header__logo-link">
+          <img
+            src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'}
+            alt="Blyp"
+            className="mobile-page-header__logo"
+          />
+        </Link>
+        <span className="mobile-page-header__title">{title}</span>
+      </div>
 
       <nav className={`mobile-page-header__nav${navOpen ? ' mobile-page-header__nav--open' : ''}`}>
         {navItems.map(({ to, icon: Icon, label, pro }) => {

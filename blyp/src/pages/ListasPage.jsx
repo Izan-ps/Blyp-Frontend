@@ -14,7 +14,7 @@ import './ListasPage.css';
 const HUB_CARDS = [
   { id: 'guardadas', title: 'Mis listas guardadas', icon: Bookmark,      description: 'Accede y gestiona tus listas guardadas.' },
   { id: 'auto',      title: 'Lista automática',     icon: Zap,           description: 'Lista generada automáticamente según tu nevera.' },
-  { id: 'nueva',     title: 'Crear mi lista',       icon: Plus,          description: 'Crea una nueva lista personalizada.' },
+  { id: 'nueva',     title: 'Mi lista',              icon: Plus,          description: 'Tu lista de la compra personalizada.' },
 ];
 
 const LISTA_AUTO_INICIAL = [
@@ -68,6 +68,9 @@ export default function ListasPage() {
   const vParam  = searchParams.get('v');
   const idParam = searchParams.get('id');
   const view = (vParam === 'edit' && idParam) ? { id: Number(idParam) } : (vParam || null);
+  const isUsar     = vParam === 'usar' && Boolean(idParam);
+  const usarIsAuto = isUsar && idParam === 'auto';
+  const usarId     = isUsar && !usarIsAuto ? Number(idParam) : null;
 
   // ── Datos ────────────────────────────────────────────────────────
   const [listaAuto, setListaAuto]             = useState(LISTA_AUTO_INICIAL);
@@ -85,6 +88,9 @@ export default function ListasPage() {
   const [addNombre, setAddNombre]     = useState('');
   const [addCantidad, setAddCantidad] = useState(1);
 
+  // Estado modo compra (usar lista)
+  const [usarItems, setUsarItems] = useState([]);
+
   // Edición de nombre en listas guardadas (vista guardadas)
   const [editingId, setEditingId]         = useState(null);
   const [editingNombre, setEditingNombre] = useState('');
@@ -96,12 +102,23 @@ export default function ListasPage() {
   const isEditor    = view === 'auto' || view === 'nueva' || isSavedEdit;
 
   // Clave estable para el efecto de inicialización
-  const viewKey = isSavedEdit ? `edit-${view.id}` : (view ?? 'hub');
+  const viewKey = isUsar ? `usar-${idParam}` : isSavedEdit ? `edit-${view.id}` : (view ?? 'hub');
 
   // Inicializar estado del editor al cambiar de vista (incluso con botón atrás del navegador)
   useEffect(() => {
-    if (view === 'nueva') {
-      setEditorItems([]);
+    if (isUsar) {
+      const items = usarIsAuto
+        ? listaAuto
+        : (listasGuardadas.find(l => l.id === usarId)?.items ?? []);
+      setUsarItems(items.map(i => ({ ...i, completado: false })));
+    } else if (view === 'nueva') {
+      try {
+        const pending = JSON.parse(localStorage.getItem('blyp_pending_lista') ?? '[]');
+        setEditorItems(pending.map(i => ({ id: nextItemId++, nombre: i.nombre, cantidad: i.cantidad })));
+        if (pending.length > 0) localStorage.removeItem('blyp_pending_lista');
+      } catch (_) {
+        setEditorItems([]);
+      }
       setEditorNombre('');
       setEditorError('');
     } else if (isSavedEdit) {
@@ -201,9 +218,10 @@ export default function ListasPage() {
   }
 
   // ── Títulos y datos actuales ─────────────────────────────────────
-  const viewTitle = view === 'guardadas' ? 'Mis listas guardadas'
+  const viewTitle = isUsar          ? (usarIsAuto ? 'Lista automática' : (listasGuardadas.find(l => l.id === usarId)?.nombre ?? 'Usar lista'))
+    : view === 'guardadas' ? 'Mis listas guardadas'
     : view === 'auto'  ? 'Lista automática'
-    : view === 'nueva' ? 'Crear mi lista'
+    : view === 'nueva' ? 'Mi lista'
     : isSavedEdit      ? (listasGuardadas.find(l => l.id === view.id)?.nombre ?? 'Editar lista')
     : 'Mis Listas';
 
@@ -309,9 +327,12 @@ export default function ListasPage() {
                       <span className="saved-lista__nombre">Lista automática</span>
                       <span className="saved-lista__badge">Auto</span>
                     </div>
-                    <button className="saved-lista__expand-btn" onClick={() => setExpandedId(p => p === 'auto' ? null : 'auto')}>
-                      <ChevronDown size={14} strokeWidth={2} className={`saved-lista__chevron${expandedId === 'auto' ? ' saved-lista__chevron--open' : ''}`} />
-                    </button>
+                    <div className="saved-lista__right">
+                      <button className="saved-lista__btn-usar" onClick={() => navigate('/listas?v=usar&id=auto')}>Usar</button>
+                      <button className="saved-lista__expand-btn" onClick={() => setExpandedId(p => p === 'auto' ? null : 'auto')}>
+                        <ChevronDown size={14} strokeWidth={2} className={`saved-lista__chevron${expandedId === 'auto' ? ' saved-lista__chevron--open' : ''}`} />
+                      </button>
+                    </div>
                   </div>
                   <span className="saved-lista__meta">{listaAuto.length} productos · se actualiza automáticamente</span>
                   {expandedId === 'auto' && (
@@ -349,6 +370,7 @@ export default function ListasPage() {
                         )}
                       </div>
                       <div className="saved-lista__right">
+                        <button className="saved-lista__btn-usar" onClick={() => navigate(`/listas?v=usar&id=${lista.id}`)}>Usar</button>
                         <button className="saved-lista__btn-editar" onClick={() => openEditor(lista)}>Editar</button>
                         <button className="saved-lista__expand-btn" onClick={() => setExpandedId(p => p === lista.id ? null : lista.id)}>
                           <ChevronDown size={14} strokeWidth={2} className={`saved-lista__chevron${expandedId === lista.id ? ' saved-lista__chevron--open' : ''}`} />
@@ -369,6 +391,57 @@ export default function ListasPage() {
                     )}
                   </div>
                 ))}
+              </div>
+            </>
+          )}
+
+          {/* ══ VISTA: Usar lista (modo compra) ══ */}
+          {isUsar && (
+            <>
+              <header className="listas__header">
+                <div className="listas__header-title">
+                  <button className="listas__desktop-back" onClick={goBack} aria-label="Volver"><ArrowLeft size={20} strokeWidth={1.5} /></button>
+                  {usarIsAuto
+                    ? <Zap size={24} strokeWidth={1.5} className="listas__header-icon" />
+                    : <Bookmark size={24} strokeWidth={1.5} className="listas__header-icon" />}
+                  <h1>{viewTitle}</h1>
+                </div>
+              </header>
+              <div className="listas__view-body">
+                <div className="listas__usar-layout">
+                  {usarItems.length === 0 ? (
+                    <p className="listas__view-empty">Esta lista no tiene productos</p>
+                  ) : (
+                    <>
+                      <ul className="listas__usar-list">
+                        {usarItems.map(item => (
+                          <li
+                            key={item.id}
+                            className={`listas__usar-item${item.completado ? ' listas__usar-item--done' : ''}`}
+                            onClick={() => setUsarItems(p => p.map(i => i.id === item.id ? { ...i, completado: !i.completado } : i))}
+                          >
+                            <span className={`listas__usar-check${item.completado ? ' listas__usar-check--done' : ''}`} aria-hidden="true">
+                              {item.completado && <Check size={12} strokeWidth={2.5} />}
+                            </span>
+                            <span className="listas__usar-nombre">{item.nombre}</span>
+                            <span className="listas__usar-qty">{item.cantidad} {item.cantidad === 1 ? 'ud' : 'uds'}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="listas__usar-footer">
+                        <span className="listas__usar-progress">
+                          {usarItems.filter(i => i.completado).length} / {usarItems.length} productos
+                        </span>
+                        <button
+                          className="listas__usar-reset"
+                          onClick={() => setUsarItems(p => p.map(i => ({ ...i, completado: false })))}
+                        >
+                          Reiniciar
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
               </div>
             </>
           )}

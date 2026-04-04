@@ -2,7 +2,10 @@
   "permissions": {
     "allow": [
       "Bash(node -e \":*)",
-      "Bash(node -e \"const zb = require\\(''''./node_modules/@zxing/browser/esm/index.js''''\\); console.log\\(Object.keys\\(zb\\)\\)\")"
+      "Bash(node -e \"const zb = require\\(''''./node_modules/@zxing/browser/esm/index.js''''\\); console.log\\(Object.keys\\(zb\\)\\)\")",
+      "Bash(ls -la /d/Estudio/UDAW/Blyp/Blyp-Frontend/blyp/src/pages/*.css)",
+      "Bash(grep -n \"useAuth\\\\|useTheme\\\\|useTranslation\" /d/Estudio/UDAW/Blyp/Blyp-Frontend/blyp/src/pages/*.jsx)",
+      "Bash(grep -o \"dashboard\\\\.msg[0-9]*\\\\|appnav\\\\.[a-z_]*\\\\|nevera\\\\.unit_\\\\|camera\\\\.[a-z_]*\" /d/Estudio/UDAW/Blyp/Blyp-Frontend/blyp/src/pages/*.jsx /d/Estudio/UDAW/Blyp/Blyp-Frontend/blyp/src/components/*.jsx)"
     ]
   }
 }
