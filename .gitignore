@@ -132,6 +132,7 @@ dist
 !.yarn/plugins
 !.yarn/releases
 !.yarn/sdks
+.claude/
 !.yarn/versions
 
 # Vite logs files
