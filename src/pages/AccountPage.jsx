@@ -10,7 +10,7 @@ import { useTheme } from '../context/ThemeContext';
 import AppNav from '../components/AppNav';
 import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
-import './CuentaPage.css';
+import './AccountPage.css';
 
 // ── Mock — sustituir por datos reales del servidor ────────────────────────────
 // TODO: obtener joinDate y has2FA de /api/cuenta/perfil
@@ -24,7 +24,7 @@ function formatJoinDate(dateStr) {
   });
 }
 
-export default function CuentaPage() {
+export default function AccountPage() {
   const { user, logout } = useAuth();
   const { theme, toggle: toggleTheme, colorblind, toggleColorblind } = useTheme();
   const isPro   = user?.isPro ?? false;
@@ -41,7 +41,7 @@ export default function CuentaPage() {
   }
 
   function handleCambiarPassword() {
-    navigate('/cuenta/cambiar-password');
+    navigate('/account/change-password');
   }
 
   function handleLogout() {

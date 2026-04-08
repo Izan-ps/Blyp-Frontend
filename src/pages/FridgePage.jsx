@@ -9,7 +9,7 @@ import AppNav from '../components/AppNav';
 import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
 import CameraModal from '../components/CameraModal';
-import './NeveraPage.css';
+import './FridgePage.css';
 
 // Datos de ejemplo — se sustituirán por llamadas al servidor
 const PRODUCTOS_INICIALES = [
@@ -27,7 +27,7 @@ const PRODUCTOS_INICIALES = [
   { id: 12, nombre: 'Cerveza',          cantidad: 6,  categoria: 'Bebidas'  },
 ];
 
-export default function NeveraPage() {
+export default function FridgePage() {
   const { t } = useTranslation();
   const [productos, setProductos] = useState(PRODUCTOS_INICIALES);
   const [navOpen, setNavOpen] = useState(false);

@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNavItems } from '../hooks/useNavItems';
 import AppNav from '../components/AppNav';
 import Footer from '../components/Footer';
-import './ListasPage.css';
+import './ListsPage.css';
 
 const HUB_CARDS = [
   { id: 'guardadas', title: 'Mis listas guardadas', icon: Bookmark,      description: 'Accede y gestiona tus listas guardadas.' },
@@ -55,7 +55,7 @@ function ItemRow({ item, onSumar, onRestar, onEliminar }) {
   );
 }
 
-export default function ListasPage() {
+export default function ListsPage() {
   const { user } = useAuth();
   const isPro = user?.isPro ?? false;
   const navItems = useNavItems();
@@ -137,9 +137,9 @@ export default function ListasPage() {
   }, [viewKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function openEditor(mode) {
-    if (mode === 'auto')        navigate('/listas?v=auto');
-    else if (mode === 'nueva')  navigate('/listas?v=nueva');
-    else                        navigate(`/listas?v=edit&id=${mode.id}`);
+    if (mode === 'auto')        navigate('/lists?v=auto');
+    else if (mode === 'nueva')  navigate('/lists?v=nueva');
+    else                        navigate(`/lists?v=edit&id=${mode.id}`);
   }
 
   function goBack() {
@@ -192,13 +192,13 @@ export default function ListasPage() {
         || nombre.toLowerCase() === 'lista automática';
       if (dup) { setEditorError('Ya existe una lista con ese nombre'); return; }
       setListasGuardadas(p => [...p, { id: nextGuardadaId++, nombre, items: editorItems }]);
-      navigate('/listas?v=guardadas', { replace: true });
+      navigate('/lists?v=guardadas', { replace: true });
     } else if (isSavedEdit) {
       if (!nombre) { setEditorError('El nombre no puede estar vacío'); return; }
       const dup = listasGuardadas.some(l => l.id !== view.id && l.nombre.toLowerCase() === nombre.toLowerCase());
       if (dup) { setEditorError('Ya existe una lista con ese nombre'); return; }
       setListasGuardadas(p => p.map(l => l.id === view.id ? { ...l, nombre, items: editorItems } : l));
-      navigate('/listas?v=guardadas', { replace: true });
+      navigate('/lists?v=guardadas', { replace: true });
     }
   }
 
@@ -284,7 +284,7 @@ export default function ListasPage() {
               <main className="listas__hub-main">
                 <div className="listas__hub-grid">
                   {HUB_CARDS.map(({ id, title, icon: Icon, description }) => (
-                    <button key={id} className="listas-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/listas?v=guardadas')}>
+                    <button key={id} className="listas-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/lists?v=guardadas')}>
                       <div className="listas-card__icon-wrap"><Icon className="listas-card__icon" strokeWidth={1.5} /></div>
                       <h2 className="listas-card__title">{title}</h2>
                       <p className="listas-card__desc">{description}</p>
@@ -294,7 +294,7 @@ export default function ListasPage() {
               </main>
               <div className="listas__hub-mobile">
                 {HUB_CARDS.map(({ id, title, icon: Icon, description }) => (
-                  <button key={id} className="listas-nav-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/listas?v=guardadas')}>
+                  <button key={id} className="listas-nav-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/lists?v=guardadas')}>
                     <div className="listas-nav-card__icon"><Icon size={22} strokeWidth={1.5} /></div>
                     <div className="listas-nav-card__info">
                       <span className="listas-nav-card__title">{title}</span>
@@ -328,7 +328,7 @@ export default function ListasPage() {
                       <span className="saved-lista__badge">Auto</span>
                     </div>
                     <div className="saved-lista__right">
-                      <button className="saved-lista__btn-usar" onClick={() => navigate('/listas?v=usar&id=auto')}>Usar</button>
+                      <button className="saved-lista__btn-usar" onClick={() => navigate('/lists?v=usar&id=auto')}>Usar</button>
                       <button className="saved-lista__expand-btn" onClick={() => setExpandedId(p => p === 'auto' ? null : 'auto')}>
                         <ChevronDown size={14} strokeWidth={2} className={`saved-lista__chevron${expandedId === 'auto' ? ' saved-lista__chevron--open' : ''}`} />
                       </button>
@@ -370,7 +370,7 @@ export default function ListasPage() {
                         )}
                       </div>
                       <div className="saved-lista__right">
-                        <button className="saved-lista__btn-usar" onClick={() => navigate(`/listas?v=usar&id=${lista.id}`)}>Usar</button>
+                        <button className="saved-lista__btn-usar" onClick={() => navigate(`/lists?v=usar&id=${lista.id}`)}>Usar</button>
                         <button className="saved-lista__btn-editar" onClick={() => openEditor(lista)}>Editar</button>
                         <button className="saved-lista__expand-btn" onClick={() => setExpandedId(p => p === lista.id ? null : lista.id)}>
                           <ChevronDown size={14} strokeWidth={2} className={`saved-lista__chevron${expandedId === lista.id ? ' saved-lista__chevron--open' : ''}`} />

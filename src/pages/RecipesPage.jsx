@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import AppNav from '../components/AppNav';
 import MobilePageHeader from '../components/MobilePageHeader';
-import './RecetasPage.css';
+import './RecipesPage.css';
 
 const SUGERENCIAS = [
   'Algo rápido con lo que tengo en la nevera',
@@ -48,7 +48,7 @@ Puedes acompañarla con la lechuga romana y los tomates cherry que también tien
 }
 // ──────────────────────────────────────────────────────────────────────────
 
-export default function RecetasPage() {
+export default function RecipesPage() {
   const [navOpen, setNavOpen] = useState(false);
   const [input,   setInput]   = useState('');
   const [phase,   setPhase]   = useState('idle'); // 'idle' | 'loading' | 'result'

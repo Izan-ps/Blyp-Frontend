@@ -18,10 +18,10 @@ export default function DashboardPage() {
   const name = user?.name ?? 'Usuario';
 
   const CARDS = [
-    { id: 'nevera',  title: t('dashboard.card_nevera_title'),  icon: Refrigerator,  description: t('dashboard.card_nevera_desc'),  to: '/nevera',  pro: false },
-    { id: 'listas',  title: t('dashboard.card_listas_title'),  icon: ClipboardList, description: t('dashboard.card_listas_desc'),  to: '/listas',  pro: false },
-    { id: 'gastos',  title: t('dashboard.card_gastos_title'),  icon: Wallet,        description: t('dashboard.card_gastos_desc'),  to: '/gastos',  pro: true  },
-    { id: 'recetas', title: t('dashboard.card_recetas_title'), icon: ChefHat,       description: t('dashboard.card_recetas_desc'), to: '/recetas', pro: true  },
+    { id: 'nevera',  title: t('dashboard.card_nevera_title'),  icon: Refrigerator,  description: t('dashboard.card_nevera_desc'),  to: '/fridge',   pro: false },
+    { id: 'listas',  title: t('dashboard.card_listas_title'),  icon: ClipboardList, description: t('dashboard.card_listas_desc'),  to: '/lists',    pro: false },
+    { id: 'gastos',  title: t('dashboard.card_gastos_title'),  icon: Wallet,        description: t('dashboard.card_gastos_desc'),  to: '/expenses', pro: true  },
+    { id: 'recetas', title: t('dashboard.card_recetas_title'), icon: ChefHat,       description: t('dashboard.card_recetas_desc'), to: '/recipes',  pro: true  },
   ];
 
   const [filtro, setFiltro] = useState('recientes');
@@ -64,13 +64,13 @@ export default function DashboardPage() {
         {/* Saludo + Configuración */}
         <div className="mobile__topbar">
           <span className="mobile__greeting">{t('dashboard.hello')} <strong>{name}</strong></span>
-          <Link to="/configuracion" className="mobile__config-link">{t('dashboard.settings')}</Link>
+          <Link to="/account" className="mobile__config-link">{t('dashboard.settings')}</Link>
         </div>
 
         <div className="mobile__scroll-area">
           <nav className="mobile__navlist">
             {/* Mensajes */}
-            <Link to="/mensajes" className="mobile__nav-card mobile__nav-card--terracotta">
+            <Link to="/messages" className="mobile__nav-card mobile__nav-card--terracotta">
               <div className="mobile__nav-card__icon">
                 <MessageSquare size={22} strokeWidth={1.5} />
               </div>
@@ -150,7 +150,7 @@ export default function DashboardPage() {
                 <span className="dashboard__name">{name}</span>
               </div>
             </div>
-            <Link to="/cuenta" className="dashboard__config-link">
+            <Link to="/account" className="dashboard__config-link">
               <Settings size={14} strokeWidth={1.5} />
               {t('dashboard.settings')}
             </Link>
@@ -199,10 +199,10 @@ export default function DashboardPage() {
           <footer className="dashboard__footer">
             <span className="dashboard__footer-brand">Blyp</span>
             <nav className="dashboard__footer-links" aria-label="Enlaces legales">
-              <Link to="/privacidad">{t('dashboard.footer_privacy')}</Link>
-              <Link to="/terminos">{t('dashboard.footer_terms')}</Link>
+              <Link to="/privacy">{t('dashboard.footer_privacy')}</Link>
+              <Link to="/terms">{t('dashboard.footer_terms')}</Link>
               <Link to="/cookies">{t('dashboard.footer_cookies')}</Link>
-              <Link to="/contacto">{t('dashboard.footer_contact')}</Link>
+              <Link to="/contact">{t('dashboard.footer_contact')}</Link>
             </nav>
             <span className="dashboard__footer-copy">© {new Date().getFullYear()} Blyp · {t('dashboard.footer_rights')}</span>
           </footer>

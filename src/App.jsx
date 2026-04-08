@@ -3,24 +3,24 @@ import { useEffect, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 
-// Páginas públicas
-const HomePage       = lazy(() => import('./pages/HomePage'));
-const LoginPage      = lazy(() => import('./pages/LoginPage'));
-const RegisterPage   = lazy(() => import('./pages/RegisterPage'));
-const PrivacidadPage = lazy(() => import('./pages/PrivacidadPage'));
-const TerminosPage   = lazy(() => import('./pages/TerminosPage'));
-const CookiesPage    = lazy(() => import('./pages/CookiesPage'));
-const ContactoPage   = lazy(() => import('./pages/ContactoPage'));
+// Public pages
+const HomePage           = lazy(() => import('./pages/HomePage'));
+const LoginPage          = lazy(() => import('./pages/LoginPage'));
+const RegisterPage       = lazy(() => import('./pages/RegisterPage'));
+const PrivacyPage        = lazy(() => import('./pages/PrivacyPage'));
+const TermsPage          = lazy(() => import('./pages/TermsPage'));
+const CookiesPage        = lazy(() => import('./pages/CookiesPage'));
+const ContactPage        = lazy(() => import('./pages/ContactPage'));
 
-// Páginas privadas
-const DashboardPage       = lazy(() => import('./pages/DashboardPage'));
-const CambiarPasswordPage = lazy(() => import('./pages/CambiarPasswordPage'));
-const NeveraPage          = lazy(() => import('./pages/NeveraPage'));
-const ListasPage          = lazy(() => import('./pages/ListasPage'));
-const MensajesPage        = lazy(() => import('./pages/MensajesPage'));
-const GastosPage          = lazy(() => import('./pages/GastosPage'));
-const RecetasPage         = lazy(() => import('./pages/RecetasPage'));
-const CuentaPage          = lazy(() => import('./pages/CuentaPage'));
+// Private pages
+const DashboardPage      = lazy(() => import('./pages/DashboardPage'));
+const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage'));
+const FridgePage         = lazy(() => import('./pages/FridgePage'));
+const ListsPage          = lazy(() => import('./pages/ListsPage'));
+const MessagesPage       = lazy(() => import('./pages/MessagesPage'));
+const ExpensesPage       = lazy(() => import('./pages/ExpensesPage'));
+const RecipesPage        = lazy(() => import('./pages/RecipesPage'));
+const AccountPage        = lazy(() => import('./pages/AccountPage'));
 
 /**
  * App — Define todas las rutas de la aplicación
@@ -84,20 +84,20 @@ export default function App() {
 
           {/* ── Rutas privadas ── */}
           <Route path="/dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />
-          <Route path="/nevera"    element={<RequireAuth><NeveraPage /></RequireAuth>} />
-          <Route path="/listas"    element={<RequireAuth><ListasPage /></RequireAuth>} />
-          <Route path="/mensajes"  element={<RequireAuth><MensajesPage /></RequireAuth>} />
-          <Route path="/cuenta"                    element={<RequireAuth><CuentaPage /></RequireAuth>} />
-          <Route path="/configuracion"             element={<RequireAuth><CuentaPage /></RequireAuth>} />
-          <Route path="/cuenta/cambiar-password"   element={<RequireAuth><CambiarPasswordPage /></RequireAuth>} />
-          <Route path="/gastos"  element={<RequireAuth><RequirePro><GastosPage /></RequirePro></RequireAuth>} />
-          <Route path="/recetas" element={<RequireAuth><RequirePro><RecetasPage /></RequirePro></RequireAuth>} />
+          <Route path="/fridge"    element={<RequireAuth><FridgePage /></RequireAuth>} />
+          <Route path="/lists"     element={<RequireAuth><ListsPage /></RequireAuth>} />
+          <Route path="/messages"  element={<RequireAuth><MessagesPage /></RequireAuth>} />
+          <Route path="/account"                  element={<RequireAuth><AccountPage /></RequireAuth>} />
+          <Route path="/settings"                 element={<RequireAuth><AccountPage /></RequireAuth>} />
+          <Route path="/account/change-password"  element={<RequireAuth><ChangePasswordPage /></RequireAuth>} />
+          <Route path="/expenses" element={<RequireAuth><RequirePro><ExpensesPage /></RequirePro></RequireAuth>} />
+          <Route path="/recipes"  element={<RequireAuth><RequirePro><RecipesPage /></RequirePro></RequireAuth>} />
 
-          {/* ── Rutas públicas adicionales ── */}
-          <Route path="/privacidad" element={<PrivacidadPage />} />
-          <Route path="/terminos"   element={<TerminosPage />} />
-          <Route path="/cookies"    element={<CookiesPage />} />
-          <Route path="/contacto"   element={<ContactoPage />} />
+          {/* ── Additional public routes ── */}
+          <Route path="/privacy"  element={<PrivacyPage />} />
+          <Route path="/terms"    element={<TermsPage />} />
+          <Route path="/cookies"  element={<CookiesPage />} />
+          <Route path="/contact"  element={<ContactPage />} />
 
           {/* ── Fallback: ruta desconocida → inicio ── */}
           <Route path="*" element={<Navigate to="/" replace />} />

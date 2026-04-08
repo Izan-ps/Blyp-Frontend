@@ -4,7 +4,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import './legal.css';
 
-export default function PrivacidadPage() {
+export default function PrivacyPage() {
   const { t } = useTranslation();
 
   useEffect(() => {

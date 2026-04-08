@@ -5,10 +5,10 @@ export function useNavItems() {
   const { t } = useTranslation();
   return [
     { to: '/dashboard', icon: Home,          label: t('appnav.home')               },
-    { to: '/nevera',    icon: Refrigerator,  label: t('appnav.fridge')             },
-    { to: '/listas',    icon: ClipboardList, label: t('appnav.lists')              },
-    { to: '/gastos',    icon: Wallet,        label: t('appnav.expenses'), pro: true },
-    { to: '/recetas',   icon: ChefHat,       label: t('appnav.recipes'),  pro: true },
-    { to: '/cuenta',    icon: UserCircle,    label: t('appnav.account')            },
+    { to: '/fridge',    icon: Refrigerator,  label: t('appnav.fridge')             },
+    { to: '/lists',     icon: ClipboardList, label: t('appnav.lists')              },
+    { to: '/expenses',  icon: Wallet,        label: t('appnav.expenses'), pro: true },
+    { to: '/recipes',   icon: ChefHat,       label: t('appnav.recipes'),  pro: true },
+    { to: '/account',   icon: UserCircle,    label: t('appnav.account')            },
   ];
 }

@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import AppNav from '../components/AppNav';
 import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
-import './GastosPage.css';
+import './ExpensesPage.css';
 
 // ── Mock data — sustituir por llamadas al servidor ─────────────────────────
 // TODO: reemplazar con GET /api/gastos?periodo=mes|año
@@ -45,7 +45,7 @@ function fmt(n) {
   return n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
 }
 
-export default function GastosPage() {
+export default function ExpensesPage() {
   const { user } = useAuth();
   const isPro = user?.isPro ?? false;
 
