@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import AppNav from '../components/AppNav';
 import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
-import './MensajesPage.css';
+import './MessagesPage.css';
 
 const TIPO_META = {
   aviso: { icon: AlertTriangle, label: 'Aviso'        },
@@ -43,7 +43,7 @@ function formatFecha(fechaStr) {
   return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-export default function MensajesPage() {
+export default function MessagesPage() {
   const { user } = useAuth();
   const isPro = user?.isPro ?? false;
 

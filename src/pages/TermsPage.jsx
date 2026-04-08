@@ -5,7 +5,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import './legal.css';
 
-export default function TerminosPage() {
+export default function TermsPage() {
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -79,7 +79,7 @@ export default function TerminosPage() {
                 <h2>{t('terms.s5_title')}</h2>
                 <p>{t('terms.s5_p1')}</p>
                 <p>
-                  {t('terms.s5_p2_before')}<Link to="/privacidad">{t('terms.s5_p2_link')}</Link>{t('terms.s5_p2_after')}
+                  {t('terms.s5_p2_before')}<Link to="/privacy">{t('terms.s5_p2_link')}</Link>{t('terms.s5_p2_after')}
                 </p>
               </section>
 

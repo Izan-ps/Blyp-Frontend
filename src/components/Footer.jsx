@@ -15,10 +15,10 @@ export default function Footer() {
 
       <nav className="footer__links" aria-label="Enlaces legales">
         {!user && <Link to="/register">{t('footer.register')}</Link>}
-        <Link to="/privacidad">{t('footer.privacy')}</Link>
-        <Link to="/terminos">{t('footer.terms')}</Link>
+        <Link to="/privacy">{t('footer.privacy')}</Link>
+        <Link to="/terms">{t('footer.terms')}</Link>
         <Link to="/cookies">{t('footer.cookies')}</Link>
-        <Link to="/contacto">{t('footer.contact')}</Link>
+        <Link to="/contact">{t('footer.contact')}</Link>
       </nav>
 
       <span className="footer__copy">© {CURRENT_YEAR} Blyp · {t('footer.rights')}</span>

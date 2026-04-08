@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import './ContactoPage.css';
+import './ContactPage.css';
 
-export default function ContactoPage() {
+export default function ContactPage() {
   const { t } = useTranslation();
 
   useEffect(() => {

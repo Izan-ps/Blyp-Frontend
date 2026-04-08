@@ -86,10 +86,29 @@
 /* ── Grid de tarjetas ── */
 .dashboard__main {
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-4) var(--space-10) var(--space-12);
+}
+
+@media (max-height: 860px) and (min-width: 1024px) {
+  .dashboard__main {
+    overflow-y: auto;
+    align-items: flex-start;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-warm-gray-light) transparent;
+  }
+
+  .dashboard__main::-webkit-scrollbar { width: 4px; }
+  .dashboard__main::-webkit-scrollbar-track { background: transparent; }
+  .dashboard__main::-webkit-scrollbar-thumb { background-color: var(--color-warm-gray-light); border-radius: 9999px; }
+
+  .dashboard__grid {
+    margin: auto;
+  }
 }
 
 .dashboard__grid {

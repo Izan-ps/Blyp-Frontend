@@ -9,11 +9,11 @@ import { getPasswordStrength, STRENGTH_LABEL, STRENGTH_COLOR } from '../utils/pa
 import AppNav from '../components/AppNav';
 import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
-import './CambiarPasswordPage.css';
+import './ChangePasswordPage.css';
 
 const CODE_LENGTH = 6;
 
-export default function CambiarPasswordPage() {
+export default function ChangePasswordPage() {
   const { user } = useAuth();
   const isPro  = user?.isPro ?? false;
   const nombre = user?.name  ?? 'Usuario';
@@ -116,7 +116,7 @@ export default function CambiarPasswordPage() {
                     Tu contraseña ha sido cambiada con éxito.<br />
                     Ya puedes usarla la próxima vez que inicies sesión.
                   </p>
-                  <button className="cpwd__submit" onClick={() => navigate('/cuenta')}>
+                  <button className="cpwd__submit" onClick={() => navigate('/account')}>
                     Volver a Mi Cuenta
                   </button>
                 </div>
@@ -138,7 +138,7 @@ export default function CambiarPasswordPage() {
 
         <div className="cpwd__content">
           <header className="cpwd__header">
-            <button className="cpwd__back" onClick={() => navigate('/cuenta')} aria-label="Volver">
+            <button className="cpwd__back" onClick={() => navigate('/account')} aria-label="Volver">
               <ArrowLeft size={18} strokeWidth={2} />
             </button>
             <div className="cpwd__header-title">
