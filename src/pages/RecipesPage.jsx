@@ -92,42 +92,42 @@ export default function RecipesPage() {
   }
 
   return (
-    <div className="recetas">
+    <div className="recipes">
 
       {/* ── Header mobile ── */}
       <MobilePageHeader title="Recetas" navOpen={navOpen} setNavOpen={setNavOpen} />
 
       {/* ── Cuerpo ── */}
-      <div className="recetas__body">
+      <div className="recipes__body">
         <AppNav isOpen={navOpen} onClose={() => setNavOpen(false)} />
 
-        <div className="recetas__content">
+        <div className="recipes__content">
 
           {/* ── Header desktop ── */}
-          <header className="recetas__header">
-            <div className="recetas__header-title">
-              <ChefHat size={28} strokeWidth={1.5} className="recetas__header-icon" />
+          <header className="recipes__header">
+            <div className="recipes__header-title">
+              <ChefHat size={28} strokeWidth={1.5} className="recipes__header-icon" />
               <h1>Recetas</h1>
             </div>
           </header>
 
           {/* ── Área central scrolleable ── */}
-          <div className="recetas__scroll">
+          <div className="recipes__scroll">
 
             {phase === 'idle' && (
-              <div className="recetas__idle">
-                <div className="recetas__idle-icon">
+              <div className="recipes__idle">
+                <div className="recipes__idle-icon">
                   <ChefHat size={48} strokeWidth={1} />
                 </div>
-                <h2 className="recetas__idle-title">¿Qué quieres cocinar hoy?</h2>
-                <p className="recetas__idle-sub">
+                <h2 className="recipes__idle-title">¿Qué quieres cocinar hoy?</h2>
+                <p className="recipes__idle-sub">
                   Cuéntame qué te apetece y usaré los ingredientes que tienes en tu nevera para sugerirte la mejor receta.
                 </p>
-                <div className="recetas__sugerencias">
+                <div className="recipes__sugerencias">
                   {SUGERENCIAS.map(s => (
                     <button
                       key={s}
-                      className="recetas__sugerencia"
+                      className="recipes__sugerencia"
                       onClick={() => setInput(s)}
                     >
                       {s}
@@ -138,23 +138,23 @@ export default function RecipesPage() {
             )}
 
             {phase === 'loading' && (
-              <div className="recetas__loading">
-                <Loader2 size={40} strokeWidth={1.5} className="recetas__spinner" />
+              <div className="recipes__loading">
+                <Loader2 size={40} strokeWidth={1.5} className="recipes__spinner" />
                 <p>Preparando tu receta con lo que tienes…</p>
               </div>
             )}
 
             {phase === 'result' && (
-              <div className="recetas__result" ref={resultRef}>
-                <div className="recetas__result-header">
-                  <p className="recetas__result-prompt">"{input}"</p>
-                  <button className="recetas__nueva-btn" onClick={handleNuevaReceta}>
+              <div className="recipes__result" ref={resultRef}>
+                <div className="recipes__result-header">
+                  <p className="recipes__result-prompt">"{input}"</p>
+                  <button className="recipes__nueva-btn" onClick={handleNuevaReceta}>
                     <RotateCcw size={14} strokeWidth={2} />
                     Nueva receta
                   </button>
                 </div>
-                <div className="recetas__result-card">
-                  <pre className="recetas__result-text">{receta}</pre>
+                <div className="recipes__result-card">
+                  <pre className="recipes__result-text">{receta}</pre>
                 </div>
               </div>
             )}
@@ -163,10 +163,10 @@ export default function RecipesPage() {
 
           {/* ── Barra de input (siempre visible abajo) ── */}
           {phase !== 'loading' && (
-            <div className="recetas__input-bar">
+            <div className="recipes__input-bar">
               <textarea
                 ref={textareaRef}
-                className="recetas__textarea"
+                className="recipes__textarea"
                 placeholder="Escribe lo que quieres cocinar…"
                 value={input}
                 onChange={e => setInput(e.target.value)}
@@ -174,7 +174,7 @@ export default function RecipesPage() {
                 rows={1}
               />
               <button
-                className="recetas__send-btn"
+                className="recipes__send-btn"
                 onClick={handleEnviar}
                 disabled={!input.trim()}
                 aria-label="Enviar"

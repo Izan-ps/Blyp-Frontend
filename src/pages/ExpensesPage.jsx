@@ -58,34 +58,34 @@ export default function ExpensesPage() {
   const maxMenos = Math.max(...stats.menosCons.map(p => p.cantidad));
 
   return (
-    <div className="gastos">
+    <div className="expenses">
 
       {/* ── Header mobile ── */}
       <MobilePageHeader title="Mis Gastos" navOpen={navOpen} setNavOpen={setNavOpen} />
 
       {/* ── Cuerpo ── */}
-      <div className="gastos__body">
+      <div className="expenses__body">
         <AppNav isOpen={navOpen} onClose={() => setNavOpen(false)} />
 
-        <div className="gastos__content">
+        <div className="expenses__content">
 
           {/* ── Header desktop ── */}
-          <header className="gastos__header">
-            <div className="gastos__header-title">
-              <Wallet size={28} strokeWidth={1.5} className="gastos__header-icon" />
+          <header className="expenses__header">
+            <div className="expenses__header-title">
+              <Wallet size={28} strokeWidth={1.5} className="expenses__header-icon" />
               <h1>Mis Gastos</h1>
             </div>
 
             {/* Selector de periodo */}
-            <div className="gastos__periodo">
+            <div className="expenses__periodo">
               <button
-                className={`gastos__periodo-btn${periodo === 'mes' ? ' gastos__periodo-btn--active' : ''}`}
+                className={`expenses__periodo-btn${periodo === 'mes' ? ' gastos__periodo-btn--active' : ''}`}
                 onClick={() => setPeriodo('mes')}
               >
                 Este mes
               </button>
               <button
-                className={`gastos__periodo-btn${periodo === 'año' ? ' gastos__periodo-btn--active' : ''}`}
+                className={`expenses__periodo-btn${periodo === 'año' ? ' gastos__periodo-btn--active' : ''}`}
                 onClick={() => setPeriodo('año')}
               >
                 Este año
@@ -94,38 +94,38 @@ export default function ExpensesPage() {
           </header>
 
           {/* ── Área scrolleable ── */}
-          <div className="gastos__scroll">
-            <div className="gastos__inner">
-            <div className="gastos__grid">
+          <div className="expenses__scroll">
+            <div className="expenses__inner">
+            <div className="expenses__grid">
 
               {/* ── Tarjeta total ── */}
-              <div className="gasto-card gasto-card--total">
-                <div className="gasto-card__total-info">
-                  <p className="gasto-card__total-label">
+              <div className="expense-card gasto-card--total">
+                <div className="expense-card__total-info">
+                  <p className="expense-card__total-label">
                     Gasto total {periodo === 'mes' ? 'este mes' : 'este año'}
                   </p>
-                  <p className="gasto-card__total-sub">en alimentación</p>
+                  <p className="expense-card__total-sub">en alimentación</p>
                 </div>
-                <p className="gasto-card__total-amount">{fmt(stats.total)}</p>
+                <p className="expense-card__total-amount">{fmt(stats.total)}</p>
               </div>
 
               {/* ── Más consumidos ── */}
-              <div className="gasto-card">
-                <div className="gasto-card__header">
-                  <TrendingUp size={15} strokeWidth={1.5} className="gasto-card__icon gasto-card__icon--up" />
-                  <span className="gasto-card__title">Más consumidos</span>
+              <div className="expense-card">
+                <div className="expense-card__header">
+                  <TrendingUp size={15} strokeWidth={1.5} className="expense-card__icon gasto-card__icon--up" />
+                  <span className="expense-card__title">Más consumidos</span>
                 </div>
-                <ul className="gasto-card__list">
+                <ul className="expense-card__list">
                   {stats.masCons.map((p, i) => (
-                    <li key={p.nombre} className="gasto-bar">
-                      <div className="gasto-bar__meta">
-                        <span className="gasto-bar__rank">#{i + 1}</span>
-                        <span className="gasto-bar__nombre">{p.nombre}</span>
-                        <span className="gasto-bar__qty">{p.cantidad} uds · {fmt(p.gasto)}</span>
+                    <li key={p.nombre} className="expense-bar">
+                      <div className="expense-bar__meta">
+                        <span className="expense-bar__rank">#{i + 1}</span>
+                        <span className="expense-bar__nombre">{p.nombre}</span>
+                        <span className="expense-bar__qty">{p.cantidad} uds · {fmt(p.gasto)}</span>
                       </div>
-                      <div className="gasto-bar__track">
+                      <div className="expense-bar__track">
                         <div
-                          className="gasto-bar__fill gasto-bar__fill--up"
+                          className="expense-bar__fill gasto-bar__fill--up"
                           style={{ width: `${(p.cantidad / maxMas) * 100}%` }}
                         />
                       </div>
@@ -135,22 +135,22 @@ export default function ExpensesPage() {
               </div>
 
               {/* ── Menos consumidos ── */}
-              <div className="gasto-card">
-                <div className="gasto-card__header">
-                  <TrendingDown size={15} strokeWidth={1.5} className="gasto-card__icon gasto-card__icon--down" />
-                  <span className="gasto-card__title">Menos consumidos</span>
+              <div className="expense-card">
+                <div className="expense-card__header">
+                  <TrendingDown size={15} strokeWidth={1.5} className="expense-card__icon gasto-card__icon--down" />
+                  <span className="expense-card__title">Menos consumidos</span>
                 </div>
-                <ul className="gasto-card__list">
+                <ul className="expense-card__list">
                   {stats.menosCons.map((p, i) => (
-                    <li key={p.nombre} className="gasto-bar">
-                      <div className="gasto-bar__meta">
-                        <span className="gasto-bar__rank">#{i + 1}</span>
-                        <span className="gasto-bar__nombre">{p.nombre}</span>
-                        <span className="gasto-bar__qty">{p.cantidad} uds · {fmt(p.gasto)}</span>
+                    <li key={p.nombre} className="expense-bar">
+                      <div className="expense-bar__meta">
+                        <span className="expense-bar__rank">#{i + 1}</span>
+                        <span className="expense-bar__nombre">{p.nombre}</span>
+                        <span className="expense-bar__qty">{p.cantidad} uds · {fmt(p.gasto)}</span>
                       </div>
-                      <div className="gasto-bar__track">
+                      <div className="expense-bar__track">
                         <div
-                          className="gasto-bar__fill gasto-bar__fill--down"
+                          className="expense-bar__fill gasto-bar__fill--down"
                           style={{ width: `${(p.cantidad / maxMenos) * 100}%` }}
                         />
                       </div>
@@ -162,7 +162,7 @@ export default function ExpensesPage() {
             </div>
 
             {/* ── Resumen ── */}
-            <div className="gastos__resumen">
+            <div className="expenses__resumen">
               <p>
                 {periodo === 'mes'
                   ? <>Lo que más ha pasado por tu nevera este mes ha sido <strong>{stats.masCons[0].nombre}</strong>, <strong>{stats.masCons[1].nombre}</strong> y <strong>{stats.masCons[2].nombre}</strong>. Por el lado contrario, <strong>{stats.menosCons[0].nombre}</strong>, <strong>{stats.menosCons[1].nombre}</strong> y <strong>{stats.menosCons[2].nombre}</strong> apenas han tenido protagonismo. En total has invertido <strong>{fmt(stats.total)}</strong> en alimentación durante el mes.</>

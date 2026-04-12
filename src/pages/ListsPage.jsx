@@ -43,13 +43,13 @@ let nextItemId     = 1000;
 
 function ItemRow({ item, onSumar, onRestar, onEliminar }) {
   return (
-    <div className="listas-item">
-      <span className="listas-item__nombre">{item.nombre}</span>
-      <div className="listas-item__acciones">
-        <button className="listas-item__btn listas-item__btn--qty" onClick={() => onRestar(item.id)} aria-label="Restar"><Minus size={12} strokeWidth={2.5} /></button>
-        <span className="listas-item__qty">{item.cantidad} {item.cantidad === 1 ? 'ud' : 'uds'}</span>
-        <button className="listas-item__btn listas-item__btn--qty" onClick={() => onSumar(item.id)} aria-label="Sumar"><Plus size={12} strokeWidth={2.5} /></button>
-        <button className="listas-item__btn listas-item__btn--delete" onClick={() => onEliminar(item.id)} aria-label="Eliminar"><Trash2 size={14} strokeWidth={1.5} /></button>
+    <div className="lists-item">
+      <span className="lists-item__nombre">{item.nombre}</span>
+      <div className="lists-item__acciones">
+        <button className="lists-item__btn lists-item__btn--qty" onClick={() => onRestar(item.id)} aria-label="Restar"><Minus size={12} strokeWidth={2.5} /></button>
+        <span className="lists-item__qty">{item.cantidad} {item.cantidad === 1 ? 'ud' : 'uds'}</span>
+        <button className="lists-item__btn lists-item__btn--qty" onClick={() => onSumar(item.id)} aria-label="Sumar"><Plus size={12} strokeWidth={2.5} /></button>
+        <button className="lists-item__btn lists-item__btn--delete" onClick={() => onEliminar(item.id)} aria-label="Eliminar"><Trash2 size={14} strokeWidth={1.5} /></button>
       </div>
     </div>
   );
@@ -113,9 +113,9 @@ export default function ListsPage() {
       setUsarItems(items.map(i => ({ ...i, completado: false })));
     } else if (view === 'nueva') {
       try {
-        const pending = JSON.parse(localStorage.getItem('blyp_pending_lista') ?? '[]');
+        const pending = JSON.parse(localStorage.getItem('blyp_pending_list') ?? '[]');
         setEditorItems(pending.map(i => ({ id: nextItemId++, nombre: i.nombre, cantidad: i.cantidad })));
-        if (pending.length > 0) localStorage.removeItem('blyp_pending_lista');
+        if (pending.length > 0) localStorage.removeItem('blyp_pending_list');
       } catch (_) {
         setEditorItems([]);
       }
@@ -228,23 +228,23 @@ export default function ListsPage() {
   const currentItems = view === 'auto' ? listaAuto : editorItems;
 
   return (
-    <div className="listas">
+    <div className="lists">
 
       {/* ── Header mobile ── */}
-      <div className={`listas__mobile-header${navOpen ? ' listas__mobile-header--nav-open' : ''}`}>
-        <div className={`listas__mobile-brand${view ? ' listas__mobile-brand--back' : ''}`}>
+      <div className={`lists__mobile-header${navOpen ? ' lists__mobile-header--nav-open' : ''}`}>
+        <div className={`lists__mobile-brand${view ? ' lists__mobile-brand--back' : ''}`}>
           {view ? (
-            <button className="listas__back-btn" onClick={goBack} aria-label="Volver">
+            <button className="lists__back-btn" onClick={goBack} aria-label="Volver">
               <ArrowLeft size={18} strokeWidth={1.5} />
             </button>
           ) : (
-            <Link to="/dashboard" className="listas__mobile-logo-link">
-              <img src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'} alt="Blyp" className="listas__mobile-logo" />
+            <Link to="/dashboard" className="lists__mobile-logo-link">
+              <img src={isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg'} alt="Blyp" className="lists__mobile-logo" />
             </Link>
           )}
-          <span className="listas__mobile-title">{viewTitle}</span>
+          <span className="lists__mobile-title">{viewTitle}</span>
         </div>
-        <nav className={`listas__mobile-nav ${navOpen ? 'listas__mobile-nav--open' : ''}`}>
+        <nav className={`lists__mobile-nav ${navOpen ? 'listas__mobile-nav--open' : ''}`}>
           {navItems.map(({ to, icon: Icon, label, pro }) => {
             const locked = pro && !isPro;
             return (
@@ -261,46 +261,46 @@ export default function ListsPage() {
             );
           })}
         </nav>
-        <button className="listas__mobile-hamburger" onClick={() => setNavOpen(v => !v)} aria-label={navOpen ? 'Cerrar navegación' : 'Abrir navegación'}>
+        <button className="lists__mobile-hamburger" onClick={() => setNavOpen(v => !v)} aria-label={navOpen ? 'Cerrar navegación' : 'Abrir navegación'}>
           {navOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
         </button>
       </div>
 
       {/* ── Cuerpo ── */}
-      <div className="listas__body">
+      <div className="lists__body">
         <AppNav isOpen={navOpen} onClose={() => setNavOpen(false)} />
 
-        <div className="listas__content">
+        <div className="lists__content">
 
           {/* ══ HUB ══ */}
           {!view && (
             <>
-              <header className="listas__header">
-                <div className="listas__header-title">
-                  <ClipboardList size={28} strokeWidth={1.5} className="listas__header-icon" />
+              <header className="lists__header">
+                <div className="lists__header-title">
+                  <ClipboardList size={28} strokeWidth={1.5} className="lists__header-icon" />
                   <h1>Mis Listas</h1>
                 </div>
               </header>
-              <main className="listas__hub-main">
-                <div className="listas__hub-grid">
+              <main className="lists__hub-main">
+                <div className="lists__hub-grid">
                   {HUB_CARDS.map(({ id, title, icon: Icon, description }) => (
-                    <button key={id} className="listas-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/lists?v=guardadas')}>
-                      <div className="listas-card__icon-wrap"><Icon className="listas-card__icon" strokeWidth={1.5} /></div>
-                      <h2 className="listas-card__title">{title}</h2>
-                      <p className="listas-card__desc">{description}</p>
+                    <button key={id} className="lists-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/lists?v=guardadas')}>
+                      <div className="lists-card__icon-wrap"><Icon className="lists-card__icon" strokeWidth={1.5} /></div>
+                      <h2 className="lists-card__title">{title}</h2>
+                      <p className="lists-card__desc">{description}</p>
                     </button>
                   ))}
                 </div>
               </main>
-              <div className="listas__hub-mobile">
+              <div className="lists__hub-mobile">
                 {HUB_CARDS.map(({ id, title, icon: Icon, description }) => (
-                  <button key={id} className="listas-nav-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/lists?v=guardadas')}>
-                    <div className="listas-nav-card__icon"><Icon size={22} strokeWidth={1.5} /></div>
-                    <div className="listas-nav-card__info">
-                      <span className="listas-nav-card__title">{title}</span>
-                      <span className="listas-nav-card__sub">{description}</span>
+                  <button key={id} className="lists-nav-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/lists?v=guardadas')}>
+                    <div className="lists-nav-card__icon"><Icon size={22} strokeWidth={1.5} /></div>
+                    <div className="lists-nav-card__info">
+                      <span className="lists-nav-card__title">{title}</span>
+                      <span className="lists-nav-card__sub">{description}</span>
                     </div>
-                    <ChevronRight size={16} strokeWidth={1.5} className="listas-nav-card__chevron" />
+                    <ChevronRight size={16} strokeWidth={1.5} className="lists-nav-card__chevron" />
                   </button>
                 ))}
               </div>
@@ -310,14 +310,14 @@ export default function ListsPage() {
           {/* ══ VISTA: Mis listas guardadas ══ */}
           {view === 'guardadas' && (
             <>
-              <header className="listas__header">
-                <div className="listas__header-title">
-                  <button className="listas__desktop-back" onClick={() => navigate(-1)} aria-label="Volver"><ArrowLeft size={20} strokeWidth={1.5} /></button>
-                  <Bookmark size={24} strokeWidth={1.5} className="listas__header-icon" />
+              <header className="lists__header">
+                <div className="lists__header-title">
+                  <button className="lists__desktop-back" onClick={() => navigate(-1)} aria-label="Volver"><ArrowLeft size={20} strokeWidth={1.5} /></button>
+                  <Bookmark size={24} strokeWidth={1.5} className="lists__header-icon" />
                   <h1>Mis listas guardadas</h1>
                 </div>
               </header>
-              <div className="listas__view-body">
+              <div className="lists__view-body">
 
                 {/* Auto list — solo expandible, sin edición desde aquí */}
                 <div className="saved-lista saved-lista--auto">
@@ -348,7 +348,7 @@ export default function ListsPage() {
                 </div>
 
                 {listasGuardadas.length === 0 ? (
-                  <p className="listas__view-empty">Aún no has guardado ninguna lista</p>
+                  <p className="lists__view-empty">Aún no has guardado ninguna lista</p>
                 ) : listasGuardadas.map(lista => (
                   <div key={lista.id} className="saved-lista">
                     <div className="saved-lista__top">
@@ -398,42 +398,42 @@ export default function ListsPage() {
           {/* ══ VISTA: Usar lista (modo compra) ══ */}
           {isUsar && (
             <>
-              <header className="listas__header">
-                <div className="listas__header-title">
-                  <button className="listas__desktop-back" onClick={goBack} aria-label="Volver"><ArrowLeft size={20} strokeWidth={1.5} /></button>
+              <header className="lists__header">
+                <div className="lists__header-title">
+                  <button className="lists__desktop-back" onClick={goBack} aria-label="Volver"><ArrowLeft size={20} strokeWidth={1.5} /></button>
                   {usarIsAuto
-                    ? <Zap size={24} strokeWidth={1.5} className="listas__header-icon" />
-                    : <Bookmark size={24} strokeWidth={1.5} className="listas__header-icon" />}
+                    ? <Zap size={24} strokeWidth={1.5} className="lists__header-icon" />
+                    : <Bookmark size={24} strokeWidth={1.5} className="lists__header-icon" />}
                   <h1>{viewTitle}</h1>
                 </div>
               </header>
-              <div className="listas__view-body">
-                <div className="listas__usar-layout">
+              <div className="lists__view-body">
+                <div className="lists__usar-layout">
                   {usarItems.length === 0 ? (
-                    <p className="listas__view-empty">Esta lista no tiene productos</p>
+                    <p className="lists__view-empty">Esta lista no tiene productos</p>
                   ) : (
                     <>
-                      <ul className="listas__usar-list">
+                      <ul className="lists__usar-list">
                         {usarItems.map(item => (
                           <li
                             key={item.id}
-                            className={`listas__usar-item${item.completado ? ' listas__usar-item--done' : ''}`}
+                            className={`lists__usar-item${item.completado ? ' lists__usar-item--done' : ''}`}
                             onClick={() => setUsarItems(p => p.map(i => i.id === item.id ? { ...i, completado: !i.completado } : i))}
                           >
-                            <span className={`listas__usar-check${item.completado ? ' listas__usar-check--done' : ''}`} aria-hidden="true">
+                            <span className={`lists__usar-check${item.completado ? ' lists__usar-check--done' : ''}`} aria-hidden="true">
                               {item.completado && <Check size={12} strokeWidth={2.5} />}
                             </span>
-                            <span className="listas__usar-nombre">{item.nombre}</span>
-                            <span className="listas__usar-qty">{item.cantidad} {item.cantidad === 1 ? 'ud' : 'uds'}</span>
+                            <span className="lists__usar-nombre">{item.nombre}</span>
+                            <span className="lists__usar-qty">{item.cantidad} {item.cantidad === 1 ? 'ud' : 'uds'}</span>
                           </li>
                         ))}
                       </ul>
-                      <div className="listas__usar-footer">
-                        <span className="listas__usar-progress">
+                      <div className="lists__usar-footer">
+                        <span className="lists__usar-progress">
                           {usarItems.filter(i => i.completado).length} / {usarItems.length} productos
                         </span>
                         <button
-                          className="listas__usar-reset"
+                          className="lists__usar-reset"
                           onClick={() => setUsarItems(p => p.map(i => ({ ...i, completado: false })))}
                         >
                           Reiniciar
@@ -449,23 +449,23 @@ export default function ListsPage() {
           {/* ══ VISTA EDITORA (auto / nueva / saved) ══ */}
           {isEditor && (
             <>
-              <header className="listas__header">
-                <div className="listas__header-title">
-                  <button className="listas__desktop-back" onClick={goBack} aria-label="Volver"><ArrowLeft size={20} strokeWidth={1.5} /></button>
-                  {view === 'auto'  && <Zap      size={24} strokeWidth={1.5} className="listas__header-icon" />}
-                  {view === 'nueva' && <Plus     size={24} strokeWidth={1.5} className="listas__header-icon" />}
-                  {isSavedEdit      && <Bookmark size={24} strokeWidth={1.5} className="listas__header-icon" />}
+              <header className="lists__header">
+                <div className="lists__header-title">
+                  <button className="lists__desktop-back" onClick={goBack} aria-label="Volver"><ArrowLeft size={20} strokeWidth={1.5} /></button>
+                  {view === 'auto'  && <Zap      size={24} strokeWidth={1.5} className="lists__header-icon" />}
+                  {view === 'nueva' && <Plus     size={24} strokeWidth={1.5} className="lists__header-icon" />}
+                  {isSavedEdit      && <Bookmark size={24} strokeWidth={1.5} className="lists__header-icon" />}
                   <h1>{viewTitle}</h1>
                 </div>
               </header>
-              <div className="listas__view-body">
-                <div className="listas__editor-layout">
+              <div className="lists__view-body">
+                <div className="lists__editor-layout">
 
                   {/* ── Columna izquierda: ítems ── */}
-                  <div className="listas__editor-items">
-                    <div className="listas__editor-items-scroll">
+                  <div className="lists__editor-items">
+                    <div className="lists__editor-items-scroll">
                       {currentItems.length === 0 && !addOpen && (
-                        <p className="listas__view-empty">No hay productos en esta lista</p>
+                        <p className="lists__view-empty">No hay productos en esta lista</p>
                       )}
                       {currentItems.map(item => (
                         <ItemRow key={item.id} item={item} onSumar={editorSumar} onRestar={editorRestar} onEliminar={editorEliminar} />
@@ -475,9 +475,9 @@ export default function ListsPage() {
                       <form className="lista-add-form" onSubmit={handleAddItem}>
                         <input className="lista-add-input" type="text" placeholder="Nombre del producto" value={addNombre} onChange={e => setAddNombre(e.target.value)} autoFocus />
                         <div className="lista-add-qty">
-                          <button type="button" className="listas-item__btn listas-item__btn--qty" onClick={() => setAddCantidad(v => Math.max(1, v - 1))}><Minus size={12} strokeWidth={2.5} /></button>
+                          <button type="button" className="lists-item__btn lists-item__btn--qty" onClick={() => setAddCantidad(v => Math.max(1, v - 1))}><Minus size={12} strokeWidth={2.5} /></button>
                           <span>{addCantidad} {addCantidad === 1 ? 'ud' : 'uds'}</span>
-                          <button type="button" className="listas-item__btn listas-item__btn--qty" onClick={() => setAddCantidad(v => v + 1)}><Plus size={12} strokeWidth={2.5} /></button>
+                          <button type="button" className="lists-item__btn lists-item__btn--qty" onClick={() => setAddCantidad(v => v + 1)}><Plus size={12} strokeWidth={2.5} /></button>
                         </div>
                         <button type="submit" className="lista-add-submit">Añadir</button>
                         <button type="button" className="lista-add-cancel" onClick={() => { setAddOpen(false); setAddNombre(''); setAddCantidad(1); }}><X size={15} strokeWidth={2} /></button>
@@ -488,7 +488,7 @@ export default function ListsPage() {
                   </div>
 
                   {/* ── Columna derecha: nombre + guardar ── */}
-                  <div className="listas__editor-side">
+                  <div className="lists__editor-side">
                     {(view === 'nueva' || isSavedEdit) ? (
                       <>
                         <div className="lista-nueva__name-row">
@@ -507,7 +507,7 @@ export default function ListsPage() {
                         </button>
                       </>
                     ) : (
-                      <div className="listas__editor-auto-note">
+                      <div className="lists__editor-auto-note">
                         <Zap size={18} strokeWidth={1.5} />
                         <p>Los cambios en la lista automática se aplican en tiempo real y se reflejan en tus listas guardadas.</p>
                       </div>

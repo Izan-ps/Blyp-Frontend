@@ -55,41 +55,41 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="cuenta">
+    <div className="account">
 
       {/* ── Header mobile ── */}
       <MobilePageHeader title="Mi Cuenta" navOpen={navOpen} setNavOpen={setNavOpen} />
 
       {/* ── Cuerpo ── */}
-      <div className="cuenta__body">
+      <div className="account__body">
         <AppNav isOpen={navOpen} onClose={() => setNavOpen(false)} />
 
-        <div className="cuenta__content">
+        <div className="account__content">
 
           {/* ── Header desktop ── */}
-          <header className="cuenta__header">
-            <div className="cuenta__header-title">
-              <UserCircle size={28} strokeWidth={1.5} className="cuenta__header-icon" />
+          <header className="account__header">
+            <div className="account__header-title">
+              <UserCircle size={28} strokeWidth={1.5} className="account__header-icon" />
               <h1>Mi Cuenta</h1>
             </div>
           </header>
 
-          <div className="cuenta__scroll">
-            <div className="cuenta__inner">
+          <div className="account__scroll">
+            <div className="account__inner">
 
               {/* ── Perfil ── */}
-              <section className="cuenta__profile">
-                <div className="cuenta__avatar">
-                  <span className="cuenta__avatar-initial">{nombre.charAt(0).toUpperCase()}</span>
+              <section className="account__profile">
+                <div className="account__avatar">
+                  <span className="account__avatar-initial">{nombre.charAt(0).toUpperCase()}</span>
                 </div>
-                <div className="cuenta__profile-info">
-                  <div className="cuenta__profile-name-row">
-                    <h2 className="cuenta__profile-name">{nombre}</h2>
-                    <span className={`cuenta__badge${isPro ? ' cuenta__badge--pro' : ''}`}>
+                <div className="account__profile-info">
+                  <div className="account__profile-name-row">
+                    <h2 className="account__profile-name">{nombre}</h2>
+                    <span className={`account__badge${isPro ? ' account__badge--pro' : ''}`}>
                       {isPro ? 'Pro' : 'Normal'}
                     </span>
                   </div>
-                  <p className="cuenta__join-date">
+                  <p className="account__join-date">
                     Se ha unido el {formatJoinDate(MOCK_JOIN_DATE)}
                   </p>
                 </div>
@@ -97,45 +97,45 @@ export default function AccountPage() {
 
               {/* ── Apariencia ── */}
               <section>
-                <h3 className="cuenta__section-title">Apariencia</h3>
-                <div className="cuenta__options">
-                <div className="cuenta__appearance">
-                  <div className="cuenta__option-row">
-                    <div className="cuenta__option-left">
-                      <div className="cuenta__option-icon-wrap">
+                <h3 className="account__section-title">Apariencia</h3>
+                <div className="account__options">
+                <div className="account__appearance">
+                  <div className="account__option-row">
+                    <div className="account__option-left">
+                      <div className="account__option-icon-wrap">
                         {theme === 'dark' ? <Sun size={20} strokeWidth={1.5} /> : <Moon size={20} strokeWidth={1.5} />}
                       </div>
-                      <div className="cuenta__option-text">
-                        <span className="cuenta__option-label">Modo oscuro</span>
-                        <span className="cuenta__option-desc">
+                      <div className="account__option-text">
+                        <span className="account__option-label">Modo oscuro</span>
+                        <span className="account__option-desc">
                           {theme === 'dark' ? 'Activado' : 'Desactivado'}
                         </span>
                       </div>
                     </div>
                     <button
-                      className={`cuenta__option-btn${theme === 'dark' ? ' cuenta__option-btn--danger-outline' : ''}`}
+                      className={`account__option-btn${theme === 'dark' ? ' account__option-btn--danger-outline' : ''}`}
                       onClick={toggleTheme}
                     >
                       {theme === 'dark' ? 'Desactivar' : 'Activar'}
                     </button>
                   </div>
 
-                  <div className="cuenta__divider cuenta__divider--appearance" />
+                  <div className="account__divider account__divider--appearance" />
 
-                  <div className="cuenta__option-row">
-                    <div className="cuenta__option-left">
-                      <div className="cuenta__option-icon-wrap">
+                  <div className="account__option-row">
+                    <div className="account__option-left">
+                      <div className="account__option-icon-wrap">
                         <Palette size={20} strokeWidth={1.5} />
                       </div>
-                      <div className="cuenta__option-text">
-                        <span className="cuenta__option-label">Modo daltónico</span>
-                        <span className="cuenta__option-desc">
+                      <div className="account__option-text">
+                        <span className="account__option-label">Modo daltónico</span>
+                        <span className="account__option-desc">
                           {colorblind ? 'Activado — paleta azul/ámbar' : 'Desactivado'}
                         </span>
                       </div>
                     </div>
                     <button
-                      className={`cuenta__option-btn${colorblind ? ' cuenta__option-btn--danger-outline' : ''}`}
+                      className={`account__option-btn${colorblind ? ' account__option-btn--danger-outline' : ''}`}
                       onClick={toggleColorblind}
                     >
                       {colorblind ? 'Desactivar' : 'Activar'}
@@ -147,99 +147,99 @@ export default function AccountPage() {
 
               {/* ── Seguridad ── */}
               <section>
-                <h3 className="cuenta__section-title">Seguridad</h3>
-                <div className="cuenta__options">
+                <h3 className="account__section-title">Seguridad</h3>
+                <div className="account__options">
 
                 {/* Verificación en 2 pasos */}
-                <div className="cuenta__option-row">
-                  <div className="cuenta__option-left">
-                    <div className="cuenta__option-icon-wrap cuenta__option-icon-wrap--shield">
+                <div className="account__option-row">
+                  <div className="account__option-left">
+                    <div className="account__option-icon-wrap account__option-icon-wrap--shield">
                       {has2FA
                         ? <ShieldCheck size={20} strokeWidth={1.5} />
                         : <ShieldOff   size={20} strokeWidth={1.5} />}
                     </div>
-                    <div className="cuenta__option-text">
-                      <span className="cuenta__option-label">Verificación en 2 pasos</span>
-                      <span className="cuenta__option-desc">
+                    <div className="account__option-text">
+                      <span className="account__option-label">Verificación en 2 pasos</span>
+                      <span className="account__option-desc">
                         {has2FA ? 'Activada — tu cuenta está protegida' : 'Añade una capa extra de seguridad'}
                       </span>
                     </div>
                   </div>
                   <button
-                    className={`cuenta__option-btn${has2FA ? ' cuenta__option-btn--danger-outline' : ''}`}
+                    className={`account__option-btn${has2FA ? ' account__option-btn--danger-outline' : ''}`}
                     onClick={handleToggle2FA}
                   >
                     {has2FA ? 'Desactivar' : 'Activar'}
                   </button>
                 </div>
 
-                <div className="cuenta__divider" />
+                <div className="account__divider" />
 
                 {/* Cambiar contraseña */}
-                <button className="cuenta__option-row cuenta__option-row--btn" onClick={handleCambiarPassword}>
-                  <div className="cuenta__option-left">
-                    <div className="cuenta__option-icon-wrap">
+                <button className="account__option-row account__option-row--btn" onClick={handleCambiarPassword}>
+                  <div className="account__option-left">
+                    <div className="account__option-icon-wrap">
                       <KeyRound size={20} strokeWidth={1.5} />
                     </div>
-                    <div className="cuenta__option-text">
-                      <span className="cuenta__option-label">Cambiar contraseña</span>
-                      <span className="cuenta__option-desc">Actualiza tu contraseña de acceso</span>
+                    <div className="account__option-text">
+                      <span className="account__option-label">Cambiar contraseña</span>
+                      <span className="account__option-desc">Actualiza tu contraseña de acceso</span>
                     </div>
                   </div>
-                  <ChevronRight size={18} strokeWidth={1.5} className="cuenta__option-chevron" />
+                  <ChevronRight size={18} strokeWidth={1.5} className="account__option-chevron" />
                 </button>
 
-                <div className="cuenta__divider" />
+                <div className="account__divider" />
 
                 {/* Cerrar sesión */}
-                <button className="cuenta__option-row cuenta__option-row--btn" onClick={handleLogout}>
-                  <div className="cuenta__option-left">
-                    <div className="cuenta__option-icon-wrap">
+                <button className="account__option-row account__option-row--btn" onClick={handleLogout}>
+                  <div className="account__option-left">
+                    <div className="account__option-icon-wrap">
                       <LogOut size={20} strokeWidth={1.5} />
                     </div>
-                    <div className="cuenta__option-text">
-                      <span className="cuenta__option-label">Cerrar sesión</span>
-                      <span className="cuenta__option-desc">Salir de tu cuenta en este dispositivo</span>
+                    <div className="account__option-text">
+                      <span className="account__option-label">Cerrar sesión</span>
+                      <span className="account__option-desc">Salir de tu cuenta en este dispositivo</span>
                     </div>
                   </div>
-                  <ChevronRight size={18} strokeWidth={1.5} className="cuenta__option-chevron" />
+                  <ChevronRight size={18} strokeWidth={1.5} className="account__option-chevron" />
                 </button>
 
-                <div className="cuenta__divider" />
+                <div className="account__divider" />
 
                 {/* Borrar cuenta */}
                 {confirmDelete ? (
-                  <div className="cuenta__option-row cuenta__delete-confirm">
-                    <div className="cuenta__option-left">
-                      <div className="cuenta__option-icon-wrap cuenta__option-icon-wrap--danger">
+                  <div className="account__option-row account__delete-confirm">
+                    <div className="account__option-left">
+                      <div className="account__option-icon-wrap account__option-icon-wrap--danger">
                         <Trash2 size={20} strokeWidth={1.5} />
                       </div>
-                      <div className="cuenta__option-text">
-                        <span className="cuenta__option-label cuenta__option-label--danger">¿Seguro que quieres borrar tu cuenta?</span>
-                        <span className="cuenta__option-desc">Esta acción es permanente e irreversible</span>
+                      <div className="account__option-text">
+                        <span className="account__option-label account__option-label--danger">¿Seguro que quieres borrar tu cuenta?</span>
+                        <span className="account__option-desc">Esta acción es permanente e irreversible</span>
                       </div>
                     </div>
-                    <div className="cuenta__delete-actions">
-                      <button className="cuenta__option-btn cuenta__option-btn--ghost" onClick={() => setConfirmDelete(false)}>
+                    <div className="account__delete-actions">
+                      <button className="account__option-btn account__option-btn--ghost" onClick={() => setConfirmDelete(false)}>
                         Cancelar
                       </button>
-                      <button className="cuenta__option-btn cuenta__option-btn--danger" onClick={handleDeleteAccount}>
+                      <button className="account__option-btn account__option-btn--danger" onClick={handleDeleteAccount}>
                         Borrar
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <button className="cuenta__option-row cuenta__option-row--btn" onClick={() => setConfirmDelete(true)}>
-                    <div className="cuenta__option-left">
-                      <div className="cuenta__option-icon-wrap cuenta__option-icon-wrap--danger">
+                  <button className="account__option-row account__option-row--btn" onClick={() => setConfirmDelete(true)}>
+                    <div className="account__option-left">
+                      <div className="account__option-icon-wrap account__option-icon-wrap--danger">
                         <Trash2 size={20} strokeWidth={1.5} />
                       </div>
-                      <div className="cuenta__option-text">
-                        <span className="cuenta__option-label cuenta__option-label--danger">Borrar cuenta</span>
-                        <span className="cuenta__option-desc">Esta acción es permanente e irreversible</span>
+                      <div className="account__option-text">
+                        <span className="account__option-label account__option-label--danger">Borrar cuenta</span>
+                        <span className="account__option-desc">Esta acción es permanente e irreversible</span>
                       </div>
                     </div>
-                    <ChevronRight size={18} strokeWidth={1.5} className="cuenta__option-chevron" />
+                    <ChevronRight size={18} strokeWidth={1.5} className="account__option-chevron" />
                   </button>
                 )}
 
