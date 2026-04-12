@@ -336,7 +336,7 @@
   color: var(--color-olive-dark);
 }
 
-.aside__msg--aviso {
+.aside__msg--warning {
   background-color: rgba(189, 89, 49, 0.08);
   border-left-color: var(--color-terracotta);
   color: var(--color-terracotta-dark);

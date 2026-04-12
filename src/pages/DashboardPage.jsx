@@ -28,17 +28,17 @@ export default function DashboardPage() {
   const [proOpen, setProOpen] = useState(false);
 
   const todosMensajes = [
-    { id: 1,  texto: t('dashboard.msg1'),  tipo: 'aviso', fecha: '2026-03-28' },
+    { id: 1,  texto: t('dashboard.msg1'),  tipo: 'warning', fecha: '2026-03-28' },
     { id: 2,  texto: t('dashboard.msg2'),  tipo: 'info',  fecha: '2026-03-28' },
     { id: 3,  texto: t('dashboard.msg3'),  tipo: 'ok',    fecha: '2026-03-27' },
-    { id: 4,  texto: t('dashboard.msg4'),  tipo: 'aviso', fecha: '2026-03-27' },
+    { id: 4,  texto: t('dashboard.msg4'),  tipo: 'warning', fecha: '2026-03-27' },
     { id: 5,  texto: t('dashboard.msg5'),  tipo: 'ok',    fecha: '2026-03-26' },
     { id: 6,  texto: t('dashboard.msg6'),  tipo: 'info',  fecha: '2026-03-25' },
-    { id: 7,  texto: t('dashboard.msg7'),  tipo: 'aviso', fecha: '2026-03-24' },
+    { id: 7,  texto: t('dashboard.msg7'),  tipo: 'warning', fecha: '2026-03-24' },
     { id: 8,  texto: t('dashboard.msg8'),  tipo: 'info',  fecha: '2026-03-10' },
     { id: 9,  texto: t('dashboard.msg9'),  tipo: 'ok',    fecha: '2026-03-08' },
     { id: 10, texto: t('dashboard.msg10'), tipo: 'info',  fecha: '2026-03-05' },
-    { id: 11, texto: t('dashboard.msg11'), tipo: 'aviso', fecha: '2026-02-20' },
+    { id: 11, texto: t('dashboard.msg11'), tipo: 'warning', fecha: '2026-02-20' },
     { id: 12, texto: t('dashboard.msg12'), tipo: 'ok',    fecha: '2026-02-14' },
   ];
 
@@ -78,9 +78,9 @@ export default function DashboardPage() {
                 <span className="mobile__nav-card__title">{t('dashboard.messages')}</span>
                 <span className="mobile__nav-card__sub">{t('dashboard.recentMessages_other', { count: mensajes.length })}</span>
               </div>
-              {mensajes.filter(m => m.tipo === 'aviso').length > 0 && (
+              {mensajes.filter(m => m.tipo === 'warning').length > 0 && (
                 <span className="mobile__nav-card__badge">
-                  {mensajes.filter(m => m.tipo === 'aviso').length}
+                  {mensajes.filter(m => m.tipo === 'warning').length}
                 </span>
               )}
               <ChevronRight size={16} strokeWidth={1.5} className="mobile__nav-card__chevron" />
