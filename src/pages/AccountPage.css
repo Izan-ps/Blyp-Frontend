@@ -299,16 +299,62 @@
   background-color: var(--color-cream);
 }
 
-/* ── Confirmación borrar cuenta ─────────────────────────────────────────── */
-.account__delete-confirm {
-  flex-wrap: wrap;
+/* ── Icono Pro ───────────────────────────────────────────────────────────── */
+.account__option-icon-wrap--pro {
+  color: var(--color-olive-dark);
+  background-color: var(--color-olive-light);
+  opacity: 0.85;
+}
+
+/* ── Banner éxito upgrade ───────────────────────────────────────────────── */
+.account__upgrade-success {
+  display: flex;
+  align-items: center;
   gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--color-olive-light);
+  color: var(--color-olive-dark);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* ── Confirmación (borrar cuenta / cancelar Pro) ────────────────────────── */
+.account__delete-confirm {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.account__delete-confirm .account__option-left {
+  flex: unset;
 }
 
 .account__delete-actions {
   display: flex;
   gap: var(--space-2);
   flex-shrink: 0;
+  justify-content: flex-end;
+}
+
+.account__delete-actions .account__option-btn {
+  flex: 1;
+}
+
+@media (min-width: 480px) {
+  .account__delete-confirm {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .account__delete-confirm .account__option-left {
+    flex: 1;
+  }
+
+  .account__delete-actions .account__option-btn {
+    flex: unset;
+  }
 }
 
 /* ── Mobile (max 1023px) ─────────────────────────────────────────────────── */

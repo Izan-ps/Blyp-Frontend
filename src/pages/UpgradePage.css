@@ -1,0 +1,278 @@
+/* ── Root ─────────────────────────────────────────────────────────────────── */
+.upgrade {
+  height: 100vh;
+  background-color: var(--color-cream);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Body ────────────────────────────────────────────────────────────────── */
+.upgrade__body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.upgrade__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* ── Header desktop ─────────────────────────────────────────────────────── */
+.upgrade__header {
+  min-height: 72px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-8);
+  border-bottom: 1px solid var(--color-warm-gray-light);
+  flex-shrink: 0;
+}
+
+.upgrade__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: none;
+  border: none;
+  color: var(--color-brown-mid);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.upgrade__back:hover {
+  background-color: var(--color-warm-gray-light);
+  color: var(--color-brown);
+}
+
+.upgrade__header-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.upgrade__header-title h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  color: var(--color-brown);
+  margin: 0;
+}
+
+.upgrade__header-icon {
+  color: var(--color-olive);
+  flex-shrink: 0;
+}
+
+/* ── Scroll + inner ─────────────────────────────────────────────────────── */
+.upgrade__scroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.upgrade__inner {
+  flex: 1;
+  padding: 2.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  box-sizing: border-box;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────────── */
+.upgrade__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-6) 0 var(--space-2);
+}
+
+.upgrade__hero-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-olive-light), var(--color-olive));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-white);
+}
+
+.upgrade__hero-title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-brown);
+  margin: 0;
+}
+
+.upgrade__hero-sub {
+  font-size: var(--text-sm);
+  color: var(--color-warm-gray);
+  margin: 0;
+  max-width: 380px;
+  line-height: 1.6;
+}
+
+/* ── Beneficios ─────────────────────────────────────────────────────────── */
+.upgrade__beneficios {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-warm-gray-light);
+  overflow: hidden;
+}
+
+.upgrade__beneficio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.upgrade__beneficio + .upgrade__beneficio {
+  border-top: 1px solid var(--color-warm-gray-light);
+}
+
+.upgrade__beneficio-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-olive);
+  flex-shrink: 0;
+}
+
+.upgrade__beneficio-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.upgrade__beneficio-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-brown);
+}
+
+.upgrade__beneficio-desc {
+  font-size: var(--text-xs);
+  color: var(--color-warm-gray);
+  line-height: 1.5;
+}
+
+.upgrade__beneficio-check {
+  color: var(--color-olive);
+  flex-shrink: 0;
+}
+
+/* ── Precio ──────────────────────────────────────────────────────────────── */
+.upgrade__precio-card {
+  background-color: var(--color-white);
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--color-olive-light);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.upgrade__precio-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.upgrade__precio-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-olive-dark);
+}
+
+.upgrade__precio-amount {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.upgrade__precio-num {
+  font-family: var(--font-display);
+  font-size: var(--text-5xl);
+  font-weight: 700;
+  color: var(--color-brown);
+  line-height: 1;
+}
+
+.upgrade__precio-currency {
+  font-size: var(--text-lg);
+  color: var(--color-warm-gray);
+}
+
+.upgrade__precio-sub {
+  font-size: var(--text-xs);
+  color: var(--color-warm-gray);
+}
+
+.upgrade__error {
+  font-size: var(--text-sm);
+  color: var(--color-terracotta);
+  margin: 0;
+  text-align: center;
+}
+
+.upgrade__cta {
+  width: 100%;
+  padding: var(--space-4) var(--space-6);
+  font-size: var(--text-base);
+}
+
+.upgrade__spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── Mobile ──────────────────────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  .upgrade__header { display: none; }
+  .upgrade__inner  { padding: var(--space-6) var(--space-4); }
+}
+
+/* ── Desktop ─────────────────────────────────────────────────────────────── */
+@media (min-width: 1024px) {
+  .upgrade__inner {
+    padding: 3rem max(2rem, calc((100% - 560px) / 2));
+    max-width: none;
+  }
+}

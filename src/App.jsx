@@ -21,6 +21,7 @@ const MessagesPage       = lazy(() => import('./pages/MessagesPage'));
 const ExpensesPage       = lazy(() => import('./pages/ExpensesPage'));
 const RecipesPage        = lazy(() => import('./pages/RecipesPage'));
 const AccountPage        = lazy(() => import('./pages/AccountPage'));
+const UpgradePage        = lazy(() => import('./pages/UpgradePage'));
 
 /**
  * App — Define todas las rutas de la aplicación
@@ -57,7 +58,7 @@ function RequireAuth({ children }) {
 
 function RequirePro({ children }) {
   const { user } = useAuth();
-  if (!user?.isPro) return <Navigate to="/dashboard" replace />;
+  if (!user?.isPro) return <Navigate to="/upgrade" replace />;
   return children;
 }
 
@@ -90,8 +91,9 @@ export default function App() {
           <Route path="/account"                  element={<RequireAuth><AccountPage /></RequireAuth>} />
           <Route path="/settings"                 element={<RequireAuth><AccountPage /></RequireAuth>} />
           <Route path="/account/change-password"  element={<RequireAuth><ChangePasswordPage /></RequireAuth>} />
-          <Route path="/expenses" element={<RequireAuth><RequirePro><ExpensesPage /></RequirePro></RequireAuth>} />
-          <Route path="/recipes"  element={<RequireAuth><RequirePro><RecipesPage /></RequirePro></RequireAuth>} />
+          <Route path="/upgrade"   element={<RequireAuth><UpgradePage /></RequireAuth>} />
+          <Route path="/expenses"  element={<RequireAuth><RequirePro><ExpensesPage /></RequirePro></RequireAuth>} />
+          <Route path="/recipes"   element={<RequireAuth><RequirePro><RecipesPage /></RequirePro></RequireAuth>} />
 
           {/* ── Additional public routes ── */}
           <Route path="/privacy"  element={<PrivacyPage />} />
