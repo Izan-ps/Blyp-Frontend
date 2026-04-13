@@ -79,13 +79,13 @@ export default function ExpensesPage() {
             {/* Selector de periodo */}
             <div className="expenses__periodo">
               <button
-                className={`expenses__periodo-btn${periodo === 'mes' ? ' gastos__periodo-btn--active' : ''}`}
+                className={`expenses__periodo-btn${periodo === 'mes' ? ' expenses__periodo-btn--active' : ''}`}
                 onClick={() => setPeriodo('mes')}
               >
                 Este mes
               </button>
               <button
-                className={`expenses__periodo-btn${periodo === 'año' ? ' gastos__periodo-btn--active' : ''}`}
+                className={`expenses__periodo-btn${periodo === 'año' ? ' expenses__periodo-btn--active' : ''}`}
                 onClick={() => setPeriodo('año')}
               >
                 Este año
@@ -99,7 +99,7 @@ export default function ExpensesPage() {
             <div className="expenses__grid">
 
               {/* ── Tarjeta total ── */}
-              <div className="expense-card gasto-card--total">
+              <div className="expense-card expense-card--total">
                 <div className="expense-card__total-info">
                   <p className="expense-card__total-label">
                     Gasto total {periodo === 'mes' ? 'este mes' : 'este año'}
@@ -112,7 +112,7 @@ export default function ExpensesPage() {
               {/* ── Más consumidos ── */}
               <div className="expense-card">
                 <div className="expense-card__header">
-                  <TrendingUp size={15} strokeWidth={1.5} className="expense-card__icon gasto-card__icon--up" />
+                  <TrendingUp size={15} strokeWidth={1.5} className="expense-card__icon expense-card__icon--up" />
                   <span className="expense-card__title">Más consumidos</span>
                 </div>
                 <ul className="expense-card__list">
@@ -125,7 +125,7 @@ export default function ExpensesPage() {
                       </div>
                       <div className="expense-bar__track">
                         <div
-                          className="expense-bar__fill gasto-bar__fill--up"
+                          className="expense-bar__fill expense-bar__fill--up"
                           style={{ width: `${(p.cantidad / maxMas) * 100}%` }}
                         />
                       </div>
@@ -137,7 +137,7 @@ export default function ExpensesPage() {
               {/* ── Menos consumidos ── */}
               <div className="expense-card">
                 <div className="expense-card__header">
-                  <TrendingDown size={15} strokeWidth={1.5} className="expense-card__icon gasto-card__icon--down" />
+                  <TrendingDown size={15} strokeWidth={1.5} className="expense-card__icon expense-card__icon--down" />
                   <span className="expense-card__title">Menos consumidos</span>
                 </div>
                 <ul className="expense-card__list">
@@ -150,7 +150,7 @@ export default function ExpensesPage() {
                       </div>
                       <div className="expense-bar__track">
                         <div
-                          className="expense-bar__fill gasto-bar__fill--down"
+                          className="expense-bar__fill expense-bar__fill--down"
                           style={{ width: `${(p.cantidad / maxMenos) * 100}%` }}
                         />
                       </div>

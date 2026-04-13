@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   UserCircle,
   ShieldCheck, ShieldOff, KeyRound, LogOut, Trash2,
-  ChevronRight, Sun, Moon, Palette,
+  ChevronRight, Sun, Moon, Palette, Sparkles, XCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -31,9 +31,24 @@ export default function AccountPage() {
   const nombre  = user?.name  ?? 'Usuario';
 
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const upgradeSuccess = searchParams.get('upgrade') === 'success';
+
   const [navOpen, setNavOpen] = useState(false);
   const [has2FA,  setHas2FA]  = useState(MOCK_HAS_2FA);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDelete,      setConfirmDelete]      = useState(false);
+  const [confirmCancelPro,   setConfirmCancelPro]   = useState(false);
+  const [cancelProLoading,   setCancelProLoading]   = useState(false);
+
+  function handleCancelarPro() {
+    // TODO: POST /api/pagos/cancelar
+    // Stripe cancela al final del periodo pagado, el webhook actualiza is_pro en BD
+    setCancelProLoading(true);
+    setTimeout(() => {
+      setCancelProLoading(false);
+      setConfirmCancelPro(false);
+    }, 1000);
+  }
 
   function handleToggle2FA() {
     // TODO: POST /api/cuenta/2fa/toggle
@@ -92,6 +107,82 @@ export default function AccountPage() {
                   <p className="account__join-date">
                     Se ha unido el {formatJoinDate(MOCK_JOIN_DATE)}
                   </p>
+                </div>
+              </section>
+
+              {/* ── Banner éxito upgrade ── */}
+              {upgradeSuccess && (
+                <div className="account__upgrade-success">
+                  <Sparkles size={18} strokeWidth={1.5} />
+                  <span>¡Ya eres Pro! Disfruta de todas las funcionalidades.</span>
+                </div>
+              )}
+
+              {/* ── Plan (usuarios normales: upgrade / usuarios Pro: cancelar) ── */}
+              <section>
+                <h3 className="account__section-title">Plan</h3>
+                <div className="account__options">
+                  {!isPro ? (
+                    <button
+                      className="account__option-row account__option-row--btn"
+                      onClick={() => navigate('/upgrade')}
+                    >
+                      <div className="account__option-left">
+                        <div className="account__option-icon-wrap account__option-icon-wrap--pro">
+                          <Sparkles size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="account__option-text">
+                          <span className="account__option-label">Hazte Pro</span>
+                          <span className="account__option-desc">Desbloquea gastos, recetas con IA y más por 2,99 €/mes</span>
+                        </div>
+                      </div>
+                      <ChevronRight size={18} strokeWidth={1.5} className="account__option-chevron" />
+                    </button>
+                  ) : confirmCancelPro ? (
+                    <div className="account__option-row account__delete-confirm">
+                      <div className="account__option-left">
+                        <div className="account__option-icon-wrap account__option-icon-wrap--danger">
+                          <XCircle size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="account__option-text">
+                          <span className="account__option-label account__option-label--danger">¿Cancelar suscripción Pro?</span>
+                          <span className="account__option-desc">Seguirás siendo Pro hasta el final del periodo pagado</span>
+                        </div>
+                      </div>
+                      <div className="account__delete-actions">
+                        <button
+                          className="account__option-btn account__option-btn--ghost"
+                          onClick={() => setConfirmCancelPro(false)}
+                          disabled={cancelProLoading}
+                        >
+                          Mantener
+                        </button>
+                        <button
+                          className="account__option-btn account__option-btn--danger"
+                          onClick={handleCancelarPro}
+                          disabled={cancelProLoading}
+                        >
+                          {cancelProLoading ? 'Cancelando…' : 'Cancelar'}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      className="account__option-row account__option-row--btn"
+                      onClick={() => setConfirmCancelPro(true)}
+                    >
+                      <div className="account__option-left">
+                        <div className="account__option-icon-wrap account__option-icon-wrap--pro">
+                          <Sparkles size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="account__option-text">
+                          <span className="account__option-label">Suscripción Pro activa</span>
+                          <span className="account__option-desc">2,99 €/mes · Cancelar suscripción</span>
+                        </div>
+                      </div>
+                      <ChevronRight size={18} strokeWidth={1.5} className="account__option-chevron" />
+                    </button>
+                  )}
                 </div>
               </section>
 
