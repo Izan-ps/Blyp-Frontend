@@ -7,7 +7,7 @@ import { getPasswordStrength, STRENGTH_COLOR } from '../utils/passwordStrength';
 import './auth.css';
 
 export default function RegisterPage() {
-  const { login } = useAuth();
+  const { register } = useAuth();
   const navigate  = useNavigate();
   const { t } = useTranslation();
 
@@ -56,14 +56,17 @@ export default function RegisterPage() {
     return errs;
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const errs = validate();
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
 
-    // TODO: POST /api/auth/register
-    login({ name: nombre.trim(), isPro: false });
-    navigate('/dashboard', { replace: true });
+    try {
+      await register(nombre.trim(), email, password);
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setErrors({ general: err.message });
+    }
   }
 
   return (
@@ -209,6 +212,10 @@ export default function RegisterPage() {
             </label>
           </div>
           {errors.legal && <span className="auth-error">{errors.legal}</span>}
+
+          {errors.general && (
+            <p className="auth-error" role="alert">{errors.general}</p>
+          )}
 
           <button type="submit" className="auth-submit">
             {t('register.submit')}
