@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { UserCircle, Refrigerator, ClipboardList, Wallet, ChefHat, Lock, MessageSquare, ChevronRight, Settings, Sparkles, X, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -12,6 +12,7 @@ function diasDesdeHoy(fechaStr) {
 }
 
 export default function DashboardPage() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useTranslation();
   const isPro = user?.isPro ?? false;
@@ -288,7 +289,7 @@ export default function DashboardPage() {
               ))}
             </ul>
 
-            <button className="pro-modal__cta">
+            <button className="pro-modal__cta" onClick={() => { setProOpen(false); navigate('/upgrade'); }}>
               {t('dashboard.modal_cta')}
             </button>
 

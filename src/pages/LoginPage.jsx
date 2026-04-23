@@ -54,17 +54,20 @@ export default function LoginPage() {
     return errs;
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     if (isLocked) return;
     const errs = validate();
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
 
-    // TODO: POST /api/auth/login
-    // En caso de error 401/403 del backend: llamar a recordFailure()
-    setAttempts(0);
-    login({ name: 'Usuario', isPro: false });
-    navigate('/dashboard', { replace: true });
+    try {
+      await login(email, password);
+      setAttempts(0);
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      recordFailure();
+      setErrors({ general: err.message });
+    }
   }
 
   return (
@@ -116,6 +119,10 @@ export default function LoginPage() {
             />
             {errors.password && <span className="auth-error">{errors.password}</span>}
           </div>
+
+          {errors.general && !isLocked && (
+            <p className="auth-error" role="alert">{errors.general}</p>
+          )}
 
           {isLocked && (
             <p className="auth-error" role="alert">
