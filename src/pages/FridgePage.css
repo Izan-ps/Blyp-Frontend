@@ -182,6 +182,12 @@
   flex-wrap: wrap;
 }
 
+.fridge__add-hint {
+  font-size: var(--text-xs);
+  color: var(--color-warm-gray);
+  margin: 0 0 var(--space-2);
+}
+
 .fridge__add-dropdown {
   position: relative;
 }
@@ -642,4 +648,15 @@
   .product__cantidad-cell {
     padding: var(--space-2) var(--space-2);
   }
+}
+
+.fridge__loading,
+.fridge__del-not-found {
+  font-size: var(--text-sm);
+  color: var(--color-warm-gray);
+  margin: var(--space-2) 0 0;
+}
+
+.fridge__del-not-found {
+  color: var(--color-error, #c0392b);
 }
