@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import {
   Refrigerator, Plus, Minus, Trash2,
   ArrowUp, ArrowDown, ChevronsUpDown,
-  ChevronDown, Pencil, Receipt, ScanLine, X,
+  ChevronDown, Pencil, Receipt, ScanLine, Camera, X, Settings,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AppNav from '../components/AppNav';
@@ -30,6 +30,10 @@ export default function FridgePage() {
   const [cameraMode, setCameraMode]     = useState(null);
   const [cameraAction, setCameraAction] = useState('add');
   const [addedToListId, setAddedToListId] = useState(null);
+  const [thresholdProduct, setThresholdProduct] = useState(null);
+  const [thresholdEnabled, setThresholdEnabled] = useState(false);
+  const [thresholdVal,     setThresholdVal]     = useState(1);
+  const [deleteConfirmId,  setDeleteConfirmId]  = useState(null);
   const dropdownRef = useRef(null);
 
   const authHeaders = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
@@ -87,7 +91,7 @@ export default function FridgePage() {
     const res = await fetch(`${API}/api/nevera/productos/${id}`, {
       method: 'PATCH',
       headers: authHeaders,
-      body: JSON.stringify({ nombre: producto.nombre, cantidad: nuevaCantidad, categoria: producto.categoria }),
+      body: JSON.stringify({ nombre: producto.nombre, cantidad: nuevaCantidad, categoria: producto.categoria, codigoBarras: producto.codigoBarras ?? null, stockMinimo: producto.stockMinimo ?? null }),
     });
     if (res.ok) {
       const actualizado = await res.json();
@@ -102,7 +106,7 @@ export default function FridgePage() {
     const res = await fetch(`${API}/api/nevera/productos/${id}`, {
       method: 'PATCH',
       headers: authHeaders,
-      body: JSON.stringify({ nombre: producto.nombre, cantidad: nuevaCantidad, categoria: producto.categoria }),
+      body: JSON.stringify({ nombre: producto.nombre, cantidad: nuevaCantidad, categoria: producto.categoria, codigoBarras: producto.codigoBarras ?? null, stockMinimo: producto.stockMinimo ?? null }),
     });
     if (res.ok) {
       const actualizado = await res.json();
@@ -135,12 +139,39 @@ export default function FridgePage() {
         const res = await fetch(`${API}/api/nevera/productos/${producto.id}`, {
           method: 'PATCH',
           headers: authHeaders,
-          body: JSON.stringify({ nombre: producto.nombre, cantidad: nuevaCantidad, categoria: producto.categoria }),
+          body: JSON.stringify({ nombre: producto.nombre, cantidad: nuevaCantidad, categoria: producto.categoria, codigoBarras: producto.codigoBarras ?? null, stockMinimo: producto.stockMinimo ?? null }),
         });
         if (res.ok) actualizados[idx] = await res.json();
       }
     }
     setProductos([...actualizados]);
+  }
+
+  function openThreshold(producto) {
+    setThresholdProduct(producto);
+    setThresholdEnabled(true);
+    setThresholdVal(producto.stockMinimo ?? 1);
+  }
+
+  async function saveThreshold() {
+    const producto = thresholdProduct;
+    const stockMinimo = thresholdEnabled ? thresholdVal : null;
+    const res = await fetch(`${API}/api/nevera/productos/${producto.id}`, {
+      method: 'PATCH',
+      headers: authHeaders,
+      body: JSON.stringify({
+        nombre: producto.nombre,
+        cantidad: producto.cantidad,
+        categoria: producto.categoria ?? '',
+        codigoBarras: producto.codigoBarras ?? null,
+        stockMinimo,
+      }),
+    });
+    if (res.ok) {
+      const actualizado = await res.json();
+      setProductos(prev => prev.map(p => p.id === producto.id ? actualizado : p));
+    }
+    setThresholdProduct(null);
   }
 
   function añadirALista(producto) {
@@ -193,6 +224,78 @@ export default function FridgePage() {
           onClose={() => setCameraMode(null)}
           onAddProducts={cameraAction === 'remove' ? eliminarLote : añadirLote}
         />
+      )}
+
+      {deleteConfirmId && (() => {
+        const prod = productos.find(p => p.id === deleteConfirmId);
+        return (
+          <div className="fridge__threshold-overlay" onClick={() => setDeleteConfirmId(null)}>
+            <div className="fridge__threshold-modal fridge__delete-confirm" onClick={e => e.stopPropagation()}>
+              <div className="fridge__threshold-header">
+                <span className="fridge__threshold-title">Eliminar producto</span>
+                <button className="fridge__threshold-close" onClick={() => setDeleteConfirmId(null)}>
+                  <X size={18} strokeWidth={2} />
+                </button>
+              </div>
+              <p className="fridge__threshold-product">{prod?.nombre}</p>
+              <p className="fridge__delete-confirm__msg">
+                Al eliminar este producto <strong>no se añadirá automáticamente</strong> a tu lista de la compra. Si lo necesitas, tendrás que añadirlo tú manualmente.
+              </p>
+              <div className="fridge__threshold-footer">
+                <button className="fridge__threshold-btn-secondary" onClick={() => setDeleteConfirmId(null)}>
+                  Cancelar
+                </button>
+                <button className="fridge__threshold-btn-primary fridge__threshold-btn-primary--danger" onClick={() => { eliminar(deleteConfirmId); setDeleteConfirmId(null); }}>
+                  Eliminar igualmente
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {thresholdProduct && (
+        <div className="fridge__threshold-overlay" onClick={() => setThresholdProduct(null)}>
+          <div className="fridge__threshold-modal" onClick={e => e.stopPropagation()}>
+            <div className="fridge__threshold-header">
+              <span className="fridge__threshold-title">{t('nevera.threshold_title')}</span>
+              <button className="fridge__threshold-close" onClick={() => setThresholdProduct(null)}>
+                <X size={18} strokeWidth={2} />
+              </button>
+            </div>
+            <p className="fridge__threshold-product">{thresholdProduct.nombre}</p>
+            <label className="fridge__threshold-toggle">
+              <input
+                type="checkbox"
+                checked={thresholdEnabled}
+                onChange={e => setThresholdEnabled(e.target.checked)}
+              />
+              {t('nevera.threshold_toggle')}
+            </label>
+            {thresholdEnabled && (
+              <div className="fridge__threshold-ctrl">
+                <span className="fridge__threshold-label">{t('nevera.threshold_label')}</span>
+                <div className="fridge__threshold-qty">
+                  <button className="product__btn product__btn--qty" onClick={() => setThresholdVal(v => Math.max(1, v - 1))}>
+                    <Minus size={14} strokeWidth={2.5} />
+                  </button>
+                  <span className="fridge__threshold-val">{thresholdVal} {thresholdVal === 1 ? t('nevera.unit_singular') : t('nevera.unit_plural')}</span>
+                  <button className="product__btn product__btn--qty" onClick={() => setThresholdVal(v => v + 1)}>
+                    <Plus size={14} strokeWidth={2.5} />
+                  </button>
+                </div>
+              </div>
+            )}
+            <div className="fridge__threshold-footer">
+              <button className="fridge__threshold-btn-secondary" onClick={() => setThresholdProduct(null)}>
+                {t('nevera.threshold_cancel')}
+              </button>
+              <button className="fridge__threshold-btn-primary" onClick={saveThreshold}>
+                {t('nevera.threshold_save')}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       <MobilePageHeader title={t('nevera.title')} navOpen={navOpen} setNavOpen={setNavOpen} />
@@ -287,6 +390,12 @@ export default function FridgePage() {
                             </button>
                           </li>
                           <li>
+                            <button className="fridge__add-menu-item" onClick={() => { setDropdownOpen(false); setCameraAction('add'); setCameraMode('photo'); }}>
+                              <Camera size={14} strokeWidth={1.5} />
+                              {t('nevera.photo')}
+                            </button>
+                          </li>
+                          <li>
                             <button className="fridge__add-menu-item" onClick={() => { setDropdownOpen(false); setCameraAction('add'); setCameraMode('barcode'); }}>
                               <ScanLine size={14} strokeWidth={1.5} />
                               {t('nevera.barcode')}
@@ -364,8 +473,16 @@ export default function FridgePage() {
                         <td className="product__acciones-cell">
                           <div className="product__acciones">
                             <button
+                              className={`product__btn product__btn--settings${producto.stockMinimo != null ? ' product__btn--settings-on' : ''}`}
+                              onClick={() => openThreshold(producto)}
+                              aria-label={t('nevera.threshold_aria')}
+                              title={t('nevera.threshold_title')}
+                            >
+                              <Settings size={15} strokeWidth={1.5} />
+                            </button>
+                            <button
                               className="product__btn product__btn--delete"
-                              onClick={() => eliminar(producto.id)}
+                              onClick={() => producto.stockMinimo != null ? setDeleteConfirmId(producto.id) : eliminar(producto.id)}
                               aria-label={t('nevera.delete_product')}
                               title={t('nevera.delete_title')}
                             >

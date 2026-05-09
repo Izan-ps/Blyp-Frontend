@@ -1,7 +1,7 @@
 import { useState, useId } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getPasswordStrength, STRENGTH_COLOR } from '../utils/passwordStrength';
 import './auth.css';
@@ -16,6 +16,8 @@ export default function RegisterPage() {
   const [emailRepeat,    setEmailRepeat]    = useState('');
   const [password,       setPassword]       = useState('');
   const [passwordRepeat, setPasswordRepeat] = useState('');
+  const [showPwd,        setShowPwd]        = useState(false);
+  const [showPwdRepeat,  setShowPwdRepeat]  = useState(false);
   const [legal,          setLegal]          = useState(false);
   const [errors,         setErrors]         = useState({});
   const checkboxId = useId();
@@ -140,16 +142,21 @@ export default function RegisterPage() {
             <label className="auth-label" htmlFor="reg-password">
               {t('register.password')}
             </label>
-            <input
-              id="reg-password"
-              type="password"
-              className={`auth-input${errors.password ? ' auth-input--error' : ''}`}
-              placeholder={t('register.passwordPlaceholder')}
-              autoComplete="new-password"
-              maxLength={128}
-              value={password}
-              onChange={e => { setPassword(e.target.value); clearError('password'); }}
-            />
+            <div className="auth-pwd-wrap">
+              <input
+                id="reg-password"
+                type={showPwd ? 'text' : 'password'}
+                className={`auth-input${errors.password ? ' auth-input--error' : ''}`}
+                placeholder={t('register.passwordPlaceholder')}
+                autoComplete="new-password"
+                maxLength={128}
+                value={password}
+                onChange={e => { setPassword(e.target.value); clearError('password'); }}
+              />
+              <button type="button" className="auth-eye" onClick={() => setShowPwd(v => !v)} aria-label={showPwd ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+                {showPwd ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
+              </button>
+            </div>
             {password && (
               <>
                 <div className="auth-strength">
@@ -186,16 +193,21 @@ export default function RegisterPage() {
             <label className="auth-label" htmlFor="reg-password-repeat">
               {t('register.passwordRepeat')}
             </label>
-            <input
-              id="reg-password-repeat"
-              type="password"
-              className={`auth-input${errors.passwordRepeat ? ' auth-input--error' : ''}`}
-              placeholder={t('register.passwordRepeatPlaceholder')}
-              autoComplete="new-password"
-              maxLength={128}
-              value={passwordRepeat}
-              onChange={e => { setPasswordRepeat(e.target.value); clearError('passwordRepeat'); }}
-            />
+            <div className="auth-pwd-wrap">
+              <input
+                id="reg-password-repeat"
+                type={showPwdRepeat ? 'text' : 'password'}
+                className={`auth-input${errors.passwordRepeat ? ' auth-input--error' : ''}`}
+                placeholder={t('register.passwordRepeatPlaceholder')}
+                autoComplete="new-password"
+                maxLength={128}
+                value={passwordRepeat}
+                onChange={e => { setPasswordRepeat(e.target.value); clearError('passwordRepeat'); }}
+              />
+              <button type="button" className="auth-eye" onClick={() => setShowPwdRepeat(v => !v)} aria-label={showPwdRepeat ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+                {showPwdRepeat ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
+              </button>
+            </div>
             {errors.passwordRepeat && <span className="auth-error">{errors.passwordRepeat}</span>}
           </div>
 

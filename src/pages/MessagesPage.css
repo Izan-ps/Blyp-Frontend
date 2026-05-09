@@ -207,6 +207,34 @@
 .message-item--ok    .message-item__tipo { color: var(--color-olive-dark);  }
 .message-item--info  .message-item__tipo { color: var(--color-brown-mid);   }
 
+.message-item__delete {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-warm-gray);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity var(--transition-fast), color var(--transition-fast);
+}
+
+.message-item:hover .message-item__delete {
+  opacity: 1;
+}
+
+.message-item__delete:hover {
+  color: var(--color-terracotta);
+}
+
+.messages__empty {
+  font-size: var(--text-sm);
+  color: var(--color-warm-gray);
+  padding: var(--space-6) var(--space-5);
+  margin: 0;
+}
+
 /* ── Mobile (< 1024px) ── */
 @media (max-width: 1023px) {
   .messages__body {

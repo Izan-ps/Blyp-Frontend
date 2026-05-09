@@ -7,7 +7,7 @@ const AuthContext = createContext(null);
 
 function leerSesion() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = sessionStorage.getItem(STORAGE_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -18,12 +18,12 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(leerSesion);
 
   function guardarSesion(data) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     setSession(data);
   }
 
   function borrarSesion() {
-    localStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(STORAGE_KEY);
     setSession(null);
   }
 

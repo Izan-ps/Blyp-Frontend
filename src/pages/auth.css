@@ -96,6 +96,32 @@
   color: var(--color-brown-mid);
 }
 
+.auth-pwd-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-pwd-wrap .auth-input {
+  padding-right: 2.75rem;
+}
+
+.auth-eye {
+  position: absolute;
+  right: var(--space-3);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-warm-gray);
+  display: flex;
+  align-items: center;
+  padding: 0;
+  transition: color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.auth-eye:hover { color: var(--color-brown-mid); }
+
 .auth-input {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
