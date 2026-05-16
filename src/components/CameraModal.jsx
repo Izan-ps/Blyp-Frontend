@@ -46,8 +46,9 @@ async function analyzeTicketImage(dataUrl, token) {
     const data = await res.json().catch(() => ({}));
     throw new Error(data.error ?? data.message ?? 'Error al analizar el ticket');
   }
-  const items = await res.json();
-  return items.map((p, i) => ({ ...p, id: i + 1 }));
+  const data = await res.json();
+  const items = (data.items ?? data).map((p, i) => ({ ...p, id: i + 1 }));
+  return { tienda: data.tienda ?? null, items };
 }
 
 // mode: 'ticket' | 'photo' | 'barcode'
@@ -69,6 +70,7 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
   const [isDragging,   setIsDragging]   = useState(false);
   const [camError,     setCamError]     = useState(null);
   const [ticketProducts, setTicketProducts] = useState([]);
+  const [ticketTienda,   setTicketTienda]   = useState(null);
   const [selected,       setSelected]       = useState([]);
   const [barcodeProduct, setBarcodeProduct] = useState(null);
   const [barcodeNombre,  setBarcodeNombre]  = useState('');
@@ -204,9 +206,10 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
     setUploadedType('image');
     setPhase('analyzing');
     try {
-      const prods = await analyzeTicketImage(dataUrl, token);
-      setTicketProducts(prods);
-      setSelected(prods.map(p => p.id));
+      const { tienda, items } = await analyzeTicketImage(dataUrl, token);
+      setTicketTienda(tienda);
+      setTicketProducts(items);
+      setSelected(items.map(p => p.id));
       setPhase('results');
     } catch (err) {
       setCamError(err.message || t('camera.ticket_error'));
@@ -223,9 +226,10 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
       setUploadedSrc(dataUrl);
       setPhase('analyzing');
       try {
-        const prods = await analyzeTicketImage(dataUrl, token);
-        setTicketProducts(prods);
-        setSelected(prods.map(p => p.id));
+        const { tienda, items } = await analyzeTicketImage(dataUrl, token);
+        setTicketTienda(tienda);
+        setTicketProducts(items);
+        setSelected(items.map(p => p.id));
         setPhase('results');
       } catch (err) {
         setCamError(err.message || t('camera.ticket_error'));
@@ -268,10 +272,24 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
   }
 
   function confirmTicket() {
-    const products = ticketProducts
-      .filter(p => selected.includes(p.id))
-      .map(({ nombre, cantidad, precio_unidad }) => ({ nombre, cantidad, precio: precio_unidad ?? 0 }));
+    const selected_products = ticketProducts.filter(p => selected.includes(p.id));
+    const products = selected_products.map(({ nombre, cantidad, precio_unidad }) => ({ nombre, cantidad, precio: precio_unidad ?? 0 }));
     onAddProducts(products);
+
+    if (selected_products.length > 0 && token) {
+      const items = selected_products.map(({ nombre, cantidad, precio_unidad, categoria }) => ({
+        nombre,
+        cantidad,
+        precioUnidad: precio_unidad ?? 0,
+        categoria: categoria ?? 'Otros',
+      }));
+      fetch(`${API}/api/tickets`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ fecha: new Date().toISOString().split('T')[0], tienda: ticketTienda, items }),
+      }).catch(() => {});
+    }
+
     handleClose();
   }
 

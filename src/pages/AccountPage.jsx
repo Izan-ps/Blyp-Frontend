@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   UserCircle,
@@ -12,20 +12,17 @@ import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
 import './AccountPage.css';
 
-// ── Mock — sustituir por datos reales del servidor ────────────────────────────
-// TODO: obtener joinDate y has2FA de /api/cuenta/perfil
-const MOCK_JOIN_DATE = '2025-11-15';
-const MOCK_HAS_2FA   = false;
-// ─────────────────────────────────────────────────────────────────────────────
+const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
 
 function formatJoinDate(dateStr) {
-  return new Date(dateStr + 'T00:00:00').toLocaleDateString('es-ES', {
+  const datePart = String(dateStr).split('T')[0];
+  return new Date(datePart + 'T00:00:00').toLocaleDateString('es-ES', {
     day: 'numeric', month: 'long', year: 'numeric',
   });
 }
 
 export default function AccountPage() {
-  const { user, logout } = useAuth();
+  const { user, token, logout } = useAuth();
   const { theme, toggle: toggleTheme, colorblind, toggleColorblind } = useTheme();
   const isPro   = user?.isPro ?? false;
   const nombre  = user?.name  ?? 'Usuario';
@@ -34,11 +31,22 @@ export default function AccountPage() {
   const [searchParams] = useSearchParams();
   const upgradeSuccess = searchParams.get('upgrade') === 'success';
 
-  const [navOpen, setNavOpen] = useState(false);
-  const [has2FA,  setHas2FA]  = useState(MOCK_HAS_2FA);
+  const [navOpen,    setNavOpen]    = useState(false);
+  const [joinDate,   setJoinDate]   = useState(null);
+  const [has2fa,     setHas2fa]     = useState(false);
+  const [toggle2faLoading, setToggle2faLoading] = useState(false);
   const [confirmDelete,      setConfirmDelete]      = useState(false);
   const [confirmCancelPro,   setConfirmCancelPro]   = useState(false);
   const [cancelProLoading,   setCancelProLoading]   = useState(false);
+
+  useEffect(() => {
+    fetch(`${API}/api/cuenta/perfil`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(r => r.json())
+      .then(d => { setJoinDate(d.joinDate ?? null); setHas2fa(d.has2fa ?? false); })
+      .catch(() => {});
+  }, [token]);
 
   function handleCancelarPro() {
     // TODO: POST /api/pagos/cancelar
@@ -50,9 +58,18 @@ export default function AccountPage() {
     }, 1000);
   }
 
-  function handleToggle2FA() {
-    // TODO: POST /api/cuenta/2fa/toggle
-    setHas2FA(v => !v);
+  async function handleToggle2FA() {
+    setToggle2faLoading(true);
+    try {
+      const res = await fetch(`${API}/api/cuenta/toggle-2fa`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (res.ok) setHas2fa(data.has2fa);
+    } finally {
+      setToggle2faLoading(false);
+    }
   }
 
   function handleCambiarPassword() {
@@ -64,9 +81,14 @@ export default function AccountPage() {
     navigate('/', { replace: true });
   }
 
-  function handleDeleteAccount() {
-    // TODO: DELETE /api/cuenta
+  async function handleDeleteAccount() {
+    await fetch(`${API}/api/cuenta`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    }).catch(() => {});
     setConfirmDelete(false);
+    logout();
+    navigate('/', { replace: true });
   }
 
   return (
@@ -105,7 +127,7 @@ export default function AccountPage() {
                     </span>
                   </div>
                   <p className="account__join-date">
-                    Se ha unido el {formatJoinDate(MOCK_JOIN_DATE)}
+                    {joinDate ? `Se ha unido el ${formatJoinDate(joinDate)}` : 'Cargando…'}
                   </p>
                 </div>
               </section>
@@ -245,22 +267,23 @@ export default function AccountPage() {
                 <div className="account__option-row">
                   <div className="account__option-left">
                     <div className="account__option-icon-wrap account__option-icon-wrap--shield">
-                      {has2FA
+                      {has2fa
                         ? <ShieldCheck size={20} strokeWidth={1.5} />
                         : <ShieldOff   size={20} strokeWidth={1.5} />}
                     </div>
                     <div className="account__option-text">
                       <span className="account__option-label">Verificación en 2 pasos</span>
                       <span className="account__option-desc">
-                        {has2FA ? 'Activada — tu cuenta está protegida' : 'Añade una capa extra de seguridad'}
+                        {has2fa ? 'Activada — tu cuenta está protegida' : 'Añade una capa extra de seguridad'}
                       </span>
                     </div>
                   </div>
                   <button
-                    className={`account__option-btn${has2FA ? ' account__option-btn--danger-outline' : ''}`}
+                    className={`account__option-btn${has2fa ? ' account__option-btn--danger-outline' : ''}`}
                     onClick={handleToggle2FA}
+                    disabled={toggle2faLoading}
                   >
-                    {has2FA ? 'Desactivar' : 'Activar'}
+                    {has2fa ? 'Desactivar' : 'Activar'}
                   </button>
                 </div>
 

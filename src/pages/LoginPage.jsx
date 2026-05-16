@@ -63,9 +63,13 @@ export default function LoginPage() {
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
 
     try {
-      await login(email, password);
+      const result = await login(email, password);
       setAttempts(0);
-      navigate('/dashboard', { replace: true });
+      if (result.pendiente2fa) {
+        navigate(`/verify-2fa?email=${encodeURIComponent(result.email)}`, { replace: true });
+      } else {
+        navigate('/dashboard', { replace: true });
+      }
     } catch (err) {
       recordFailure();
       setErrors({ general: err.message });

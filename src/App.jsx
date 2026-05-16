@@ -7,6 +7,8 @@ import { ThemeProvider } from './context/ThemeContext';
 const HomePage           = lazy(() => import('./pages/HomePage'));
 const LoginPage          = lazy(() => import('./pages/LoginPage'));
 const RegisterPage       = lazy(() => import('./pages/RegisterPage'));
+const VerifyEmailPage    = lazy(() => import('./pages/VerifyEmailPage'));
+const Verify2FAPage      = lazy(() => import('./pages/Verify2FAPage'));
 const PrivacyPage        = lazy(() => import('./pages/PrivacyPage'));
 const TermsPage          = lazy(() => import('./pages/TermsPage'));
 const CookiesPage        = lazy(() => import('./pages/CookiesPage'));
@@ -80,8 +82,10 @@ export default function App() {
           {/* ── Rutas públicas ── */}
           <Route path="/" element={<HomePage />} />
 
-          <Route path="/login"    element={<RedirectIfAuth><LoginPage /></RedirectIfAuth>} />
-          <Route path="/register" element={<RedirectIfAuth><RegisterPage /></RedirectIfAuth>} />
+          <Route path="/login"        element={<RedirectIfAuth><LoginPage /></RedirectIfAuth>} />
+          <Route path="/register"     element={<RedirectIfAuth><RegisterPage /></RedirectIfAuth>} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route path="/verify-2fa"   element={<Verify2FAPage />} />
 
           {/* ── Rutas privadas ── */}
           <Route path="/dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />

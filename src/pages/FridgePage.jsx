@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import {
   Refrigerator, Plus, Minus, Trash2,
   ArrowUp, ArrowDown, ChevronsUpDown,
-  ChevronDown, Pencil, Receipt, ScanLine, Camera, X, Settings,
+  ChevronDown, Pencil, Receipt, ScanLine, Camera, X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AppNav from '../components/AppNav';
@@ -30,9 +30,6 @@ export default function FridgePage() {
   const [cameraMode, setCameraMode]     = useState(null);
   const [cameraAction, setCameraAction] = useState('add');
   const [addedToListId, setAddedToListId] = useState(null);
-  const [thresholdProduct, setThresholdProduct] = useState(null);
-  const [thresholdEnabled, setThresholdEnabled] = useState(false);
-  const [thresholdVal,     setThresholdVal]     = useState(1);
   const [deleteConfirmId,  setDeleteConfirmId]  = useState(null);
   const dropdownRef = useRef(null);
 
@@ -147,15 +144,8 @@ export default function FridgePage() {
     setProductos([...actualizados]);
   }
 
-  function openThreshold(producto) {
-    setThresholdProduct(producto);
-    setThresholdEnabled(true);
-    setThresholdVal(producto.stockMinimo ?? 1);
-  }
 
-  async function saveThreshold() {
-    const producto = thresholdProduct;
-    const stockMinimo = thresholdEnabled ? thresholdVal : null;
+  async function saveStockMinimo(producto, nuevoMinimo) {
     const res = await fetch(`${API}/api/nevera/productos/${producto.id}`, {
       method: 'PATCH',
       headers: authHeaders,
@@ -164,14 +154,13 @@ export default function FridgePage() {
         cantidad: producto.cantidad,
         categoria: producto.categoria ?? '',
         codigoBarras: producto.codigoBarras ?? null,
-        stockMinimo,
+        stockMinimo: nuevoMinimo,
       }),
     });
     if (res.ok) {
       const actualizado = await res.json();
       setProductos(prev => prev.map(p => p.id === producto.id ? actualizado : p));
     }
-    setThresholdProduct(null);
   }
 
   function añadirALista(producto) {
@@ -254,49 +243,6 @@ export default function FridgePage() {
         );
       })()}
 
-      {thresholdProduct && (
-        <div className="fridge__threshold-overlay" onClick={() => setThresholdProduct(null)}>
-          <div className="fridge__threshold-modal" onClick={e => e.stopPropagation()}>
-            <div className="fridge__threshold-header">
-              <span className="fridge__threshold-title">{t('nevera.threshold_title')}</span>
-              <button className="fridge__threshold-close" onClick={() => setThresholdProduct(null)}>
-                <X size={18} strokeWidth={2} />
-              </button>
-            </div>
-            <p className="fridge__threshold-product">{thresholdProduct.nombre}</p>
-            <label className="fridge__threshold-toggle">
-              <input
-                type="checkbox"
-                checked={thresholdEnabled}
-                onChange={e => setThresholdEnabled(e.target.checked)}
-              />
-              {t('nevera.threshold_toggle')}
-            </label>
-            {thresholdEnabled && (
-              <div className="fridge__threshold-ctrl">
-                <span className="fridge__threshold-label">{t('nevera.threshold_label')}</span>
-                <div className="fridge__threshold-qty">
-                  <button className="product__btn product__btn--qty" onClick={() => setThresholdVal(v => Math.max(1, v - 1))}>
-                    <Minus size={14} strokeWidth={2.5} />
-                  </button>
-                  <span className="fridge__threshold-val">{thresholdVal} {thresholdVal === 1 ? t('nevera.unit_singular') : t('nevera.unit_plural')}</span>
-                  <button className="product__btn product__btn--qty" onClick={() => setThresholdVal(v => v + 1)}>
-                    <Plus size={14} strokeWidth={2.5} />
-                  </button>
-                </div>
-              </div>
-            )}
-            <div className="fridge__threshold-footer">
-              <button className="fridge__threshold-btn-secondary" onClick={() => setThresholdProduct(null)}>
-                {t('nevera.threshold_cancel')}
-              </button>
-              <button className="fridge__threshold-btn-primary" onClick={saveThreshold}>
-                {t('nevera.threshold_save')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       <MobilePageHeader title={t('nevera.title')} navOpen={navOpen} setNavOpen={setNavOpen} />
 
@@ -445,6 +391,36 @@ export default function FridgePage() {
                         >
                           {addedToListId === producto.id ? '✓ Añadido' : '+ Añadir a mi lista'}
                         </button>
+
+                        <div className="product__minimo">
+                          <span className="product__minimo-label">Mín:</span>
+                          {producto.stockMinimo != null ? (
+                            <>
+                              <button
+                                className="product__btn product__btn--qty product__btn--mini"
+                                onClick={() => saveStockMinimo(producto, producto.stockMinimo === 1 ? null : producto.stockMinimo - 1)}
+                                aria-label="Reducir mínimo"
+                              >
+                                <Minus size={11} strokeWidth={2.5} />
+                              </button>
+                              <span className="product__minimo-val">{producto.stockMinimo}</span>
+                              <button
+                                className="product__btn product__btn--qty product__btn--mini"
+                                onClick={() => saveStockMinimo(producto, producto.stockMinimo + 1)}
+                                aria-label="Aumentar mínimo"
+                              >
+                                <Plus size={11} strokeWidth={2.5} />
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              className="product__minimo-set"
+                              onClick={() => saveStockMinimo(producto, 1)}
+                            >
+                              Sin mínimo
+                            </button>
+                          )}
+                        </div>
                       </td>
                       <td className="product__cantidad-cell">
                         {editMode ? (
@@ -472,14 +448,6 @@ export default function FridgePage() {
                       {editMode && (
                         <td className="product__acciones-cell">
                           <div className="product__acciones">
-                            <button
-                              className={`product__btn product__btn--settings${producto.stockMinimo != null ? ' product__btn--settings-on' : ''}`}
-                              onClick={() => openThreshold(producto)}
-                              aria-label={t('nevera.threshold_aria')}
-                              title={t('nevera.threshold_title')}
-                            >
-                              <Settings size={15} strokeWidth={1.5} />
-                            </button>
                             <button
                               className="product__btn product__btn--delete"
                               onClick={() => producto.stockMinimo != null ? setDeleteConfirmId(producto.id) : eliminar(producto.id)}

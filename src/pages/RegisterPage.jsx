@@ -20,6 +20,7 @@ export default function RegisterPage() {
   const [showPwdRepeat,  setShowPwdRepeat]  = useState(false);
   const [legal,          setLegal]          = useState(false);
   const [errors,         setErrors]         = useState({});
+  const [loading,        setLoading]        = useState(false);
   const checkboxId = useId();
 
   const pwdStrength = getPasswordStrength(password);
@@ -63,11 +64,13 @@ export default function RegisterPage() {
     const errs = validate();
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
 
+    setLoading(true);
     try {
       await register(nombre.trim(), email, password);
-      navigate('/dashboard', { replace: true });
+      navigate(`/verify-email?email=${encodeURIComponent(email)}`, { replace: true });
     } catch (err) {
       setErrors({ general: err.message });
+      setLoading(false);
     }
   }
 
@@ -229,8 +232,8 @@ export default function RegisterPage() {
             <p className="auth-error" role="alert">{errors.general}</p>
           )}
 
-          <button type="submit" className="auth-submit">
-            {t('register.submit')}
+          <button type="submit" className="auth-submit" disabled={loading}>
+            {loading ? 'Creando cuenta…' : t('register.submit')}
           </button>
 
         </form>

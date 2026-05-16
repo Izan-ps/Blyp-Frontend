@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { UserCircle, Refrigerator, ClipboardList, Wallet, ChefHat, Lock, MessageSquare, ChevronRight, Settings, Sparkles, X, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { usePlanes } from '../hooks/usePlanes';
 import Footer from '../components/Footer';
 import { fetchMensajes } from '../utils/api';
 import './DashboardPage.css';
@@ -16,6 +17,7 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useTranslation();
+  const planes = usePlanes();
   const isPro = user?.isPro ?? false;
   const name = user?.name ?? 'Usuario';
 
@@ -268,7 +270,7 @@ export default function DashboardPage() {
               {[
                 t('dashboard.modal_feat1'),
                 t('dashboard.modal_feat2'),
-                t('dashboard.modal_feat3'),
+                t('dashboard.modal_feat3', { pro: planes.pro.ticketsMes, user: planes.user.ticketsMes }),
                 t('dashboard.modal_feat4'),
               ].map((label, i) => (
                 <li key={i} className="pro-modal__feature">
@@ -285,7 +287,7 @@ export default function DashboardPage() {
             </button>
 
             <p className="pro-modal__note">
-              {t('dashboard.modal_note_before')}<strong>{t('dashboard.modal_note_plan')}</strong>{t('dashboard.modal_note_after')}
+              {t('dashboard.modal_note_before')}<strong>{t('dashboard.modal_note_plan')}</strong>{t('dashboard.modal_note_after', { user: planes.user.ticketsMes })}
             </p>
           </div>
         </div>
