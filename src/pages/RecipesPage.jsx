@@ -1,62 +1,43 @@
 import { useState, useRef, useEffect } from 'react';
 import {
   ChefHat,
-  Send, RotateCcw, Loader2,
+  Send, RotateCcw, Loader2, Clock,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import AppNav from '../components/AppNav';
 import MobilePageHeader from '../components/MobilePageHeader';
 import './RecipesPage.css';
 
-const SUGERENCIAS = [
+const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
+
+const TODAS_SUGERENCIAS = [
   'Algo rápido con lo que tengo en la nevera',
   'Una cena ligera para esta noche',
   'Un desayuno proteico',
   'Algo con pollo y verduras',
+  'Una comida con mucha proteína',
+  'Algo vegetariano',
+  'Un plato de pasta',
+  'Una ensalada completa',
 ];
 
-// ── Stub — reemplazar con llamada real al backend ─────────────────────────
-// TODO: POST /api/recetas/generar
-// El back añade los ingredientes del usuario desde la BD antes de llamar a la IA
-async function generarReceta(mensaje) {
-  // const res  = await fetch('/api/recetas/generar', {
-  //   method:  'POST',
-  //   headers: { 'Content-Type': 'application/json' },
-  //   body:    JSON.stringify({ mensaje }),
-  // });
-  // const data = await res.json();
-  // return data.receta; // string con la respuesta de la IA
-
-  // Mock temporal:
-  await new Promise(r => setTimeout(r, 2200));
-  return `Tortilla de patatas express
-
-Con lo que tienes en la nevera puedes preparar una tortilla de patatas perfecta.
-
-Ingredientes:
-• 4 huevos
-• 2 patatas medianas
-• ½ cebolla (opcional)
-• Aceite de oliva y sal al gusto
-
-Preparación:
-1. Pela y corta las patatas en láminas finas. Corta la cebolla en juliana.
-2. Calienta abundante aceite en una sartén y pocha las patatas y la cebolla a fuego medio durante 15 minutos, hasta que estén tiernas.
-3. Bate los huevos con una pizca de sal. Escurre las patatas, mézclalas con el huevo batido y deja reposar 5 minutos.
-4. Vierte la mezcla en una sartén con un poco de aceite caliente. Cuaja a fuego medio-bajo unos 3 minutos por cada lado.
-
-Puedes acompañarla con la lechuga romana y los tomates cherry que también tienes en la nevera. ¡Lista en menos de 30 minutos!`;
+function sugerenciasAleatorias(usadas) {
+  const disponibles = TODAS_SUGERENCIAS.filter(s => !usadas.has(s));
+  const fuente = disponibles.length >= 4 ? disponibles : TODAS_SUGERENCIAS;
+  return [...fuente].sort(() => Math.random() - 0.5).slice(0, 4);
 }
-// ──────────────────────────────────────────────────────────────────────────
 
 export default function RecipesPage() {
-  const [navOpen, setNavOpen] = useState(false);
-  const [input,   setInput]   = useState('');
-  const [phase,   setPhase]   = useState('idle'); // 'idle' | 'loading' | 'result'
-  const [receta,  setReceta]  = useState('');
+  const { token } = useAuth();
+  const [navOpen,     setNavOpen]     = useState(false);
+  const [input,       setInput]       = useState('');
+  const [phase,       setPhase]       = useState('idle');
+  const [receta,      setReceta]      = useState(null);
+  const [usadas,      setUsadas]      = useState(new Set());
+  const [sugerencias, setSugerencias] = useState(() => sugerenciasAleatorias(new Set()));
 
   const textareaRef = useRef(null);
   const resultRef   = useRef(null);
-
 
   useEffect(() => {
     if (phase === 'result' && resultRef.current) {
@@ -64,15 +45,25 @@ export default function RecipesPage() {
     }
   }, [phase]);
 
-  async function handleEnviar() {
-    if (!input.trim() || phase === 'loading') return;
+  async function enviar(mensaje) {
+    const msg = mensaje.trim();
+    if (!msg || phase === 'loading') return;
+    setInput(msg);
     setPhase('loading');
     try {
-      const respuesta = await generarReceta(input.trim());
-      setReceta(respuesta);
+      const res = await fetch(`${API}/api/recetas/generar`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ mensaje: msg }),
+      });
+      const data = await res.json();
+      setReceta(data);
       setPhase('result');
     } catch {
-      setReceta('Ha ocurrido un error al generar la receta. Inténtalo de nuevo.');
+      setReceta({ error: true });
       setPhase('result');
     }
   }
@@ -80,13 +71,20 @@ export default function RecipesPage() {
   function handleKeyDown(e) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      handleEnviar();
+      enviar(input);
     }
+  }
+
+  function handleSugerencia(s) {
+    const nuevasUsadas = new Set(usadas).add(s);
+    setUsadas(nuevasUsadas);
+    setSugerencias(sugerenciasAleatorias(nuevasUsadas));
+    enviar(s);
   }
 
   function handleNuevaReceta() {
     setPhase('idle');
-    setReceta('');
+    setReceta(null);
     setInput('');
     setTimeout(() => textareaRef.current?.focus(), 50);
   }
@@ -94,16 +92,13 @@ export default function RecipesPage() {
   return (
     <div className="recipes">
 
-      {/* ── Header mobile ── */}
       <MobilePageHeader title="Recetas" navOpen={navOpen} setNavOpen={setNavOpen} />
 
-      {/* ── Cuerpo ── */}
       <div className="recipes__body">
         <AppNav isOpen={navOpen} onClose={() => setNavOpen(false)} />
 
         <div className="recipes__content">
 
-          {/* ── Header desktop ── */}
           <header className="recipes__header">
             <div className="recipes__header-title">
               <ChefHat size={28} strokeWidth={1.5} className="recipes__header-icon" />
@@ -111,7 +106,6 @@ export default function RecipesPage() {
             </div>
           </header>
 
-          {/* ── Área central scrolleable ── */}
           <div className="recipes__scroll">
 
             {phase === 'idle' && (
@@ -124,11 +118,11 @@ export default function RecipesPage() {
                   Cuéntame qué te apetece y usaré los ingredientes que tienes en tu nevera para sugerirte la mejor receta.
                 </p>
                 <div className="recipes__sugerencias">
-                  {SUGERENCIAS.map(s => (
+                  {sugerencias.map(s => (
                     <button
                       key={s}
                       className="recipes__sugerencia"
-                      onClick={() => setInput(s)}
+                      onClick={() => handleSugerencia(s)}
                     >
                       {s}
                     </button>
@@ -153,15 +147,49 @@ export default function RecipesPage() {
                     Nueva receta
                   </button>
                 </div>
-                <div className="recipes__result-card">
-                  <pre className="recipes__result-text">{receta}</pre>
-                </div>
+
+                {receta?.error ? (
+                  <div className="recipes__result-card">
+                    <p className="recipes__error">Ha ocurrido un error al generar la receta. Inténtalo de nuevo.</p>
+                  </div>
+                ) : (
+                  <div className="recipes__result-card">
+                    <h2 className="recipes__result-nombre">{receta?.nombre}</h2>
+
+                    {receta?.tiempo && (
+                      <p className="recipes__result-tiempo">
+                        <Clock size={13} strokeWidth={2} />
+                        {receta.tiempo}
+                      </p>
+                    )}
+
+                    <div className="recipes__result-section">
+                      <p className="recipes__result-label">Ingredientes</p>
+                      <p className="recipes__result-ingredientes">
+                        {(receta?.ingredientes ?? []).join(' · ')}
+                      </p>
+                    </div>
+
+                    <div className="recipes__result-section">
+                      <p className="recipes__result-label">Elaboración</p>
+                      <p className="recipes__result-elaboracion">
+                        {receta?.elaboracion}
+                      </p>
+                    </div>
+
+                    {receta?.notas && (
+                      <div className="recipes__result-section">
+                        <p className="recipes__result-label">Información adicional</p>
+                        <p className="recipes__result-notas">{receta.notas}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
           </div>
 
-          {/* ── Barra de input (siempre visible abajo) ── */}
           {phase !== 'loading' && (
             <div className="recipes__input-bar">
               <textarea
@@ -171,11 +199,12 @@ export default function RecipesPage() {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
+                maxLength={300}
                 rows={1}
               />
               <button
                 className="recipes__send-btn"
-                onClick={handleEnviar}
+                onClick={() => enviar(input)}
                 disabled={!input.trim()}
                 aria-label="Enviar"
               >

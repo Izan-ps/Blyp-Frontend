@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { NavLink, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import {
   ClipboardList, Plus, Minus, Trash2, Pencil, Check, ChevronDown,
@@ -11,35 +11,13 @@ import AppNav from '../components/AppNav';
 import Footer from '../components/Footer';
 import './ListsPage.css';
 
+const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
+
 const HUB_CARDS = [
-  { id: 'guardadas', title: 'Mis listas guardadas', icon: Bookmark,      description: 'Accede y gestiona tus listas guardadas.' },
-  { id: 'auto',      title: 'Lista automática',     icon: Zap,           description: 'Lista generada automáticamente según tu nevera.' },
-  { id: 'nueva',     title: 'Mi lista',              icon: Plus,          description: 'Tu lista de la compra personalizada.' },
+  { id: 'guardadas', title: 'Mis listas guardadas', icon: Bookmark, description: 'Accede y gestiona tus listas guardadas.' },
+  { id: 'auto',      title: 'Lista automática',     icon: Zap,      description: 'Lista generada automáticamente según tu nevera.' },
+  { id: 'nueva',     title: 'Mi lista',             icon: Plus,     description: 'Tu lista de la compra personalizada.' },
 ];
-
-const LISTA_AUTO_INICIAL = [
-  { id: 1, nombre: 'Leche entera',   cantidad: 2 },
-  { id: 2, nombre: 'Pan de molde',   cantidad: 1 },
-  { id: 3, nombre: 'Huevos',         cantidad: 12 },
-  { id: 4, nombre: 'Tomates cherry', cantidad: 1 },
-  { id: 5, nombre: 'Yogur natural',  cantidad: 4 },
-];
-
-const LISTAS_GUARDADAS_INICIAL = [
-  { id: 1, nombre: 'Compra semanal', items: [
-    { id: 101, nombre: 'Pasta',        cantidad: 2 },
-    { id: 102, nombre: 'Tomate frito', cantidad: 3 },
-    { id: 103, nombre: 'Aceite',       cantidad: 1 },
-  ]},
-  { id: 2, nombre: 'Desayunos', items: [
-    { id: 201, nombre: 'Leche',        cantidad: 2 },
-    { id: 202, nombre: 'Cereales',     cantidad: 1 },
-    { id: 203, nombre: 'Mantequilla',  cantidad: 1 },
-  ]},
-];
-
-let nextGuardadaId = 10;
-let nextItemId     = 1000;
 
 function ItemRow({ item, onSumar, onRestar, onEliminar }) {
   return (
@@ -56,56 +34,69 @@ function ItemRow({ item, onSumar, onRestar, onEliminar }) {
 }
 
 export default function ListsPage() {
-  const { user } = useAuth();
-  const isPro = user?.isPro ?? false;
+  const { user, token } = useAuth();
+  const isPro   = user?.isPro ?? false;
   const navItems = useNavItems();
 
-  // Vista derivada de la URL para que el botón atrás del navegador funcione
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [navOpen, setNavOpen] = useState(false);
 
   const vParam  = searchParams.get('v');
   const idParam = searchParams.get('id');
-  const view = (vParam === 'edit' && idParam) ? { id: Number(idParam) } : (vParam || null);
+  const view       = (vParam === 'edit' && idParam) ? { id: idParam } : (vParam || null);
   const isUsar     = vParam === 'usar' && Boolean(idParam);
   const usarIsAuto = isUsar && idParam === 'auto';
-  const usarId     = isUsar && !usarIsAuto ? Number(idParam) : null;
+  const usarId     = isUsar && !usarIsAuto ? idParam : null;
 
-  // ── Datos ────────────────────────────────────────────────────────
-  const [listaAuto, setListaAuto]             = useState(LISTA_AUTO_INICIAL);
-  const [listasGuardadas, setListasGuardadas] = useState(LISTAS_GUARDADAS_INICIAL);
+  const authHeaders = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
-  // ── Estado del editor (compartido entre auto / nueva / saved) ────
-  // Para auto: editorItems refleja listaAuto en tiempo real
-  // Para nueva y saved: editorItems es una copia local que se confirma al guardar
-  const [editorItems, setEditorItems]   = useState([]);
-  const [editorNombre, setEditorNombre] = useState('');
-  const [editorError, setEditorError]   = useState('');
+  const [listaAuto,       setListaAuto]       = useState([]);
+  const [listasGuardadas, setListasGuardadas] = useState([]);
+  const [cargando,        setCargando]        = useState(true);
 
-  // Formulario añadir ítem (compartido)
-  const [addOpen, setAddOpen]         = useState(false);
-  const [addNombre, setAddNombre]     = useState('');
+  const [editorItems,   setEditorItems]   = useState([]);
+  const [editorNombre,  setEditorNombre]  = useState('');
+  const [editorError,   setEditorError]   = useState('');
+
+  const [addOpen,    setAddOpen]    = useState(false);
+  const [addNombre,  setAddNombre]  = useState('');
   const [addCantidad, setAddCantidad] = useState(1);
 
-  // Estado modo compra (usar lista)
   const [usarItems, setUsarItems] = useState([]);
 
-  // Edición de nombre en listas guardadas (vista guardadas)
-  const [editingId, setEditingId]         = useState(null);
+  const [editingId,     setEditingId]     = useState(null);
   const [editingNombre, setEditingNombre] = useState('');
-  const [editError, setEditError]         = useState('');
-  const [expandedId, setExpandedId]       = useState(null);
+  const [editError,     setEditError]     = useState('');
+  const [expandedId,    setExpandedId]    = useState(null);
+  const [saveError,     setSaveError]     = useState('');
 
-  // ── Helpers de vista ─────────────────────────────────────────────
+  const editInitialized = useRef(false);
+
   const isSavedEdit = view && typeof view === 'object' && view.id;
   const isEditor    = view === 'auto' || view === 'nueva' || isSavedEdit;
 
-  // Clave estable para el efecto de inicialización
   const viewKey = isUsar ? `usar-${idParam}` : isSavedEdit ? `edit-${view.id}` : (view ?? 'hub');
 
-  // Inicializar estado del editor al cambiar de vista (incluso con botón atrás del navegador)
+  const cargarDatos = useCallback(async () => {
+    setCargando(true);
+    try {
+      const [resListas, resAuto] = await Promise.all([
+        fetch(`${API}/api/listas`,      { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API}/api/listas/auto`, { headers: { Authorization: `Bearer ${token}` } }),
+      ]);
+      if (resListas.ok) setListasGuardadas(await resListas.json());
+      if (resAuto.ok)   setListaAuto(await resAuto.json());
+    } finally {
+      setCargando(false);
+    }
+  }, [token]);
+
+  useEffect(() => { cargarDatos(); }, [cargarDatos]);
+
   useEffect(() => {
+    editInitialized.current = false;
+    setSaveError('');
     if (isUsar) {
       const items = usarIsAuto
         ? listaAuto
@@ -113,9 +104,9 @@ export default function ListsPage() {
       setUsarItems(items.map(i => ({ ...i, completado: false })));
     } else if (view === 'nueva') {
       try {
-        const pending = JSON.parse(localStorage.getItem('blyp_pending_list') ?? '[]');
-        setEditorItems(pending.map(i => ({ id: nextItemId++, nombre: i.nombre, cantidad: i.cantidad })));
-        if (pending.length > 0) localStorage.removeItem('blyp_pending_list');
+        const pending = JSON.parse(localStorage.getItem('blyp_pending_lista') ?? '[]');
+        setEditorItems(pending.map(i => ({ id: crypto.randomUUID(), nombre: i.nombre, cantidad: i.cantidad })));
+        if (pending.length > 0) localStorage.removeItem('blyp_pending_lista');
       } catch (_) {
         setEditorItems([]);
       }
@@ -124,6 +115,7 @@ export default function ListsPage() {
     } else if (isSavedEdit) {
       const lista = listasGuardadas.find(l => l.id === view.id);
       if (lista) {
+        editInitialized.current = true;
         setEditorItems(lista.items.map(i => ({ ...i })));
         setEditorNombre(lista.nombre);
       }
@@ -136,93 +128,125 @@ export default function ListsPage() {
     setAddCantidad(1);
   }, [viewKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Cuando los datos cargan después de que ya estemos en la vista de edición
+  // (p.ej. acceso directo por URL o refresh)
+  useEffect(() => {
+    if (!isSavedEdit || editInitialized.current) return;
+    const lista = listasGuardadas.find(l => l.id === view?.id);
+    if (!lista) return;
+    editInitialized.current = true;
+    setEditorItems(lista.items.map(i => ({ ...i })));
+    setEditorNombre(lista.nombre);
+    setEditorError('');
+  }, [listasGuardadas]); // eslint-disable-line react-hooks/exhaustive-deps
+
   function openEditor(mode) {
-    if (mode === 'auto')        navigate('/lists?v=auto');
-    else if (mode === 'nueva')  navigate('/lists?v=nueva');
-    else                        navigate(`/lists?v=edit&id=${mode.id}`);
+    if (mode === 'auto')       navigate('/lists?v=auto');
+    else if (mode === 'nueva') navigate('/lists?v=nueva');
+    else                       navigate(`/lists?v=edit&id=${mode.id}`);
   }
 
-  function goBack() {
-    navigate(-1);
-  }
+  function goBack() { navigate(-1); }
 
-  // ── Operaciones del editor ───────────────────────────────────────
   function editorSumar(id) {
-    if (view === 'auto') {
-      setListaAuto(p => p.map(i => i.id === id ? { ...i, cantidad: i.cantidad + 1 } : i));
-    } else {
-      setEditorItems(p => p.map(i => i.id === id ? { ...i, cantidad: i.cantidad + 1 } : i));
-    }
+    if (view === 'auto') setListaAuto(p => p.map(i => i.id === id ? { ...i, cantidad: i.cantidad + 1 } : i));
+    else setEditorItems(p => p.map(i => i.id === id ? { ...i, cantidad: i.cantidad + 1 } : i));
   }
 
   function editorRestar(id) {
-    if (view === 'auto') {
-      setListaAuto(p => p.map(i => i.id === id && i.cantidad > 1 ? { ...i, cantidad: i.cantidad - 1 } : i));
-    } else {
-      setEditorItems(p => p.map(i => i.id === id && i.cantidad > 1 ? { ...i, cantidad: i.cantidad - 1 } : i));
-    }
+    if (view === 'auto') setListaAuto(p => p.map(i => i.id === id && i.cantidad > 1 ? { ...i, cantidad: i.cantidad - 1 } : i));
+    else setEditorItems(p => p.map(i => i.id === id && i.cantidad > 1 ? { ...i, cantidad: i.cantidad - 1 } : i));
   }
 
   function editorEliminar(id) {
-    if (view === 'auto') {
-      setListaAuto(p => p.filter(i => i.id !== id));
-    } else {
-      setEditorItems(p => p.filter(i => i.id !== id));
-    }
+    if (view === 'auto') setListaAuto(p => p.filter(i => i.id !== id));
+    else setEditorItems(p => p.filter(i => i.id !== id));
   }
 
   function handleAddItem(e) {
     e.preventDefault();
     const nombre = addNombre.trim();
     if (!nombre) return;
-    const newItem = { id: nextItemId++, nombre, cantidad: addCantidad };
-    if (view === 'auto') {
-      setListaAuto(p => [...p, newItem]);
-    } else {
-      setEditorItems(p => [...p, newItem]);
-    }
+    const newItem = { id: crypto.randomUUID(), nombre, cantidad: addCantidad };
+    if (view === 'auto') setListaAuto(p => [...p, newItem]);
+    else setEditorItems(p => [...p, newItem]);
     setAddNombre(''); setAddCantidad(1); setAddOpen(false);
   }
 
-  function handleSaveEditor() {
+  async function handleSaveEditor() {
     const nombre = editorNombre.trim();
+    if (!nombre) { setEditorError('El nombre no puede estar vacío'); return; }
+
+    const dup = listasGuardadas.some(l =>
+      l.id !== (isSavedEdit ? view.id : null) &&
+      l.nombre.toLowerCase() === nombre.toLowerCase()
+    );
+    if (dup) { setEditorError('Ya existe una lista con ese nombre'); return; }
+
+    setSaveError('');
+    const body = JSON.stringify({
+      nombre,
+      items: editorItems.map(({ nombre: n, cantidad }) => ({ nombre: n, cantidad })),
+    });
+
     if (view === 'nueva') {
-      if (!nombre) { setEditorError('El nombre no puede estar vacío'); return; }
-      const dup = listasGuardadas.some(l => l.nombre.toLowerCase() === nombre.toLowerCase())
-        || nombre.toLowerCase() === 'lista automática';
-      if (dup) { setEditorError('Ya existe una lista con ese nombre'); return; }
-      setListasGuardadas(p => [...p, { id: nextGuardadaId++, nombre, items: editorItems }]);
-      navigate('/lists?v=guardadas', { replace: true });
+      const res = await fetch(`${API}/api/listas`, { method: 'POST', headers: authHeaders, body });
+      if (res.ok) {
+        const nueva = await res.json();
+        setListasGuardadas(p => [nueva, ...p]);
+        navigate('/lists?v=guardadas', { replace: true });
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setSaveError(data.error ?? 'Error al guardar la lista');
+      }
     } else if (isSavedEdit) {
-      if (!nombre) { setEditorError('El nombre no puede estar vacío'); return; }
-      const dup = listasGuardadas.some(l => l.id !== view.id && l.nombre.toLowerCase() === nombre.toLowerCase());
-      if (dup) { setEditorError('Ya existe una lista con ese nombre'); return; }
-      setListasGuardadas(p => p.map(l => l.id === view.id ? { ...l, nombre, items: editorItems } : l));
-      navigate('/lists?v=guardadas', { replace: true });
+      const res = await fetch(`${API}/api/listas/${view.id}`, { method: 'PUT', headers: authHeaders, body });
+      if (res.ok) {
+        const actualizada = await res.json();
+        setListasGuardadas(p => p.map(l => l.id === view.id ? actualizada : l));
+        navigate('/lists?v=guardadas', { replace: true });
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setSaveError(data.error ?? 'Error al guardar los cambios');
+      }
     }
   }
 
-  // ── Operaciones en vista guardadas ───────────────────────────────
-  function eliminarLista(id) {
-    setListasGuardadas(p => p.filter(l => l.id !== id));
-    if (expandedId === id) setExpandedId(null);
+  async function eliminarLista(id) {
+    const res = await fetch(`${API}/api/listas/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok) {
+      setListasGuardadas(p => p.filter(l => l.id !== id));
+      if (expandedId === id) setExpandedId(null);
+    }
   }
 
-  function confirmEdit(id) {
+  async function confirmEdit(id) {
     const nombre = editingNombre.trim();
     if (!nombre) return;
     const dup = listasGuardadas.some(l => l.id !== id && l.nombre.toLowerCase() === nombre.toLowerCase());
     if (dup) { setEditError('Ya existe una lista con ese nombre'); return; }
-    setListasGuardadas(p => p.map(l => l.id === id ? { ...l, nombre } : l));
+
+    const lista = listasGuardadas.find(l => l.id === id);
+    const body = JSON.stringify({
+      nombre,
+      items: lista.items.map(({ nombre: n, cantidad }) => ({ nombre: n, cantidad })),
+    });
+    const res = await fetch(`${API}/api/listas/${id}`, { method: 'PUT', headers: authHeaders, body });
+    if (res.ok) {
+      const actualizada = await res.json();
+      setListasGuardadas(p => p.map(l => l.id === id ? actualizada : l));
+    }
     setEditingId(null); setEditError('');
   }
 
-  // ── Títulos y datos actuales ─────────────────────────────────────
   const viewTitle = isUsar          ? (usarIsAuto ? 'Lista automática' : (listasGuardadas.find(l => l.id === usarId)?.nombre ?? 'Usar lista'))
     : view === 'guardadas' ? 'Mis listas guardadas'
-    : view === 'auto'  ? 'Lista automática'
-    : view === 'nueva' ? 'Mi lista'
-    : isSavedEdit      ? (listasGuardadas.find(l => l.id === view.id)?.nombre ?? 'Editar lista')
+    : view === 'auto'      ? 'Lista automática'
+    : view === 'nueva'     ? 'Mi lista'
+    : isSavedEdit          ? (listasGuardadas.find(l => l.id === view.id)?.nombre ?? 'Editar lista')
     : 'Mis Listas';
 
   const currentItems = view === 'auto' ? listaAuto : editorItems;
@@ -230,7 +254,6 @@ export default function ListsPage() {
   return (
     <div className="lists">
 
-      {/* ── Header mobile ── */}
       <div className={`lists__mobile-header${navOpen ? ' lists__mobile-header--nav-open' : ''}`}>
         <div className={`lists__mobile-brand${view ? ' lists__mobile-brand--back' : ''}`}>
           {view ? (
@@ -266,7 +289,6 @@ export default function ListsPage() {
         </button>
       </div>
 
-      {/* ── Cuerpo ── */}
       <div className="lists__body">
         <AppNav isOpen={navOpen} onClose={() => setNavOpen(false)} />
 
@@ -284,7 +306,8 @@ export default function ListsPage() {
               <main className="lists__hub-main">
                 <div className="lists__hub-grid">
                   {HUB_CARDS.map(({ id, title, icon: Icon, description }) => (
-                    <button key={id} className="lists-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/lists?v=guardadas')}>
+                    <button key={id} className="lists-card"
+                      onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/lists?v=guardadas')}>
                       <div className="lists-card__icon-wrap"><Icon className="lists-card__icon" strokeWidth={1.5} /></div>
                       <h2 className="lists-card__title">{title}</h2>
                       <p className="lists-card__desc">{description}</p>
@@ -294,7 +317,8 @@ export default function ListsPage() {
               </main>
               <div className="lists__hub-mobile">
                 {HUB_CARDS.map(({ id, title, icon: Icon, description }) => (
-                  <button key={id} className="lists-nav-card" onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/lists?v=guardadas')}>
+                  <button key={id} className="lists-nav-card"
+                    onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/lists?v=guardadas')}>
                     <div className="lists-nav-card__icon"><Icon size={22} strokeWidth={1.5} /></div>
                     <div className="lists-nav-card__info">
                       <span className="lists-nav-card__title">{title}</span>
@@ -319,7 +343,6 @@ export default function ListsPage() {
               </header>
               <div className="lists__view-body">
 
-                {/* Auto list — solo expandible, sin edición desde aquí */}
                 <div className="saved-lista saved-lista--auto">
                   <div className="saved-lista__top">
                     <div className="saved-lista__name-row">
@@ -337,17 +360,21 @@ export default function ListsPage() {
                   <span className="saved-lista__meta">{listaAuto.length} productos · se actualiza automáticamente</span>
                   {expandedId === 'auto' && (
                     <ul className="saved-lista__items">
-                      {listaAuto.map(item => (
-                        <li key={item.id} className="saved-lista__item-row">
-                          <span>{item.nombre}</span>
-                          <span className="saved-lista__item-qty">{item.cantidad} {item.cantidad === 1 ? 'ud' : 'uds'}</span>
-                        </li>
-                      ))}
+                      {listaAuto.length === 0
+                        ? <li className="saved-lista__item-row" style={{ color: 'var(--color-warm-gray)', fontStyle: 'italic' }}>Ningún producto por debajo del mínimo</li>
+                        : listaAuto.map((item, i) => (
+                          <li key={item.id ?? i} className="saved-lista__item-row">
+                            <span>{item.nombre}</span>
+                            <span className="saved-lista__item-qty">{item.cantidad} {item.cantidad === 1 ? 'ud' : 'uds'}</span>
+                          </li>
+                        ))}
                     </ul>
                   )}
                 </div>
 
-                {listasGuardadas.length === 0 ? (
+                {cargando ? (
+                  <p className="lists__view-empty">Cargando listas...</p>
+                ) : listasGuardadas.length === 0 ? (
                   <p className="lists__view-empty">Aún no has guardado ninguna lista</p>
                 ) : listasGuardadas.map(lista => (
                   <div key={lista.id} className="saved-lista">
@@ -461,11 +488,20 @@ export default function ListsPage() {
               <div className="lists__view-body">
                 <div className="lists__editor-layout">
 
-                  {/* ── Columna izquierda: ítems ── */}
                   <div className="lists__editor-items">
+                    {currentItems.length > 0 && (
+                      <div className="lists__items-col-header">
+                        <span>Producto</span>
+                        <span>Uds. a comprar</span>
+                      </div>
+                    )}
                     <div className="lists__editor-items-scroll">
                       {currentItems.length === 0 && !addOpen && (
-                        <p className="lists__view-empty">No hay productos en esta lista</p>
+                        <p className="lists__view-empty">
+                          {view === 'auto'
+                            ? 'Ningún producto por debajo del mínimo configurado'
+                            : 'No hay productos en esta lista'}
+                        </p>
                       )}
                       {currentItems.map(item => (
                         <ItemRow key={item.id} item={item} onSumar={editorSumar} onRestar={editorRestar} onEliminar={editorEliminar} />
@@ -487,7 +523,6 @@ export default function ListsPage() {
                     )}
                   </div>
 
-                  {/* ── Columna derecha: nombre + guardar ── */}
                   <div className="lists__editor-side">
                     {(view === 'nueva' || isSavedEdit) ? (
                       <>
@@ -505,11 +540,12 @@ export default function ListsPage() {
                         <button className="lista-nueva__save-btn" onClick={handleSaveEditor}>
                           {view === 'nueva' ? 'Guardar lista' : 'Guardar cambios'}
                         </button>
+                        {saveError && <span className="lista-nueva__error">{saveError}</span>}
                       </>
                     ) : (
                       <div className="lists__editor-auto-note">
                         <Zap size={18} strokeWidth={1.5} />
-                        <p>Los cambios en la lista automática se aplican en tiempo real y se reflejan en tus listas guardadas.</p>
+                        <p>La lista automática se genera a partir de los productos de tu nevera que están por debajo del mínimo configurado.</p>
                       </div>
                     )}
                   </div>

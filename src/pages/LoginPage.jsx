@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './auth.css';
 
@@ -14,6 +15,7 @@ export default function LoginPage() {
 
   const [email,       setEmail]       = useState('');
   const [password,    setPassword]    = useState('');
+  const [showPwd,     setShowPwd]     = useState(false);
   const [errors,      setErrors]      = useState({});
   const [attempts,    setAttempts]    = useState(0);
   const [lockedUntil, setLockedUntil] = useState(0);
@@ -61,9 +63,13 @@ export default function LoginPage() {
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
 
     try {
-      await login(email, password);
+      const result = await login(email, password);
       setAttempts(0);
-      navigate('/dashboard', { replace: true });
+      if (result.pendiente2fa) {
+        navigate(`/verify-2fa?email=${encodeURIComponent(result.email)}`, { replace: true });
+      } else {
+        navigate('/dashboard', { replace: true });
+      }
     } catch (err) {
       recordFailure();
       setErrors({ general: err.message });
@@ -107,16 +113,21 @@ export default function LoginPage() {
             <label className="auth-label" htmlFor="login-password">
               {t('login.password')}
             </label>
-            <input
-              id="login-password"
-              type="password"
-              className={`auth-input${errors.password ? ' auth-input--error' : ''}`}
-              placeholder={t('login.passwordPlaceholder')}
-              autoComplete="current-password"
-              maxLength={128}
-              value={password}
-              onChange={e => { setPassword(e.target.value); setErrors(v => ({ ...v, password: undefined })); }}
-            />
+            <div className="auth-pwd-wrap">
+              <input
+                id="login-password"
+                type={showPwd ? 'text' : 'password'}
+                className={`auth-input${errors.password ? ' auth-input--error' : ''}`}
+                placeholder={t('login.passwordPlaceholder')}
+                autoComplete="current-password"
+                maxLength={128}
+                value={password}
+                onChange={e => { setPassword(e.target.value); setErrors(v => ({ ...v, password: undefined })); }}
+              />
+              <button type="button" className="auth-eye" onClick={() => setShowPwd(v => !v)} aria-label={showPwd ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+                {showPwd ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
+              </button>
+            </div>
             {errors.password && <span className="auth-error">{errors.password}</span>}
           </div>
 

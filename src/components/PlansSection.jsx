@@ -1,21 +1,10 @@
 import { Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { usePlanes } from '../hooks/usePlanes';
 import './PlansSection.css';
 
-const NORMAL_FEATURES = [
-  'Control de inventario completo',
-  'Listas de la compra',
-  '2 lecturas de ticket al mes',
-];
-
-const PRO_FEATURES = [
-  'Todo lo del plan Normal',
-  'Análisis de gastos detallado',
-  'Recetas personalizadas con IA',
-  '4 lecturas de ticket por semana',
-];
-
 export default function PlansSection() {
+  const planes = usePlanes();
   return (
     <section className="plans" aria-labelledby="plans-title">
       <div className="container">
@@ -44,7 +33,11 @@ export default function PlansSection() {
             </div>
 
             <ul className="plan-card__features" aria-label="Características del plan Normal">
-              {NORMAL_FEATURES.map((feat, i) => (
+              {[
+                'Control de inventario completo',
+                'Listas de la compra',
+                `${planes.user.ticketsMes} lecturas de ticket al mes`,
+              ].map((feat, i) => (
                 <li key={i} className="plan-card__feature">
                   <span className="plan-card__check plan-card__check--normal" aria-hidden="true">
                     <Check size={13} strokeWidth={2.5} />
@@ -72,7 +65,12 @@ export default function PlansSection() {
             </div>
 
             <ul className="plan-card__features" aria-label="Características del plan Pro">
-              {PRO_FEATURES.map((feat, i) => (
+              {[
+                'Todo lo del plan Normal',
+                'Análisis de gastos detallado',
+                'Recetas personalizadas con IA',
+                `${planes.pro.ticketsMes} lecturas de ticket al mes`,
+              ].map((feat, i) => (
                 <li key={i} className="plan-card__feature">
                   <span className="plan-card__check plan-card__check--pro" aria-hidden="true">
                     <Check size={13} strokeWidth={2.5} />

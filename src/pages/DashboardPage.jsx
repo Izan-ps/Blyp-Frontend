@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { UserCircle, Refrigerator, ClipboardList, Wallet, ChefHat, Lock, MessageSquare, ChevronRight, Settings, Sparkles, X, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { usePlanes } from '../hooks/usePlanes';
 import Footer from '../components/Footer';
+import { fetchMensajes } from '../utils/api';
 import './DashboardPage.css';
 
 const HOY = new Date();
@@ -15,6 +17,7 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useTranslation();
+  const planes = usePlanes();
   const isPro = user?.isPro ?? false;
   const name = user?.name ?? 'Usuario';
 
@@ -27,21 +30,11 @@ export default function DashboardPage() {
 
   const [filtro, setFiltro] = useState('recientes');
   const [proOpen, setProOpen] = useState(false);
+  const [todosMensajes, setTodosMensajes] = useState([]);
 
-  const todosMensajes = [
-    { id: 1,  texto: t('dashboard.msg1'),  tipo: 'warning', fecha: '2026-03-28' },
-    { id: 2,  texto: t('dashboard.msg2'),  tipo: 'info',  fecha: '2026-03-28' },
-    { id: 3,  texto: t('dashboard.msg3'),  tipo: 'ok',    fecha: '2026-03-27' },
-    { id: 4,  texto: t('dashboard.msg4'),  tipo: 'warning', fecha: '2026-03-27' },
-    { id: 5,  texto: t('dashboard.msg5'),  tipo: 'ok',    fecha: '2026-03-26' },
-    { id: 6,  texto: t('dashboard.msg6'),  tipo: 'info',  fecha: '2026-03-25' },
-    { id: 7,  texto: t('dashboard.msg7'),  tipo: 'warning', fecha: '2026-03-24' },
-    { id: 8,  texto: t('dashboard.msg8'),  tipo: 'info',  fecha: '2026-03-10' },
-    { id: 9,  texto: t('dashboard.msg9'),  tipo: 'ok',    fecha: '2026-03-08' },
-    { id: 10, texto: t('dashboard.msg10'), tipo: 'info',  fecha: '2026-03-05' },
-    { id: 11, texto: t('dashboard.msg11'), tipo: 'warning', fecha: '2026-02-20' },
-    { id: 12, texto: t('dashboard.msg12'), tipo: 'ok',    fecha: '2026-02-14' },
-  ];
+  useEffect(() => {
+    fetchMensajes().then(setTodosMensajes).catch(() => {});
+  }, []);
 
   const mensajes = filtro === 'recientes'
     ? todosMensajes.filter(m => diasDesdeHoy(m.fecha) <= 7)
@@ -277,7 +270,7 @@ export default function DashboardPage() {
               {[
                 t('dashboard.modal_feat1'),
                 t('dashboard.modal_feat2'),
-                t('dashboard.modal_feat3'),
+                t('dashboard.modal_feat3', { pro: planes.pro.ticketsMes, user: planes.user.ticketsMes }),
                 t('dashboard.modal_feat4'),
               ].map((label, i) => (
                 <li key={i} className="pro-modal__feature">
@@ -294,7 +287,7 @@ export default function DashboardPage() {
             </button>
 
             <p className="pro-modal__note">
-              {t('dashboard.modal_note_before')}<strong>{t('dashboard.modal_note_plan')}</strong>{t('dashboard.modal_note_after')}
+              {t('dashboard.modal_note_before')}<strong>{t('dashboard.modal_note_plan')}</strong>{t('dashboard.modal_note_after', { user: planes.user.ticketsMes })}
             </p>
           </div>
         </div>

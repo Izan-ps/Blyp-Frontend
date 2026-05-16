@@ -96,6 +96,32 @@
   color: var(--color-brown-mid);
 }
 
+.auth-pwd-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-pwd-wrap .auth-input {
+  padding-right: 2.75rem;
+}
+
+.auth-eye {
+  position: absolute;
+  right: var(--space-3);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-warm-gray);
+  display: flex;
+  align-items: center;
+  padding: 0;
+  transition: color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.auth-eye:hover { color: var(--color-brown-mid); }
+
 .auth-input {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
@@ -269,6 +295,63 @@
 .auth-checkbox--error .auth-checkbox__label {
   color: #c0392b;
 }
+
+/* ── OTP (VerifyEmailPage) ── */
+.auth-verify-icon {
+  display: flex;
+  justify-content: center;
+  color: var(--color-olive-dark);
+  margin-bottom: var(--space-2);
+}
+
+.auth-otp-row {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: center;
+  margin-bottom: var(--space-4);
+}
+
+.auth-otp-box {
+  width: 44px;
+  height: 52px;
+  border: 1.5px solid var(--color-warm-gray-light);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-brown);
+  background: var(--color-white);
+  outline: none;
+  transition: border-color var(--transition-fast);
+  caret-color: transparent;
+}
+
+.auth-otp-box:focus   { border-color: var(--color-olive-dark); }
+.auth-otp-box--filled { border-color: var(--color-olive-light); }
+.auth-otp-box--error  { border-color: var(--color-terracotta); }
+
+.auth-ok {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-olive-dark);
+  margin: 0;
+}
+
+.auth-link-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-olive-dark);
+  font-size: inherit;
+  font-family: inherit;
+  font-weight: 600;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.auth-link-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ── Mobile pequeño ── */
 @media (max-width: 480px) {

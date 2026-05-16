@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, KeyRound, Mail, Eye, EyeOff,
   CheckCircle2, AlertCircle,
@@ -11,12 +11,11 @@ import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
 import './ChangePasswordPage.css';
 
+const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
 const CODE_LENGTH = 6;
 
 export default function ChangePasswordPage() {
-  const { user } = useAuth();
-  const isPro  = user?.isPro ?? false;
-  const nombre = user?.name  ?? 'Usuario';
+  const { token } = useAuth();
   const navigate = useNavigate();
 
   const [navOpen,     setNavOpen]     = useState(false);
@@ -30,6 +29,13 @@ export default function ChangePasswordPage() {
   const [step,        setStep]        = useState('form'); // 'form' | 'success'
 
   const digitRefs = useRef([]);
+
+  useEffect(() => {
+    fetch(`${API}/api/cuenta/solicitar-cambio-password`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    }).catch(() => {});
+  }, [token]);
 
   const strength    = getPasswordStrength(newPwd);
   const codeStr     = digits.join('');
@@ -85,10 +91,23 @@ export default function ChangePasswordPage() {
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setErrors({});
     setLoading(true);
-    // TODO: POST /api/cuenta/cambiar-password { code: codeStr, newPassword: newPwd }
-    await new Promise(r => setTimeout(r, 1400));
-    setLoading(false);
-    setStep('success');
+    try {
+      const res = await fetch(`${API}/api/cuenta/cambiar-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ codigo: codeStr, nuevaPassword: newPwd }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setErrors({ code: data.error ?? 'Código incorrecto o caducado' });
+        setLoading(false);
+        return;
+      }
+      setStep('success');
+    } catch {
+      setErrors({ code: 'Error de conexión. Inténtalo de nuevo.' });
+      setLoading(false);
+    }
   }
 
   // ── Success screen ────────────────────────────────────────────────────────

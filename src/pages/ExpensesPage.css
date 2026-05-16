@@ -227,6 +227,11 @@
 
   .expense-card__list {
     flex: 1;
+    justify-content: flex-start;
+    gap: var(--space-3);
+  }
+
+  .expense-card__list--spread {
     justify-content: space-evenly;
     gap: 0;
   }

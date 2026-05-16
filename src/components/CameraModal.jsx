@@ -2,58 +2,98 @@ import { useState, useRef, useEffect } from 'react';
 import { BrowserMultiFormatReader, BrowserCodeReader } from '@zxing/browser';
 import { BarcodeFormat, DecodeHintType } from '@zxing/library';
 import {
-  X, Camera, RotateCcw, Plus, Minus,
-  CheckSquare, Square, Loader2,
+  X, RotateCcw, Plus, Minus, Camera, Pencil,
+  CheckSquare, Square, Loader2, Upload, FileText,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import './CameraModal.css';
 
-// Mock ticket — sustituir por respuesta real de la IA
-const MOCK_TICKET_PRODUCTS = [
-  { id: 1, nombre: 'Leche semidesnatada',   cantidad: 2, precio_unidad: 1.45 },
-  { id: 2, nombre: 'Pan de molde integral', cantidad: 1, precio_unidad: 2.30 },
-  { id: 3, nombre: 'Yogur natural',         cantidad: 4, precio_unidad: 0.65 },
-  { id: 4, nombre: 'Zumo de naranja',       cantidad: 1, precio_unidad: 1.89 },
-];
+const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
 
-// TODO: reemplazar por llamada real cuando el back esté listo
-async function fetchProductByBarcode(_barcode) {
-  return { nombre: 'Leche entera Pascual 1L', categoria: 'Lácteos' };
+async function fetchProductByBarcode(barcode, token) {
+  const res = await fetch(`${API}/api/productos/barcode/${barcode}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error('Producto no encontrado');
+  return res.json();
 }
 
-// TODO: reemplazar por llamada real cuando el back esté listo
-async function analyzeTicketImage(_dataUrl) {
-  await new Promise(r => setTimeout(r, 2500));
-  return MOCK_TICKET_PRODUCTS;
+async function compressImage(dataUrl, maxPx = 1400) {
+  if (!dataUrl.startsWith('data:image/')) return dataUrl;
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const ratio = Math.min(1, maxPx / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width  = Math.round(img.width  * ratio);
+      canvas.height = Math.round(img.height * ratio);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
 }
 
-export default function CameraModal({ mode, onClose, onAddProducts, action = 'add' }) {
+async function analyzeTicketImage(dataUrl, token) {
+  const compressed = await compressImage(dataUrl);
+  const res = await fetch(`${API}/api/tickets/analizar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ imagenBase64: compressed }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error ?? data.message ?? 'Error al analizar el ticket');
+  }
+  const data = await res.json();
+  const items = (data.items ?? data).map((p, i) => ({ ...p, id: i + 1 }));
+  return { tienda: data.tienda ?? null, items };
+}
+
+// mode: 'ticket' | 'photo' | 'barcode'
+export default function CameraModal({ mode, onClose, onAddProducts, action = 'add', token, productos = [] }) {
   const { t } = useTranslation();
-  const videoRef  = useRef(null);
-  const streamRef = useRef(null);
-  const canvasRef = useRef(null);
 
-  const [phase,          setPhase]          = useState(mode === 'ticket' ? 'camera' : 'scanning');
-  const [capturedSrc,    setCapturedSrc]    = useState(null);
-  const [camError,       setCamError]       = useState(null);
+  // Barcode scanner refs
+  const barcodeVideoRef = useRef(null);
+  // Photo capture refs
+  const photoVideoRef   = useRef(null);
+  const photoStreamRef  = useRef(null);
+  // File upload ref
+  const fileInputRef    = useRef(null);
+
+  const initialPhase = mode === 'ticket' ? 'upload' : 'scanning';
+  const [phase,        setPhase]        = useState(initialPhase);
+  const [uploadedSrc,  setUploadedSrc]  = useState(null);
+  const [uploadedType, setUploadedType] = useState(null);
+  const [isDragging,   setIsDragging]   = useState(false);
+  const [camError,     setCamError]     = useState(null);
   const [ticketProducts, setTicketProducts] = useState([]);
+  const [ticketTienda,   setTicketTienda]   = useState(null);
   const [selected,       setSelected]       = useState([]);
   const [barcodeProduct, setBarcodeProduct] = useState(null);
+  const [barcodeNombre,  setBarcodeNombre]  = useState('');
   const [barcodeQty,     setBarcodeQty]     = useState(1);
   const [barcodePrice,   setBarcodePrice]   = useState('');
   const [barcodeRaw,     setBarcodeRaw]     = useState('');
+  const [editingNameId,  setEditingNameId]  = useState(null);
 
-  // Ticket: abre cámara al montar
-  useEffect(() => {
-    if (mode !== 'ticket') return;
-    let cancelled = false;
-    openCamera().catch(() => {
-      if (!cancelled) setCamError(t('camera.cam_error'));
-    });
-    return () => { cancelled = true; stopCamera(); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // ── Liberar stream de foto (helper compartido) ───────────────────────────────
+  function stopPhotoStream() {
+    if (photoStreamRef.current) {
+      photoStreamRef.current.getTracks().forEach(tr => tr.stop());
+      photoStreamRef.current = null;
+    }
+    if (photoVideoRef.current) {
+      photoVideoRef.current.srcObject = null;
+    }
+  }
 
-  // Barcode: escaneo continuo automático con ZXing
+  // Garantía de limpieza al desmontar el modal, sea cual sea el phase
+  useEffect(() => () => stopPhotoStream(), []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Barcode scanner ──────────────────────────────────────────────────────────
   useEffect(() => {
     if (mode !== 'barcode' || phase !== 'scanning') return;
 
@@ -70,10 +110,6 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
     let detected = false;
     let scanControls = null;
 
-    // Preprocesado: contrast stretching por frame para códigos semiborrados.
-    // ZXing llama a drawImageOnCanvas antes de binarizar — lo sobreescribimos
-    // para expandir el rango de luminosidad real al rango completo [0, 255],
-    // convirtiendo grises apagados en blanco/negro nítido.
     const originalDraw = BrowserCodeReader.drawImageOnCanvas;
     BrowserCodeReader.drawImageOnCanvas = function stretchContrast(ctx, src) {
       ctx.drawImage(src, 0, 0);
@@ -95,87 +131,140 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
       ctx.putImageData(img, 0, 0);
     };
 
-    // Alta resolución: los códigos de barras EAN/UPC necesitan suficientes píxeles
-    // para resolver las barras finas. Con la resolución por defecto no se detectan.
-    const constraints = {
-      video: {
-        facingMode: { ideal: 'environment' },
-        width:  { ideal: 1920, min: 1280 },
-        height: { ideal: 1080, min: 720 },
-      },
-    };
+    let mediaStream = null;
+    function stopAll() {
+      try { scanControls?.stop(); } catch (_) {}
+      if (mediaStream) { mediaStream.getTracks().forEach(tr => tr.stop()); mediaStream = null; }
+      if (barcodeVideoRef.current) barcodeVideoRef.current.srcObject = null;
+    }
 
-    codeReader.decodeFromConstraints(
-      constraints,
-      videoRef.current,
-      (result, _, controls) => {
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920, min: 1280 }, height: { ideal: 1080, min: 720 } },
+    }).then(stream => {
+      if (detected) { stream.getTracks().forEach(tr => tr.stop()); return; }
+      mediaStream = stream;
+      if (barcodeVideoRef.current) barcodeVideoRef.current.srcObject = stream;
+      return codeReader.decodeFromVideoElement(barcodeVideoRef.current, (result, _, controls) => {
         scanControls = controls;
         if (detected) return;
         if (result) {
           detected = true;
-          controls.stop();
+          stopAll();
           const value = result.getText();
           setPhase('analyzing');
           setBarcodeRaw(value);
-          fetchProductByBarcode(value)
-            .then(producto => { setBarcodeProduct(producto); setPhase('detected'); })
+          fetchProductByBarcode(value, token)
+            .then(p => { setBarcodeProduct(p); setBarcodeNombre(p.nombre); setPhase('detected'); })
             .catch(() => setCamError(t('camera.barcode_error')));
         }
-        // _err es NotFoundException en frames sin código — normal, ignorar
-      },
-    ).catch(() => {
+      });
+    }).catch(() => {
       if (!detected) setCamError(t('camera.scanner_error'));
     });
 
     return () => {
       detected = true;
-      scanControls?.stop();
+      stopAll();
       BrowserCodeReader.drawImageOnCanvas = originalDraw;
     };
   }, [mode, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function openCamera() {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'environment' },
-    });
-    streamRef.current = stream;
-    if (videoRef.current) videoRef.current.srcObject = stream;
-  }
+  // ── Photo camera stream ──────────────────────────────────────────────────────
+  useEffect(() => {
+    if (mode !== 'photo' || phase !== 'scanning') return;
 
-  function stopCamera() {
-    streamRef.current?.getTracks().forEach(tr => tr.stop());
-    streamRef.current = null;
-  }
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+    }).then(stream => {
+      photoStreamRef.current = stream;
+      if (photoVideoRef.current) photoVideoRef.current.srcObject = stream;
+    }).catch(() => setCamError(t('camera.cam_error')));
 
-  // Ticket: captura foto y analiza con IA
+    return () => {
+      if (photoStreamRef.current) {
+        photoStreamRef.current.getTracks().forEach(tr => tr.stop());
+        photoStreamRef.current = null;
+      }
+      if (photoVideoRef.current) photoVideoRef.current.srcObject = null;
+    };
+  }, [mode, phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Photo capture ────────────────────────────────────────────────────────────
   async function capturePhoto() {
-    const video  = videoRef.current;
-    const canvas = canvasRef.current;
-    if (!video || !canvas) return;
-
-    canvas.width  = video.videoWidth  || 640;
-    canvas.height = video.videoHeight || 480;
+    const video = photoVideoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      setCamError('La cámara aún no está lista. Espera un momento e inténtalo de nuevo.');
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width  = video.videoWidth;
+    canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-    setCapturedSrc(dataUrl);
-    stopCamera();
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    stopPhotoStream();
+    setUploadedSrc(dataUrl);
+    setUploadedType('image');
     setPhase('analyzing');
-
     try {
-      const productos = await analyzeTicketImage(dataUrl);
-      setTicketProducts(productos);
-      setSelected(productos.map(p => p.id));
+      const { tienda, items } = await analyzeTicketImage(dataUrl, token);
+      setTicketTienda(tienda);
+      setTicketProducts(items);
+      setSelected(items.map(p => p.id));
       setPhase('results');
-    } catch {
-      setCamError(t('camera.ticket_error'));
+    } catch (err) {
+      setCamError(err.message || t('camera.ticket_error'));
     }
   }
 
-  async function retake() {
-    setCapturedSrc(null);
+  // ── File upload ──────────────────────────────────────────────────────────────
+  async function handleFileSelect(file) {
+    if (!file) return;
+    setUploadedType(file.type === 'application/pdf' ? 'pdf' : 'image');
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const dataUrl = e.target.result;
+      setUploadedSrc(dataUrl);
+      setPhase('analyzing');
+      try {
+        const { tienda, items } = await analyzeTicketImage(dataUrl, token);
+        setTicketTienda(tienda);
+        setTicketProducts(items);
+        setSelected(items.map(p => p.id));
+        setPhase('results');
+      } catch (err) {
+        setCamError(err.message || t('camera.ticket_error'));
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files[0];
+    if (file) handleFileSelect(file);
+  }
+
+  function retry() {
+    setUploadedSrc(null);
+    setUploadedType(null);
     setCamError(null);
-    setPhase('camera');
-    try { await openCamera(); } catch { setCamError(t('camera.cam_retry_error')); }
+    setTicketProducts([]);
+    setSelected([]);
+    setPhase(mode === 'photo' ? 'scanning' : 'upload');
+  }
+
+  // ── Ticket/photo result helpers ──────────────────────────────────────────────
+  function changeResultQty(id, delta) {
+    setTicketProducts(prev =>
+      prev.map(p => p.id === id ? { ...p, cantidad: Math.max(1, (p.cantidad || 1) + delta) } : p)
+    );
+  }
+
+  function changeResultName(id, nombre) {
+    setTicketProducts(prev =>
+      prev.map(p => p.id === id ? { ...p, nombre } : p)
+    );
   }
 
   function toggleSelect(id) {
@@ -183,79 +272,148 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
   }
 
   function confirmTicket() {
-    const products = ticketProducts
-      .filter(p => selected.includes(p.id))
-      .map(({ nombre, cantidad, precio_unidad }) => ({ nombre, cantidad, precio: precio_unidad ?? 0 }));
+    const selected_products = ticketProducts.filter(p => selected.includes(p.id));
+    const products = selected_products.map(({ nombre, cantidad, precio_unidad }) => ({ nombre, cantidad, precio: precio_unidad ?? 0 }));
     onAddProducts(products);
-    onClose();
+
+    if (selected_products.length > 0 && token) {
+      const items = selected_products.map(({ nombre, cantidad, precio_unidad, categoria }) => ({
+        nombre,
+        cantidad,
+        precioUnidad: precio_unidad ?? 0,
+        categoria: categoria ?? 'Otros',
+      }));
+      fetch(`${API}/api/tickets`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ fecha: new Date().toISOString().split('T')[0], tienda: ticketTienda, items }),
+      }).catch(() => {});
+    }
+
+    handleClose();
   }
 
+  // ── Barcode helpers ──────────────────────────────────────────────────────────
   function rescan() {
-    setBarcodeProduct(null);
-    setBarcodeQty(1);
-    setBarcodePrice('');
-    setCapturedSrc(null);
-    setCamError(null);
-    setPhase('scanning');
+    setBarcodeProduct(null); setBarcodeNombre(''); setBarcodeQty(1);
+    setBarcodePrice(''); setCamError(null); setPhase('scanning');
   }
 
   function confirmBarcode() {
-    const precio = parseFloat(barcodePrice) || 0;
-    onAddProducts([{ nombre: barcodeProduct.nombre, cantidad: barcodeQty, precio }]);
+    onAddProducts([{
+      nombre: barcodeNombre.trim() || barcodeProduct.nombre,
+      cantidad: barcodeQty,
+      precio: parseFloat(barcodePrice) || 0,
+      codigoBarras: barcodeRaw,
+    }]);
+    handleClose();
+  }
+
+  function handleClose() {
+    stopPhotoStream();
     onClose();
   }
 
   const selectedCount = selected.length;
+  const isTicketMode = mode === 'ticket' || mode === 'photo';
+
+  const TITLES = {
+    ticket: t('camera.scan_ticket'),
+    photo:  t('camera.take_photo'),
+    barcode: t('camera.barcode'),
+  };
 
   return (
     <div className="cam-modal" role="dialog" aria-modal="true">
       <div className="cam-modal__panel">
 
-        {/* Header */}
         <div className="cam-modal__header">
-          <span className="cam-modal__title">
-            {mode === 'ticket' ? t('camera.scan_ticket') : t('camera.barcode')}
-          </span>
-          <button className="cam-modal__close" onClick={onClose} aria-label={t('camera.close')}>
+          <span className="cam-modal__title">{TITLES[mode]}</span>
+          <button className="cam-modal__close" onClick={handleClose} aria-label={t('camera.close')}>
             <X size={20} strokeWidth={2} />
           </button>
         </div>
 
-        {/* Body */}
         <div className="cam-modal__body">
+          <datalist id="cam-modal__nombres-list">
+            {productos.map(p => <option key={p.id} value={p.nombre} />)}
+          </datalist>
 
           {camError ? (
             <div className="cam-modal__error">
               <p>{camError}</p>
-              <button className="cam-modal__btn-primary" onClick={onClose}>{t('camera.close')}</button>
+              <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
+                {isTicketMode && (
+                  <button className="cam-modal__btn-secondary" onClick={retry}>
+                    <RotateCcw size={14} strokeWidth={2} />
+                    {t('camera.retry')}
+                  </button>
+                )}
+                <button className="cam-modal__btn-primary" onClick={handleClose}>{t('camera.close')}</button>
+              </div>
             </div>
 
-          ) : mode === 'ticket' ? (
+          ) : isTicketMode ? (
             <>
-              {(phase === 'camera' || phase === 'analyzing') && (
+              {/* ── Zona de subida (solo ticket) ── */}
+              {phase === 'upload' && mode === 'ticket' && (
+                <div className="cam-modal__upload-area">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*,.pdf"
+                    style={{ display: 'none' }}
+                    onChange={e => handleFileSelect(e.target.files[0])}
+                  />
+                  <div
+                    className={`cam-modal__upload-zone${isDragging ? ' cam-modal__upload-zone--dragging' : ''}`}
+                    onClick={() => fileInputRef.current?.click()}
+                    onDragOver={e => { e.preventDefault(); setIsDragging(true); }}
+                    onDragLeave={() => setIsDragging(false)}
+                    onDrop={handleDrop}
+                  >
+                    <Upload size={36} strokeWidth={1.5} className="cam-modal__upload-icon" />
+                    <p className="cam-modal__upload-text">{t('camera.upload_hint')}</p>
+                    <p className="cam-modal__upload-sub">{t('camera.upload_sub')}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* ── Cámara para foto (solo photo) ── */}
+              {phase === 'scanning' && mode === 'photo' && (
+                <>
+                  <div className="cam-modal__viewfinder">
+                    <video ref={photoVideoRef} autoPlay playsInline muted className="cam-modal__video" />
+                  </div>
+                  <div className="cam-modal__controls">
+                    <p className="cam-modal__hint">{t('camera.hint_photo')}</p>
+                    <button className="cam-modal__capture-btn" onClick={capturePhoto}>
+                      <Camera size={28} strokeWidth={1.5} />
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {/* ── Analizando (compartido) ── */}
+              {phase === 'analyzing' && (
                 <div className="cam-modal__viewfinder">
-                  {phase === 'camera'
-                    ? <video ref={videoRef} autoPlay playsInline muted className="cam-modal__video" />
-                    : <>
-                        {capturedSrc && <img src={capturedSrc} alt={t('camera.scan_ticket')} className="cam-modal__video" />}
-                        <div className="cam-modal__analyzing-overlay">
-                          <Loader2 size={36} strokeWidth={1.5} className="cam-modal__spinner" />
-                          <p>{t('camera.analyzing')}</p>
-                        </div>
-                      </>
-                  }
+                  {uploadedType === 'image' && uploadedSrc && (
+                    <img src={uploadedSrc} alt="" className="cam-modal__video" />
+                  )}
+                  {uploadedType === 'pdf' && (
+                    <div className="cam-modal__pdf-preview">
+                      <FileText size={48} strokeWidth={1} />
+                      <span>PDF</span>
+                    </div>
+                  )}
+                  <div className="cam-modal__analyzing-overlay">
+                    <Loader2 size={36} strokeWidth={1.5} className="cam-modal__spinner" />
+                    <p>{t('camera.analyzing')}</p>
+                  </div>
                 </div>
               )}
 
-              {phase === 'camera' && (
-                <div className="cam-modal__controls">
-                  <p className="cam-modal__hint">{t('camera.hint_ticket')}</p>
-                  <button className="cam-modal__capture-btn" onClick={capturePhoto} aria-label={t('camera.scan_ticket')}>
-                    <Camera size={28} strokeWidth={1.5} />
-                  </button>
-                </div>
-              )}
-
+              {/* ── Resultados (compartido) ── */}
               {phase === 'results' && (
                 <div className="cam-modal__results">
                   <p className="cam-modal__results-hint">
@@ -264,32 +422,60 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
                   <ul className="cam-modal__product-list">
                     {ticketProducts.map(p => {
                       const isOn = selected.includes(p.id);
+                      const editing = editingNameId === p.id;
                       return (
                         <li
                           key={p.id}
                           className={`cam-modal__product-item${isOn ? ' cam-modal__product-item--on' : ''}`}
-                          onClick={() => toggleSelect(p.id)}
+                          onClick={() => !editing && toggleSelect(p.id)}
                         >
                           <span className="cam-modal__check">
-                            {isOn
-                              ? <CheckSquare size={18} strokeWidth={1.5} />
-                              : <Square size={18} strokeWidth={1.5} />}
+                            {isOn ? <CheckSquare size={18} strokeWidth={1.5} /> : <Square size={18} strokeWidth={1.5} />}
                           </span>
-                          <span className="cam-modal__product-name">{p.nombre}</span>
-                          <span className="cam-modal__product-qty">
-                            {p.cantidad} {p.cantidad === 1 ? t('nevera.unit_singular') : t('nevera.unit_plural')}
+                          <span className="cam-modal__product-name">
+                            {editing ? (
+                              <input
+                                className="cam-modal__name-input"
+                                value={p.nombre}
+                                list="cam-modal__nombres-list"
+                                autoFocus
+                                onClick={e => e.stopPropagation()}
+                                onChange={e => changeResultName(p.id, e.target.value)}
+                                onBlur={() => setEditingNameId(null)}
+                                onKeyDown={e => { if (e.key === 'Enter') setEditingNameId(null); e.stopPropagation(); }}
+                              />
+                            ) : (
+                              <span
+                                className="cam-modal__product-nombre"
+                                onClick={e => { e.stopPropagation(); setEditingNameId(p.id); }}
+                              >
+                                {p.nombre}
+                                <Pencil size={10} strokeWidth={2} className="cam-modal__edit-icon" />
+                              </span>
+                            )}
                             {p.precio_unidad != null && (
-                              <> · {(p.cantidad * p.precio_unidad).toLocaleString(undefined, { style: 'currency', currency: 'EUR' })}</>
+                              <span className="cam-modal__product-price">
+                                {(p.cantidad * p.precio_unidad).toLocaleString(undefined, { style: 'currency', currency: 'EUR' })}
+                              </span>
                             )}
                           </span>
+                          <div className="cam-modal__result-qty" onClick={e => e.stopPropagation()}>
+                            <button className="cam-modal__qty-btn" onClick={() => changeResultQty(p.id, -1)}>
+                              <Minus size={12} strokeWidth={2.5} />
+                            </button>
+                            <span className="cam-modal__qty-val">{p.cantidad}</span>
+                            <button className="cam-modal__qty-btn" onClick={() => changeResultQty(p.id, 1)}>
+                              <Plus size={12} strokeWidth={2.5} />
+                            </button>
+                          </div>
                         </li>
                       );
                     })}
                   </ul>
                   <div className="cam-modal__footer">
-                    <button className="cam-modal__btn-secondary" onClick={retake}>
+                    <button className="cam-modal__btn-secondary" onClick={retry}>
                       <RotateCcw size={14} strokeWidth={2} />
-                      {t('camera.retake')}
+                      {mode === 'photo' ? t('camera.retake') : t('camera.reupload')}
                     </button>
                     <button
                       className="cam-modal__btn-primary"
@@ -306,11 +492,12 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
             </>
 
           ) : (
+            /* ── Modo barcode ── */
             <>
               {phase === 'scanning' && (
                 <>
                   <div className="cam-modal__viewfinder cam-modal__viewfinder--barcode">
-                    <video ref={videoRef} autoPlay playsInline muted className="cam-modal__video" />
+                    <video ref={barcodeVideoRef} autoPlay playsInline muted className="cam-modal__video" />
                     <div className="cam-modal__scan-overlay">
                       <div className="cam-modal__scan-frame">
                         <div className="cam-modal__scan-line" />
@@ -327,66 +514,86 @@ export default function CameraModal({ mode, onClose, onAddProducts, action = 'ad
                 <div className="cam-modal__viewfinder">
                   <div className="cam-modal__analyzing-overlay cam-modal__analyzing-overlay--full">
                     <Loader2 size={36} strokeWidth={1.5} className="cam-modal__spinner" />
-                    <p>{t('camera.analyzing')}</p>
+                    <p>{t('camera.analyzing_barcode')}</p>
                   </div>
                 </div>
               )}
 
-              {phase === 'detected' && barcodeProduct && (
-                <div className="cam-modal__results">
-                  <div className="cam-modal__barcode-card">
-                    <p className="cam-modal__barcode-label">{t('camera.detected')}</p>
-                    <p className="cam-modal__barcode-name">{barcodeProduct.nombre}</p>
-                    {barcodeRaw && (
-                      <p style={{ fontSize: '0.7rem', color: '#888', fontFamily: 'monospace', margin: '2px 0 0' }}>{barcodeRaw}</p>
-                    )}
-                    {barcodeProduct.categoria && (
-                      <span className="cam-modal__barcode-cat">{barcodeProduct.categoria}</span>
-                    )}
-                    <div className="cam-modal__qty-row">
-                      <span className="cam-modal__qty-label">{t('camera.qty_label')}</span>
-                      <div className="cam-modal__qty-ctrl">
-                        <button className="cam-modal__qty-btn" onClick={() => setBarcodeQty(v => Math.max(1, v - 1))}>
-                          <Minus size={14} strokeWidth={2.5} />
-                        </button>
-                        <span className="cam-modal__qty-val">{barcodeQty}</span>
-                        <button className="cam-modal__qty-btn" onClick={() => setBarcodeQty(v => v + 1)}>
-                          <Plus size={14} strokeWidth={2.5} />
-                        </button>
-                      </div>
+              {phase === 'detected' && barcodeProduct && (() => {
+                const enNevera     = action === 'remove'
+                  ? productos.find(p => p.nombre.toLowerCase() === barcodeNombre.trim().toLowerCase())
+                  : null;
+                const maxQty       = enNevera ? enNevera.cantidad : null;
+                const noDisponible = action === 'remove' && !enNevera;
+                return (
+                  <div className="cam-modal__results">
+                    <div className="cam-modal__barcode-card">
+                      <p className="cam-modal__barcode-label">
+                        {barcodeProduct.nombrePersonalizado ? t('camera.detected_saved') : t('camera.detected')}
+                      </p>
+                      <input
+                        className="cam-modal__barcode-name-input"
+                        type="text"
+                        value={barcodeNombre}
+                        list="cam-modal__nombres-list"
+                        onChange={e => setBarcodeNombre(e.target.value)}
+                      />
+                      {barcodeRaw && (
+                        <p style={{ fontSize: '0.7rem', color: '#888', fontFamily: 'monospace', margin: '2px 0 0' }}>{barcodeRaw}</p>
+                      )}
+                      {barcodeProduct.categoria && (
+                        <span className="cam-modal__barcode-cat">{barcodeProduct.categoria}</span>
+                      )}
+                      {noDisponible ? (
+                        <p className="cam-modal__not-in-fridge">{t('nevera.not_found')}</p>
+                      ) : (
+                        <>
+                          <div className="cam-modal__qty-row">
+                            <span className="cam-modal__qty-label">{t('camera.qty_label')}</span>
+                            <div className="cam-modal__qty-ctrl">
+                              <button className="cam-modal__qty-btn" onClick={() => setBarcodeQty(v => Math.max(1, v - 1))}>
+                                <Minus size={14} strokeWidth={2.5} />
+                              </button>
+                              <span className="cam-modal__qty-val">
+                                {barcodeQty}{maxQty ? ` / ${maxQty}` : ''}
+                              </span>
+                              <button className="cam-modal__qty-btn" onClick={() => setBarcodeQty(v => maxQty ? Math.min(v + 1, maxQty) : v + 1)}>
+                                <Plus size={14} strokeWidth={2.5} />
+                              </button>
+                            </div>
+                          </div>
+                          {action === 'add' && (
+                            <div className="cam-modal__qty-row">
+                              <span className="cam-modal__qty-label">{t('camera.price_label')}</span>
+                              <input
+                                className="cam-modal__price-input"
+                                type="number" min="0" step="0.01" placeholder="0.00"
+                                value={barcodePrice}
+                                onChange={e => setBarcodePrice(e.target.value)}
+                              />
+                            </div>
+                          )}
+                        </>
+                      )}
                     </div>
-                    {action === 'add' && (
-                      <div className="cam-modal__qty-row">
-                        <span className="cam-modal__qty-label">{t('camera.price_label')}</span>
-                        <input
-                          className="cam-modal__price-input"
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          placeholder="0.00"
-                          value={barcodePrice}
-                          onChange={e => setBarcodePrice(e.target.value)}
-                        />
-                      </div>
-                    )}
+                    <div className="cam-modal__footer">
+                      <button className="cam-modal__btn-secondary" onClick={rescan}>
+                        <RotateCcw size={14} strokeWidth={2} />
+                        {t('camera.rescan')}
+                      </button>
+                      {!noDisponible && (
+                        <button className="cam-modal__btn-primary" onClick={confirmBarcode}>
+                          {action === 'remove' ? t('camera.confirm_remove') : t('camera.confirm_add')}
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div className="cam-modal__footer">
-                    <button className="cam-modal__btn-secondary" onClick={rescan}>
-                      <RotateCcw size={14} strokeWidth={2} />
-                      {t('camera.rescan')}
-                    </button>
-                    <button className="cam-modal__btn-primary" onClick={confirmBarcode}>
-                      {action === 'remove' ? t('camera.confirm_remove') : t('camera.confirm_add')}
-                    </button>
-                  </div>
-                </div>
-              )}
+                );
+              })()}
             </>
           )}
 
         </div>
-
-        <canvas ref={canvasRef} style={{ display: 'none' }} />
       </div>
     </div>
   );
