@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   UserCircle,
   ShieldCheck, ShieldOff, KeyRound, LogOut, Trash2,
-  ChevronRight, Sun, Moon, Palette, Sparkles, XCircle,
+  ChevronRight, Sun, Moon, Palette, Sparkles, XCircle, Send,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -38,6 +38,8 @@ export default function AccountPage() {
   const [confirmDelete,      setConfirmDelete]      = useState(false);
   const [confirmCancelPro,   setConfirmCancelPro]   = useState(false);
   const [cancelProLoading,   setCancelProLoading]   = useState(false);
+  const [tgVinculado,        setTgVinculado]        = useState(false);
+  const [tgLoading,          setTgLoading]          = useState(false);
 
   useEffect(() => {
     fetch(`${API}/api/cuenta/perfil`, {
@@ -47,6 +49,47 @@ export default function AccountPage() {
       .then(d => { setJoinDate(d.joinDate ?? null); setHas2fa(d.has2fa ?? false); })
       .catch(() => {});
   }, [token]);
+
+  useEffect(() => {
+    if (!isPro) return;
+    fetch(`${API}/api/telegram/estado`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(r => r.json())
+      .then(d => setTgVinculado(d.vinculado ?? false))
+      .catch(() => {});
+  }, [token, isPro]);
+
+  async function handleVincularTelegram() {
+    setTgLoading(true);
+    try {
+      const res  = await fetch(`${API}/api/telegram/vincular`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const bot = import.meta.env.VITE_TELEGRAM_BOT ?? 'BlypAppBot';
+        window.open(`https://t.me/${bot}?start=${data.codigo}`, '_blank');
+        setTimeout(() => setTgVinculado(true), 3000);
+      }
+    } finally {
+      setTgLoading(false);
+    }
+  }
+
+  async function handleDesvincularTelegram() {
+    setTgLoading(true);
+    try {
+      await fetch(`${API}/api/telegram/vincular`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setTgVinculado(false);
+    } finally {
+      setTgLoading(false);
+    }
+  }
 
   function handleCancelarPro() {
     // TODO: POST /api/pagos/cancelar
@@ -207,6 +250,47 @@ export default function AccountPage() {
                   )}
                 </div>
               </section>
+
+              {/* ── Integraciones (solo Pro) ── */}
+              {isPro && (
+                <section>
+                  <h3 className="account__section-title">Integraciones</h3>
+                  <div className="account__options">
+                    <div className="account__option-row">
+                      <div className="account__option-left">
+                        <div className="account__option-icon-wrap account__option-icon-wrap--shield">
+                          <Send size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="account__option-text">
+                          <span className="account__option-label">Bot de Telegram</span>
+                          <span className="account__option-desc">
+                            {tgVinculado
+                              ? 'Cuenta vinculada — gestiona tu nevera por voz'
+                              : 'Gestiona tu nevera por mensajes de voz'}
+                          </span>
+                        </div>
+                      </div>
+                      {tgVinculado ? (
+                        <button
+                          className="account__option-btn account__option-btn--danger-outline"
+                          onClick={handleDesvincularTelegram}
+                          disabled={tgLoading}
+                        >
+                          {tgLoading ? 'Desvinculando…' : 'Desvincular'}
+                        </button>
+                      ) : (
+                        <button
+                          className="account__option-btn"
+                          onClick={handleVincularTelegram}
+                          disabled={tgLoading}
+                        >
+                          {tgLoading ? 'Abriendo…' : 'Vincular'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </section>
+              )}
 
               {/* ── Apariencia ── */}
               <section>

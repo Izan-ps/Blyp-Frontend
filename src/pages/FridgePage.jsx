@@ -10,6 +10,7 @@ import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
 import CameraModal from '../components/CameraModal';
 import { useAuth } from '../context/AuthContext';
+import { formatCantidad, parseCantidad } from '../utils/fraccion';
 import './FridgePage.css';
 
 const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
@@ -84,7 +85,7 @@ export default function FridgePage() {
   async function sumar(id) {
     const producto = productos.find(p => p.id === id);
     if (!producto) return;
-    const nuevaCantidad = producto.cantidad + 1;
+    const nuevaCantidad = Math.round((parseFloat(producto.cantidad) + 0.5) * 1000) / 1000;
     const res = await fetch(`${API}/api/nevera/productos/${id}`, {
       method: 'PATCH',
       headers: authHeaders,
@@ -98,8 +99,8 @@ export default function FridgePage() {
 
   async function restar(id) {
     const producto = productos.find(p => p.id === id);
-    if (!producto || producto.cantidad <= 0) return;
-    const nuevaCantidad = producto.cantidad - 1;
+    if (!producto || parseFloat(producto.cantidad) <= 0) return;
+    const nuevaCantidad = Math.round((parseFloat(producto.cantidad) - 0.5) * 1000) / 1000;
     const res = await fetch(`${API}/api/nevera/productos/${id}`, {
       method: 'PATCH',
       headers: authHeaders,
@@ -301,9 +302,15 @@ export default function FridgePage() {
                       autoFocus
                     />
                     <div className="fridge__add-qty">
-                      <button className="product__btn product__btn--qty" onClick={() => setAddCantidad(v => Math.max(1, v - 1))}><Minus size={14} strokeWidth={2.5} /></button>
-                      <span className="fridge__add-qty-val">{addCantidad} {addCantidad === 1 ? t('nevera.unit_singular') : t('nevera.unit_plural')}</span>
-                      <button className="product__btn product__btn--qty" onClick={() => setAddCantidad(v => v + 1)}><Plus size={14} strokeWidth={2.5} /></button>
+                      <button className="product__btn product__btn--qty" onClick={() => setAddCantidad(v => Math.max(0.5, Math.round((parseCantidad(v) - 0.5) * 1000) / 1000))}><Minus size={14} strokeWidth={2.5} /></button>
+                      <input
+                        className="fridge__add-qty-input"
+                        value={formatCantidad(addCantidad)}
+                        onChange={e => setAddCantidad(parseCantidad(e.target.value) || 0.5)}
+                        onBlur={e => { const v = parseCantidad(e.target.value); setAddCantidad(v > 0 ? v : 0.5); }}
+                        aria-label="Cantidad"
+                      />
+                      <button className="product__btn product__btn--qty" onClick={() => setAddCantidad(v => Math.round((parseCantidad(v) + 0.5) * 1000) / 1000)}><Plus size={14} strokeWidth={2.5} /></button>
                     </div>
                     <button className="fridge__add-submit" onClick={handleAñadir}>{t('nevera.submit_add')}</button>
                     <button className="fridge__add-cancel" onClick={() => { setAddOpen(false); setAddNombre(''); setAddCantidad(1); }} aria-label={t('nevera.cancel')}>
@@ -432,7 +439,7 @@ export default function FridgePage() {
                             >
                               <Minus size={14} strokeWidth={2.5} />
                             </button>
-                            <span className="product__qty-val">{producto.cantidad}</span>
+                            <span className="product__qty-val">{formatCantidad(producto.cantidad)}</span>
                             <button
                               className="product__btn product__btn--qty"
                               onClick={() => sumar(producto.id)}
@@ -442,7 +449,7 @@ export default function FridgePage() {
                             </button>
                           </div>
                         ) : (
-                          <span className="product__qty-readonly">{producto.cantidad}</span>
+                          <span className="product__qty-readonly">{formatCantidad(producto.cantidad)}</span>
                         )}
                       </td>
                       {editMode && (

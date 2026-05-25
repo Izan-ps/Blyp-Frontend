@@ -324,6 +324,18 @@
   text-align: center;
 }
 
+.fridge__add-qty-input {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-brown);
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 44px;
+  text-align: center;
+  font-family: var(--font-body);
+}
+
 .fridge__add-price {
   width: 72px;
   font-size: var(--text-sm);
