@@ -106,6 +106,9 @@ export default function TermsPage() {
         </div>
 
       </main>
+      <div className="legal__back-wrap">
+        <Link to="/" className="legal__back-link">← Volver al inicio</Link>
+      </div>
       <Footer />
     </>
   );

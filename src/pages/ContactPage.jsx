@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -207,6 +208,9 @@ export default function ContactPage() {
         </div>
 
       </main>
+      <div className="legal__back-wrap">
+        <Link to="/" className="legal__back-link">← Volver al inicio</Link>
+      </div>
       <Footer />
     </>
   );

@@ -150,13 +150,13 @@ export default function DashboardPage() {
         <div className="dashboard__left">
           {/* Saludo */}
           <header className="dashboard__header">
-            <div className="dashboard__user">
+            <Link to="/account" className="dashboard__user">
               <UserCircle className="dashboard__avatar" strokeWidth={1.5} />
               <div className="dashboard__greeting">
                 <span className="dashboard__hello">{t('dashboard.hello')}</span>
                 <span className="dashboard__name">{name}</span>
               </div>
-            </div>
+            </Link>
             <Link to="/account" className="dashboard__config-link">
               <Settings size={14} strokeWidth={1.5} />
               {t('dashboard.settings')}
@@ -191,7 +191,7 @@ export default function DashboardPage() {
                         <p className="dash-card__overlay-msg">
                           {t('dashboard.upgradeTo')} <strong>{title}</strong>
                         </p>
-                        <Link to="/pro" className="btn-primary dash-card__upgrade">
+                        <Link to="/upgrade" className="btn-primary dash-card__upgrade">
                           {t('dashboard.seePlans')}
                         </Link>
                       </div>

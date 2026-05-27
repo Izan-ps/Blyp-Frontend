@@ -202,7 +202,7 @@ export default function ListsPage() {
       if (res.ok) {
         const nueva = await res.json();
         setListasGuardadas(p => [nueva, ...p]);
-        navigate('/lists?v=guardadas', { replace: true });
+        navigate('/lists', { replace: true });
       } else {
         const data = await res.json().catch(() => ({}));
         setSaveError(data.error ?? 'Error al guardar la lista');
@@ -212,7 +212,7 @@ export default function ListsPage() {
       if (res.ok) {
         const actualizada = await res.json();
         setListasGuardadas(p => p.map(l => l.id === view.id ? actualizada : l));
-        navigate('/lists?v=guardadas', { replace: true });
+        navigate('/lists', { replace: true });
       } else {
         const data = await res.json().catch(() => ({}));
         setSaveError(data.error ?? 'Error al guardar los cambios');
@@ -311,30 +311,45 @@ export default function ListsPage() {
                   <h1>Mis Listas</h1>
                 </div>
               </header>
-              <main className="lists__hub-main">
-                <div className="lists__hub-grid">
-                  {HUB_CARDS.map(({ id, title, icon: Icon, description }) => (
-                    <button key={id} className="lists-card"
-                      onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/lists?v=guardadas')}>
-                      <div className="lists-card__icon-wrap"><Icon className="lists-card__icon" strokeWidth={1.5} /></div>
-                      <h2 className="lists-card__title">{title}</h2>
-                      <p className="lists-card__desc">{description}</p>
-                    </button>
-                  ))}
-                </div>
-              </main>
-              <div className="lists__hub-mobile">
-                {HUB_CARDS.map(({ id, title, icon: Icon, description }) => (
-                  <button key={id} className="lists-nav-card"
-                    onClick={() => id === 'nueva' ? openEditor('nueva') : id === 'auto' ? openEditor('auto') : navigate('/lists?v=guardadas')}>
-                    <div className="lists-nav-card__icon"><Icon size={22} strokeWidth={1.5} /></div>
-                    <div className="lists-nav-card__info">
-                      <span className="lists-nav-card__title">{title}</span>
-                      <span className="lists-nav-card__sub">{description}</span>
+              <div className="lists__view-body">
+
+                <div className="saved-lista saved-lista--auto">
+                  <div className="saved-lista__top">
+                    <div className="saved-lista__name-row">
+                      <Zap size={13} strokeWidth={2} className="saved-lista__auto-icon" />
+                      <span className="saved-lista__nombre">Lista automática</span>
+                      <span className="saved-lista__badge">Auto</span>
                     </div>
-                    <ChevronRight size={16} strokeWidth={1.5} className="lists-nav-card__chevron" />
-                  </button>
+                    <div className="saved-lista__right">
+                      <button className="saved-lista__btn-usar" onClick={() => navigate('/lists?v=usar&id=auto')}>Usar</button>
+                      <button className="saved-lista__btn-editar" onClick={() => openEditor('auto')}>Editar</button>
+                    </div>
+                  </div>
+                  <span className="saved-lista__meta">{listaAuto.length} productos · se actualiza automáticamente</span>
+                </div>
+
+                {cargando ? (
+                  <p className="lists__view-empty">Cargando listas...</p>
+                ) : listasGuardadas.map(lista => (
+                  <div key={lista.id} className="saved-lista">
+                    <div className="saved-lista__top">
+                      <div className="saved-lista__name-row">
+                        <span className="saved-lista__nombre">{lista.nombre}</span>
+                      </div>
+                      <div className="saved-lista__right">
+                        <button className="saved-lista__btn-usar" onClick={() => navigate(`/lists?v=usar&id=${lista.id}`)}>Usar</button>
+                        <button className="saved-lista__btn-editar" onClick={() => openEditor(lista)}>Editar</button>
+                      </div>
+                    </div>
+                    <span className="saved-lista__meta">{lista.items.length} productos</span>
+                  </div>
                 ))}
+
+                <button className="lists__hub-add-btn" onClick={() => openEditor('nueva')}>
+                  <Plus size={16} strokeWidth={2.5} />
+                  Añadir lista
+                </button>
+
               </div>
             </>
           )}

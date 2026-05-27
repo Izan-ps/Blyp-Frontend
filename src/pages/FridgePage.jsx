@@ -15,6 +15,7 @@ import './FridgePage.css';
 
 const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
 
+
 export default function FridgePage() {
   const { t } = useTranslation();
   const { token } = useAuth();
@@ -384,6 +385,13 @@ export default function FridgePage() {
             )}
             {cargando ? (
               <p className="fridge__loading">{t('nevera.loading')}</p>
+            ) : productos.length === 0 ? (
+              <div className="fridge__empty">
+                <p className="fridge__empty-msg">Tu nevera está vacía</p>
+                <button className="fridge__empty-btn" onClick={() => { setEditMode(true); setAddOpen(true); }}>
+                  Añade tu primer producto
+                </button>
+              </div>
             ) : (
               <table className="fridge__table">
                 <thead>
@@ -466,9 +474,7 @@ export default function FridgePage() {
                           <div className="product__acciones">
                             <button
                               className="product__btn product__btn--delete"
-                              // Si el producto tiene stockMinimo configurado, se muestra confirmación antes de eliminar,
-          // ya que borrarlo quitará su referencia de la lista automática sin aviso.
-          onClick={() => producto.stockMinimo != null ? setDeleteConfirmId(producto.id) : eliminar(producto.id)}
+                              onClick={() => producto.stockMinimo != null ? setDeleteConfirmId(producto.id) : eliminar(producto.id)}
                               aria-label={t('nevera.delete_product')}
                               title={t('nevera.delete_title')}
                             >

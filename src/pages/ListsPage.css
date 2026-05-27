@@ -253,12 +253,23 @@
   padding: var(--space-3) var(--space-4);
   box-shadow: var(--shadow-card);
   flex-shrink: 0;
+  margin-bottom: var(--space-3);
+  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.saved-lista:hover {
+  box-shadow: var(--shadow-card-hover, 0 4px 16px rgba(0,0,0,0.10));
+  transform: translateY(-1px);
 }
 
 .saved-lista--auto {
   background-color: rgba(168, 166, 70, 0.07);
   border: 1px solid rgba(168, 166, 70, 0.2);
   box-shadow: none;
+}
+
+.saved-lista--auto:hover {
+  box-shadow: 0 4px 16px rgba(168, 166, 70, 0.15);
 }
 
 .saved-lista__top {
@@ -344,7 +355,7 @@
 }
 
 .saved-lista__item-qty {
-  color: var(--color-warm-gray);
+  color: var(--color-brown-mid);
   flex-shrink: 0;
 }
 
@@ -402,6 +413,29 @@
 
 .saved-lista__btn-usar:hover {
   background-color: rgba(189, 89, 49, 0.16);
+  border-color: var(--color-terracotta);
+}
+
+.lists__hub-add-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 18px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-family: var(--font-body);
+  color: var(--color-terracotta);
+  background: transparent;
+  border: 1.5px dashed rgba(189, 89, 49, 0.4);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  width: 100%;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.lists__hub-add-btn:hover {
+  background-color: rgba(189, 89, 49, 0.06);
   border-color: var(--color-terracotta);
 }
 
@@ -748,11 +782,13 @@
     align-items: center;
     gap: var(--space-3);
     min-height: 56px;
+    width: 100%;
     box-sizing: border-box;
     padding: var(--space-2) var(--space-5);
     background-color: var(--color-white);
     border-bottom: 1px solid var(--color-warm-gray-light);
     flex-shrink: 0;
+    overflow: hidden;
   }
 
   .lists__mobile-brand {
