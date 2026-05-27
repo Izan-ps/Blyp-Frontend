@@ -35,7 +35,7 @@ export default function PrivacyPage() {
               <section className="legal-section">
                 <h2>{t('privacy.s1_title')}</h2>
                 <p>
-                  {t('privacy.s1_p1')}<strong>Blyp</strong>{t('privacy.s1_p2')}<strong>privacidad@blyp.com</strong>.
+                  {t('privacy.s1_p1')}<strong>Blyp</strong>{t('privacy.s1_p2')}<strong>privacidad@appblyp.com</strong>.
                 </p>
               </section>
 
@@ -89,7 +89,7 @@ export default function PrivacyPage() {
                   <li><strong>{t('privacy.s6_d5_label')}</strong>{t('privacy.s6_d5')}</li>
                 </ul>
                 <p>
-                  {t('privacy.s6_contact1')}<strong>privacidad@blyp.com</strong>{t('privacy.s6_contact2')}<strong>{t('privacy.s6_authority')}</strong>{t('privacy.s6_contact3')}
+                  {t('privacy.s6_contact1')}<strong>privacidad@appblyp.com</strong>{t('privacy.s6_contact2')}<strong>{t('privacy.s6_authority')}</strong>{t('privacy.s6_contact3')}
                 </p>
               </section>
 

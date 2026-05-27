@@ -5,6 +5,9 @@ const STORAGE_KEY = 'blyp_auth';
 
 const AuthContext = createContext(null);
 
+// Lee la sesión guardada en sessionStorage. Se usa como valor inicial del estado
+// para que el usuario siga logado al recargar la página dentro de la misma pestaña.
+// sessionStorage se borra al cerrar la pestaña, a diferencia de localStorage.
 function leerSesion() {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
@@ -35,7 +38,8 @@ export function AuthProvider({ children }) {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error ?? 'Error al registrarse');
-    // No guardamos sesión — el usuario debe verificar su email primero
+    // No se guarda sesión: el backend crea el usuario como no verificado y envía
+    // un código por email. RegisterPage redirige a /verify-email para completar el proceso.
   }
 
   async function verificarEmail(email, codigo) {
@@ -67,6 +71,9 @@ export function AuthProvider({ children }) {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error ?? 'Error al iniciar sesión');
+    // Si el usuario tiene 2FA activo, el backend devuelve { pendiente2fa: true, email }.
+    // En ese caso NO se guarda sesión todavía — LoginPage redirige a /verify-2fa
+    // pasando el email por query param para que el usuario introduzca el código.
     if (data.pendiente2fa) return { pendiente2fa: true, email: data.email };
     guardarSesion(data);
     return { pendiente2fa: false };
@@ -87,6 +94,9 @@ export function AuthProvider({ children }) {
     borrarSesion();
   }
 
+  // Actualiza isPro y nombre en la sesión activa sin cerrar sesión.
+  // Se llama desde DashboardPage tras redirigir de Stripe (?upgraded=1)
+  // para reflejar el cambio de rol sin forzar un nuevo login.
   async function refreshUser() {
     if (!session?.token) return;
     try {

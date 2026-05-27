@@ -21,6 +21,8 @@ const TODAS_SUGERENCIAS = [
   'Una ensalada completa',
 ];
 
+// Devuelve 4 sugerencias aleatorias excluyendo las ya usadas en la sesión.
+// Cuando se agotan las no usadas, vuelve al pool completo para evitar quedarse sin sugerencias.
 function sugerenciasAleatorias(usadas) {
   const disponibles = TODAS_SUGERENCIAS.filter(s => !usadas.has(s));
   const fuente = disponibles.length >= 4 ? disponibles : TODAS_SUGERENCIAS;
@@ -31,6 +33,8 @@ export default function RecipesPage() {
   const { token } = useAuth();
   const [navOpen,     setNavOpen]     = useState(false);
   const [input,       setInput]       = useState('');
+  // Máquina de estados de la página: idle (entrada vacía) → loading → result.
+  // En estado 'result' el input-bar se oculta; el usuario puede pedir nueva receta.
   const [phase,       setPhase]       = useState('idle');
   const [receta,      setReceta]      = useState(null);
   const [usadas,      setUsadas]      = useState(new Set());
@@ -68,6 +72,7 @@ export default function RecipesPage() {
     }
   }
 
+  // Enter sin Shift envía el mensaje (igual que un chat). Shift+Enter inserta salto de línea.
   function handleKeyDown(e) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();

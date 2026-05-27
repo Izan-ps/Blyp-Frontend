@@ -37,6 +37,9 @@ export default function DashboardPage() {
     fetchMensajes().then(setTodosMensajes).catch(() => {});
   }, []);
 
+  // Stripe redirige a /dashboard?upgraded=1 tras completar el pago.
+  // Se espera 2s antes de llamar a refreshUser porque el webhook de Stripe
+  // puede tardar unos instantes en actualizar el rol en la BD.
   useEffect(() => {
     if (searchParams.get('upgraded') === '1') {
       setSearchParams({}, { replace: true });
@@ -44,6 +47,8 @@ export default function DashboardPage() {
     }
   }, []);
 
+  // Filtro de mensajes: "recientes" muestra solo los de los últimos 7 días;
+  // "historico" muestra todos los mensajes del usuario.
   const mensajes = filtro === 'recientes'
     ? todosMensajes.filter(m => diasDesdeHoy(m.fecha) <= 7)
     : todosMensajes;

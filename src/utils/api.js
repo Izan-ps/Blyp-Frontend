@@ -1,5 +1,7 @@
 const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
 
+// Lee el token directamente de sessionStorage en lugar de usar el contexto de React.
+// Esto permite llamar a estas funciones desde cualquier sitio sin depender del árbol de componentes.
 function getToken() {
   try {
     const raw = sessionStorage.getItem('blyp_auth');

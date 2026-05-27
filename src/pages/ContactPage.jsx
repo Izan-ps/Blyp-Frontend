@@ -96,11 +96,11 @@ export default function ContactPage() {
                   <ul className="contacto-info__list">
                     <li className="contacto-info__item">
                       <span className="contacto-info__label">{t('contact.label_general')}</span>
-                      <span className="contacto-info__value">general@blyp.com</span>
+                      <span className="contacto-info__value">general@appblyp.com</span>
                     </li>
                     <li className="contacto-info__item">
                       <span className="contacto-info__label">{t('contact.label_privacy')}</span>
-                      <span className="contacto-info__value">privacidad@blyp.com</span>
+                      <span className="contacto-info__value">privacidad@appblyp.com</span>
                     </li>
                     <li className="contacto-info__item">
                       <span className="contacto-info__label">{t('contact.label_hours')}</span>

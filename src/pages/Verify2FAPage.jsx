@@ -11,6 +11,8 @@ export default function Verify2FAPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
+  // El email llega como query param desde LoginPage cuando el backend devuelve { pendiente2fa: true }.
+  // Solo tras verificar el código el contexto guarda la sesión y redirige al dashboard.
   const email = searchParams.get('email') ?? '';
 
   const [digits,   setDigits]   = useState(Array(CODE_LENGTH).fill(''));

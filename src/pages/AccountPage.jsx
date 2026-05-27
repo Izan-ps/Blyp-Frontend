@@ -29,6 +29,7 @@ export default function AccountPage() {
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  // Stripe redirige a /account?upgrade=success tras completar el pago desde UpgradePage.
   const upgradeSuccess = searchParams.get('upgrade') === 'success';
 
   const [navOpen,    setNavOpen]    = useState(false);
@@ -60,6 +61,11 @@ export default function AccountPage() {
       .catch(() => {});
   }, [token, isPro]);
 
+  // Flujo de vinculación de Telegram:
+  // 1. El backend genera un código de un solo uso de 6 caracteres (válido 15 min).
+  // 2. Se abre t.me/BlypAppBot?start=<código> en nueva pestaña.
+  // 3. El usuario manda el comando /start al bot; el bot valida el código y vincula la cuenta.
+  // 4. Se asume éxito tras 3s (no hay callback del bot al frontend en este flujo).
   async function handleVincularTelegram() {
     setTgLoading(true);
     try {
@@ -91,6 +97,7 @@ export default function AccountPage() {
     }
   }
 
+  // Cancela la suscripción en Stripe y actualiza el rol en sesión via refreshUser.
   async function handleCancelarPro() {
     setCancelProLoading(true);
     try {

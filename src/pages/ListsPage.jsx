@@ -42,6 +42,8 @@ export default function ListsPage() {
   const navigate = useNavigate();
   const [navOpen, setNavOpen] = useState(false);
 
+  // La página es URL-driven: el parámetro ?v= determina qué vista se muestra.
+  // Valores posibles: hub (sin ?v), guardadas, auto, nueva, usar&id=X, edit&id=X
   const vParam  = searchParams.get('v');
   const idParam = searchParams.get('id');
   const view       = (vParam === 'edit' && idParam) ? { id: idParam } : (vParam || null);
@@ -76,6 +78,9 @@ export default function ListsPage() {
   const isSavedEdit = view && typeof view === 'object' && view.id;
   const isEditor    = view === 'auto' || view === 'nueva' || isSavedEdit;
 
+  // viewKey cambia cada vez que se navega a una vista diferente. Se usa como
+  // dependencia en el useEffect que inicializa el estado del editor, para
+  // garantizar un reset limpio al cambiar de vista (por ejemplo, de edit a nueva).
   const viewKey = isUsar ? `usar-${idParam}` : isSavedEdit ? `edit-${view.id}` : (view ?? 'hub');
 
   const cargarDatos = useCallback(async () => {
@@ -104,6 +109,8 @@ export default function ListsPage() {
       setUsarItems(items.map(i => ({ ...i, completado: false })));
     } else if (view === 'nueva') {
       try {
+        // Pre-carga los productos que el usuario añadió desde FridgePage ("+ Añadir a mi lista").
+        // Se borran del localStorage después de leerlos para no volver a cargarlos la próxima vez.
         const pending = JSON.parse(localStorage.getItem('blyp_pending_lista') ?? '[]');
         setEditorItems(pending.map(i => ({ id: crypto.randomUUID(), nombre: i.nombre, cantidad: i.cantidad })));
         if (pending.length > 0) localStorage.removeItem('blyp_pending_lista');
@@ -128,8 +135,9 @@ export default function ListsPage() {
     setAddCantidad(1);
   }, [viewKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Cuando los datos cargan después de que ya estemos en la vista de edición
-  // (p.ej. acceso directo por URL o refresh)
+  // Inicializa el editor cuando la lista llega de la API después de que ya estamos
+  // en la vista ?v=edit (acceso directo por URL o refresh de página).
+  // editInitialized evita sobreescribir cambios del usuario si los datos se recargan.
   useEffect(() => {
     if (!isSavedEdit || editInitialized.current) return;
     const lista = listasGuardadas.find(l => l.id === view?.id);
@@ -422,7 +430,10 @@ export default function ListsPage() {
             </>
           )}
 
-          {/* ══ VISTA: Usar lista (modo compra) ══ */}
+          {/* ══ VISTA: Usar lista (modo compra) ══
+               Los checkboxes son solo estado local — no se persisten en la BD.
+               El campo 'completado' en item_lista existe en la BD pero aquí
+               se ignora intencionalmente: cada sesión de compra empieza limpia. */}
           {isUsar && (
             <>
               <header className="lists__header">

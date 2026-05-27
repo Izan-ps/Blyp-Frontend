@@ -11,6 +11,8 @@ export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
+  // El email llega como query param (?email=...) desde RegisterPage para mostrarlo en la UI.
+  // No se guarda sesión hasta que el código sea correcto (verificarEmail en AuthContext).
   const email = searchParams.get('email') ?? '';
 
   const [digits,   setDigits]   = useState(Array(CODE_LENGTH).fill(''));

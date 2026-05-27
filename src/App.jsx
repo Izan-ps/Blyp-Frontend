@@ -3,7 +3,7 @@ import { useEffect, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 
-// Public pages
+// Páginas públicas — accesibles sin sesión
 const HomePage           = lazy(() => import('./pages/HomePage'));
 const LoginPage          = lazy(() => import('./pages/LoginPage'));
 const RegisterPage       = lazy(() => import('./pages/RegisterPage'));
@@ -15,7 +15,7 @@ const CookiesPage        = lazy(() => import('./pages/CookiesPage'));
 const ContactPage        = lazy(() => import('./pages/ContactPage'));
 const NotFoundPage       = lazy(() => import('./pages/NotFoundPage'));
 
-// Private pages
+// Páginas privadas — requieren sesión activa (JWT en sessionStorage)
 const DashboardPage      = lazy(() => import('./pages/DashboardPage'));
 const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage'));
 const FridgePage         = lazy(() => import('./pages/FridgePage'));
@@ -26,19 +26,8 @@ const RecipesPage        = lazy(() => import('./pages/RecipesPage'));
 const AccountPage        = lazy(() => import('./pages/AccountPage'));
 const UpgradePage        = lazy(() => import('./pages/UpgradePage'));
 
-/**
- * App — Define todas las rutas de la aplicación
- *
- * Rutas públicas (sin sesión):
- *   /           → HomePage
- *   /login      → LoginPage
- *   /register   → RegisterPage
- *
- * Rutas privadas (requieren sesión):
- *   /minevera   → MiNeveraPage  (y todas las páginas internas que vengan)
- *
- * Cualquier ruta desconocida redirige a /
- */
+// FaviconSync: cambia el favicon dinámicamente según si el usuario tiene plan Pro o no.
+// Se monta dentro de AuthProvider para tener acceso al contexto de sesión.
 function FaviconSync() {
   const { user } = useAuth();
   const isPro = user?.isPro ?? false;
@@ -53,6 +42,10 @@ function FaviconSync() {
   return null;
 }
 
+// Guards de navegación: componentes inline que envuelven rutas en el árbol de Routes.
+// RequireAuth → redirige a "/" si no hay sesión activa.
+// RequirePro  → redirige a "/upgrade" si el usuario no tiene plan Pro.
+// RedirectIfAuth → redirige al dashboard si ya hay sesión (evita que un usuario logado acceda a login/register).
 function RequireAuth({ children }) {
   const { isAuth } = useAuth();
   if (!isAuth) return <Navigate to="/" replace />;
@@ -100,7 +93,7 @@ export default function App() {
           <Route path="/expenses"  element={<RequireAuth><RequirePro><ExpensesPage /></RequirePro></RequireAuth>} />
           <Route path="/recipes"   element={<RequireAuth><RequirePro><RecipesPage /></RequirePro></RequireAuth>} />
 
-          {/* ── Additional public routes ── */}
+          {/* ── Rutas legales públicas ── */}
           <Route path="/privacy"  element={<PrivacyPage />} />
           <Route path="/terms"    element={<TermsPage />} />
           <Route path="/cookies"  element={<CookiesPage />} />

@@ -38,6 +38,8 @@ export default function MessagesPage() {
   const [mensajes, setMensajes] = useState([]);
   const [cargando, setCargando] = useState(true);
 
+  // En escritorio (≥1024px) los mensajes se muestran en el aside del Dashboard,
+  // por lo que esta página solo existe para móvil. Si se accede desde escritorio, redirige.
   useEffect(() => {
     if (window.innerWidth >= 1024) navigate('/dashboard', { replace: true });
   }, [navigate]);

@@ -72,7 +72,7 @@ export default function CookiesPage() {
               <section className="legal-section">
                 <h2>{t('cookies.s4_title')}</h2>
                 <p>{t('cookies.s4_p1')}</p>
-                <p>{t('cookies.s4_p2_before')}<strong>privacidad@blyp.com</strong>.</p>
+                <p>{t('cookies.s4_p2_before')}<strong>privacidad@appblyp.com</strong>.</p>
               </section>
 
             </div>

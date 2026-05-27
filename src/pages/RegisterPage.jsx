@@ -45,6 +45,8 @@ export default function RegisterPage() {
     else if (email !== emailRepeat)
       errs.emailRepeat = t('register.err_emailRepeat_mismatch');
 
+    // La contraseña debe alcanzar nivel 4 (todos los requisitos cumplidos).
+    // getPasswordStrength devuelve 0–4 según cuántos criterios se cumplen.
     if (getPasswordStrength(password) < 4)
       errs.password = t('register.err_password_strength');
 
@@ -67,6 +69,8 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       await register(nombre.trim(), email, password);
+      // El backend crea el usuario no verificado y envía el código por email.
+      // No se guarda sesión aquí; el usuario debe verificar el email primero.
       navigate(`/verify-email?email=${encodeURIComponent(email)}`, { replace: true });
     } catch (err) {
       setErrors({ general: err.message });

@@ -34,6 +34,8 @@ export default function UpgradePage() {
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState('');
 
+  // El backend crea una sesión de Stripe Checkout y devuelve la URL de redirección.
+  // Tras el pago, Stripe redirige al usuario a /dashboard?upgraded=1 (success_url configurado en el backend).
   async function handleSuscribirse() {
     setLoading(true);
     setError('');

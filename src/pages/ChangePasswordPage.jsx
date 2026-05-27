@@ -30,6 +30,8 @@ export default function ChangePasswordPage() {
 
   const digitRefs = useRef([]);
 
+  // Al montar la página se solicita automáticamente el envío del código por email.
+  // No hace falta que el usuario pulse ningún botón — el código llega al abrir la página.
   useEffect(() => {
     fetch(`${API}/api/cuenta/solicitar-cambio-password`, {
       method: 'POST',
@@ -42,7 +44,10 @@ export default function ChangePasswordPage() {
   const codeComplete = digits.every(d => d !== '');
   const pwdMatch    = newPwd && confirmPwd && newPwd === confirmPwd;
 
-  // ── OTP handlers ──────────────────────────────────────────────────────────
+  // Gestión del campo OTP de 6 dígitos:
+  // - handleDigit: acepta un dígito y mueve el foco al siguiente campo automáticamente.
+  // - handleDigitKey: Backspace borra y retrocede; flechas mueven el foco entre casillas.
+  // - handlePaste: permite pegar el código completo de una vez.
   function handleDigit(i, raw) {
     const v = raw.replace(/\D/g, '').slice(-1);
     const next = [...digits];
@@ -74,7 +79,6 @@ export default function ChangePasswordPage() {
     digitRefs.current[focus]?.focus();
   }
 
-  // ── Validation & submit ───────────────────────────────────────────────────
   function validate() {
     const e = {};
     if (!codeComplete)              e.code       = 'Introduce el código de 6 dígitos';
@@ -110,7 +114,6 @@ export default function ChangePasswordPage() {
     }
   }
 
-  // ── Success screen ────────────────────────────────────────────────────────
   if (step === 'success') {
     return (
       <div className="cpwd">
@@ -148,7 +151,6 @@ export default function ChangePasswordPage() {
     );
   }
 
-  // ── Form screen ───────────────────────────────────────────────────────────
   return (
     <div className="cpwd">
       <MobilePageHeader title="Cambiar contraseña" navOpen={navOpen} setNavOpen={setNavOpen} />

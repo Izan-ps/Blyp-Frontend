@@ -5,6 +5,8 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './auth.css';
 
+// Bloqueo por intentos fallidos: tras MAX_ATTEMPTS errores consecutivos el formulario
+// se deshabilita durante LOCKOUT_MS milisegundos y muestra una cuenta atrás.
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS   = 30_000;
 
@@ -23,6 +25,7 @@ export default function LoginPage() {
 
   const isLocked = lockedUntil > Date.now();
 
+  // Actualiza el contador de segundos restantes mientras el formulario está bloqueado.
   useEffect(() => {
     if (!lockedUntil) return;
     const id = setInterval(() => {
@@ -33,7 +36,7 @@ export default function LoginPage() {
     return () => clearInterval(id);
   }, [lockedUntil]);
 
-  // Llamar cuando el backend devuelva error de credenciales (401/403)
+  // Incrementa el contador de fallos y activa el bloqueo al llegar al límite.
   function recordFailure() {
     const next = attempts + 1;
     if (next >= MAX_ATTEMPTS) {
@@ -65,6 +68,8 @@ export default function LoginPage() {
     try {
       const result = await login(email, password);
       setAttempts(0);
+      // Si el usuario tiene 2FA activo el backend no devuelve token todavía.
+      // Se pasa el email por URL para que Verify2FAPage pueda completar el login.
       if (result.pendiente2fa) {
         navigate(`/verify-2fa?email=${encodeURIComponent(result.email)}`, { replace: true });
       } else {

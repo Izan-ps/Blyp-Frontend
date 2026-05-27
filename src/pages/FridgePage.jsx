@@ -74,6 +74,7 @@ export default function FridgePage() {
     setAddOpen(false);
   }
 
+  // Ciclo de ordenación: null (orden original) → asc (menor a mayor) → desc (mayor a menor) → null
   function toggleSort() {
     setSortDir(prev => prev === null ? 'asc' : prev === 'asc' ? 'desc' : null);
   }
@@ -120,6 +121,8 @@ export default function FridgePage() {
     if (res.ok) setProductos(prev => prev.filter(p => p.id !== id));
   }
 
+  // Elimina o descuenta varios productos de una vez. Lo usa CameraModal en modo
+  // "eliminar por barcode": escanea y descuenta la cantidad del producto identificado.
   async function eliminarLote(items) {
     const actualizados = [...productos];
     for (const { nombre, cantidad } of items) {
@@ -146,6 +149,9 @@ export default function FridgePage() {
   }
 
 
+  // Actualiza el stock mínimo de un producto. Cuando la cantidad cae por debajo
+  // de este umbral, el producto aparece en la lista automática (/api/listas/auto).
+  // Pasar nuevoMinimo=null elimina el umbral (botón "Sin mínimo").
   async function saveStockMinimo(producto, nuevoMinimo) {
     const res = await fetch(`${API}/api/nevera/productos/${producto.id}`, {
       method: 'PATCH',
@@ -164,6 +170,9 @@ export default function FridgePage() {
     }
   }
 
+  // Guarda el producto en localStorage para pre-cargar la vista "nueva" de ListsPage.
+  // ListsPage lee 'blyp_pending_lista' al montar la vista ?v=nueva y lo borra tras leerlo.
+  // Si el producto ya está en el pendiente, incrementa su cantidad en vez de duplicarlo.
   function añadirALista(producto) {
     try {
       const current = JSON.parse(localStorage.getItem('blyp_pending_lista') ?? '[]');
@@ -457,7 +466,9 @@ export default function FridgePage() {
                           <div className="product__acciones">
                             <button
                               className="product__btn product__btn--delete"
-                              onClick={() => producto.stockMinimo != null ? setDeleteConfirmId(producto.id) : eliminar(producto.id)}
+                              // Si el producto tiene stockMinimo configurado, se muestra confirmación antes de eliminar,
+          // ya que borrarlo quitará su referencia de la lista automática sin aviso.
+          onClick={() => producto.stockMinimo != null ? setDeleteConfirmId(producto.id) : eliminar(producto.id)}
                               aria-label={t('nevera.delete_product')}
                               title={t('nevera.delete_title')}
                             >
