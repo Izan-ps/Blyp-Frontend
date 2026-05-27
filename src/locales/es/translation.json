@@ -308,7 +308,9 @@
     "err_email_invalid": "El correo no tiene un formato válido",
     "err_subject": "Selecciona un asunto",
     "err_message_required": "Escribe tu mensaje",
-    "err_message_min": "El mensaje debe tener al menos 20 caracteres"
+    "err_message_min": "El mensaje debe tener al menos 20 caracteres",
+    "err_send": "No se pudo enviar el mensaje. Inténtalo de nuevo.",
+    "sending": "Enviando…"
   },
   "privacy": {
     "page_title": "Política de privacidad — Blyp",
@@ -390,11 +392,11 @@
     "s3_p": "Blyp ofrece dos niveles de servicio:",
     "s3_i1_label": "Plan Normal (gratuito):",
     "s3_i1_before": " acceso al inventario, listas de la compra y hasta ",
-    "s3_i1_tickets": "2 lecturas de ticket al mes",
+    "s3_i1_tickets": "3 lecturas de ticket al mes",
     "s3_i1_after": " mediante reconocimiento de imagen.",
     "s3_i2_label": "Plan Pro:",
     "s3_i2_before": " incluye todo lo del plan Normal, más análisis de gastos, recetas personalizadas con IA y hasta ",
-    "s3_i2_tickets": "4 lecturas de ticket al mes",
+    "s3_i2_tickets": "7 lecturas de ticket al mes",
     "s3_i2_after": ". Estará disponible próximamente con suscripción de pago.",
     "s3_p2": "Blyp puede modificar las funciones incluidas en cada plan con previo aviso a los usuarios.",
     "s4_title": "4. Uso aceptable",

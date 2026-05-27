@@ -87,13 +87,25 @@ export function AuthProvider({ children }) {
     borrarSesion();
   }
 
+  async function refreshUser() {
+    if (!session?.token) return;
+    try {
+      const res = await fetch(`${API}/api/cuenta/perfil`, {
+        headers: { Authorization: `Bearer ${session.token}` },
+      });
+      if (!res.ok) return;
+      const perfil = await res.json();
+      guardarSesion({ ...session, isPro: perfil.isPro, nombre: perfil.nombre });
+    } catch { /* silently ignore */ }
+  }
+
   // session = { token, nombre, email, isPro } | null
   const user   = session ? { name: session.nombre, email: session.email, isPro: session.isPro } : null;
   const token  = session?.token ?? null;
   const isAuth = !!session;
 
   return (
-    <AuthContext.Provider value={{ user, token, isAuth, login, register, verificarEmail, reenviarCodigo, verificar2fa, logout }}>
+    <AuthContext.Provider value={{ user, token, isAuth, login, register, verificarEmail, reenviarCodigo, verificar2fa, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -22,7 +22,7 @@ function formatJoinDate(dateStr) {
 }
 
 export default function AccountPage() {
-  const { user, token, logout } = useAuth();
+  const { user, token, logout, refreshUser } = useAuth();
   const { theme, toggle: toggleTheme, colorblind, toggleColorblind } = useTheme();
   const isPro   = user?.isPro ?? false;
   const nombre  = user?.name  ?? 'Usuario';
@@ -91,14 +91,21 @@ export default function AccountPage() {
     }
   }
 
-  function handleCancelarPro() {
-    // TODO: POST /api/pagos/cancelar
-    // Stripe cancela al final del periodo pagado, el webhook actualiza is_pro en BD
+  async function handleCancelarPro() {
     setCancelProLoading(true);
-    setTimeout(() => {
-      setCancelProLoading(false);
+    try {
+      const res = await fetch(`${API}/api/pagos/cancelar`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error();
       setConfirmCancelPro(false);
-    }, 1000);
+      await refreshUser();
+    } catch {
+      // silently close — the user can retry
+    } finally {
+      setCancelProLoading(false);
+    }
   }
 
   async function handleToggle2FA() {

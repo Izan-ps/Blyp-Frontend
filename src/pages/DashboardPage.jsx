@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { UserCircle, Refrigerator, ClipboardList, Wallet, ChefHat, Lock, MessageSquare, ChevronRight, Settings, Sparkles, X, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -15,7 +15,8 @@ function diasDesdeHoy(fechaStr) {
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useTranslation();
   const planes = usePlanes();
   const isPro = user?.isPro ?? false;
@@ -34,6 +35,13 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchMensajes().then(setTodosMensajes).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (searchParams.get('upgraded') === '1') {
+      setSearchParams({}, { replace: true });
+      setTimeout(() => refreshUser(), 2000);
+    }
   }, []);
 
   const mensajes = filtro === 'recientes'

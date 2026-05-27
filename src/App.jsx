@@ -13,6 +13,7 @@ const PrivacyPage        = lazy(() => import('./pages/PrivacyPage'));
 const TermsPage          = lazy(() => import('./pages/TermsPage'));
 const CookiesPage        = lazy(() => import('./pages/CookiesPage'));
 const ContactPage        = lazy(() => import('./pages/ContactPage'));
+const NotFoundPage       = lazy(() => import('./pages/NotFoundPage'));
 
 // Private pages
 const DashboardPage      = lazy(() => import('./pages/DashboardPage'));
@@ -105,8 +106,8 @@ export default function App() {
           <Route path="/cookies"  element={<CookiesPage />} />
           <Route path="/contact"  element={<ContactPage />} />
 
-          {/* ── Fallback: ruta desconocida → inicio ── */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* ── Fallback: ruta desconocida ── */}
+          <Route path="*" element={<NotFoundPage />} />
 
           </Routes>
           </Suspense>

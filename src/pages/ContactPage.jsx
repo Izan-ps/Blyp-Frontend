@@ -26,6 +26,10 @@ export default function ContactPage() {
   const [mensaje, setMensaje] = useState('');
   const [errors,  setErrors]  = useState({});
   const [sent,    setSent]    = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [apiError, setApiError] = useState('');
+
+  const API = import.meta.env.VITE_API_URL ?? '';
 
   function clearError(field) {
     setErrors(v => ({ ...v, [field]: undefined }));
@@ -42,13 +46,26 @@ export default function ContactPage() {
     return errs;
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const errs = validate();
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
 
-    // TODO: POST /api/contacto
-    setSent(true);
+    setLoading(true);
+    setApiError('');
+    try {
+      const res = await fetch(`${API}/api/contacto`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, email, asunto, mensaje }),
+      });
+      if (!res.ok) throw new Error();
+      setSent(true);
+    } catch {
+      setApiError(t('contact.err_send'));
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -175,8 +192,10 @@ export default function ContactPage() {
                       {errors.mensaje && <span className="contacto-error">{errors.mensaje}</span>}
                     </div>
 
-                    <button type="submit" className="contacto-submit">
-                      {t('contact.submit')}
+                    {apiError && <p className="contacto-error contacto-error--api">{apiError}</p>}
+
+                    <button type="submit" className="contacto-submit" disabled={loading}>
+                      {loading ? t('contact.sending') : t('contact.submit')}
                     </button>
 
                   </form>

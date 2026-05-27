@@ -4,20 +4,10 @@ import { Sparkles, Wallet, ChefHat, ScanLine, Check, ArrowLeft, Loader2 } from '
 import AppNav from '../components/AppNav';
 import MobilePageHeader from '../components/MobilePageHeader';
 import Footer from '../components/Footer';
+import { useAuth } from '../context/AuthContext';
 import './UpgradePage.css';
 
-// ── Stub — reemplazar con llamada real al backend ─────────────────────────────
-// TODO: POST /api/pagos/crear-sesion → redirigir a session.url (Stripe Checkout)
-async function crearSesionPago() {
-  // const res = await fetch('/api/pagos/crear-sesion', {
-  //   method: 'POST',
-  //   headers: { Authorization: `Bearer ${token}` },
-  // });
-  // const data = await res.json();
-  // window.location.href = data.url; // redirige a Stripe
-  throw new Error('TODO: integrar Stripe');
-}
-// ─────────────────────────────────────────────────────────────────────────────
+const API = import.meta.env.VITE_API_URL ?? '';
 
 const BENEFICIOS = [
   {
@@ -33,12 +23,13 @@ const BENEFICIOS = [
   {
     icon: <ScanLine size={22} strokeWidth={1.5} />,
     titulo: 'Más escaneos de tickets',
-    desc: '4 escaneos de ticket al mes (el doble que el plan gratuito).',
+    desc: '7 escaneos de ticket al mes frente a los 3 del plan gratuito.',
   },
 ];
 
 export default function UpgradePage() {
-  const navigate = useNavigate();
+  const navigate    = useNavigate();
+  const { token }   = useAuth();
   const [navOpen, setNavOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState('');
@@ -47,9 +38,15 @@ export default function UpgradePage() {
     setLoading(true);
     setError('');
     try {
-      await crearSesionPago();
+      const res = await fetch(`${API}/api/pagos/crear-sesion`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      window.location.href = data.url;
     } catch {
-      setError('El sistema de pagos aún no está disponible. Vuelve pronto.');
+      setError('No se pudo iniciar el pago. Inténtalo de nuevo.');
       setLoading(false);
     }
   }
