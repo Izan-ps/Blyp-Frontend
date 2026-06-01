@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import {
   Refrigerator, Plus, Minus, Trash2,
   ArrowUp, ArrowDown, ChevronsUpDown,
-  ChevronDown, Pencil, Receipt, ScanLine, Camera, X,
+  ChevronDown, Pencil, Receipt, ScanLine, Camera, X, ShoppingCart,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AppNav from '../components/AppNav';
@@ -24,15 +24,16 @@ export default function FridgePage() {
   const [cargando, setCargando]         = useState(true);
   const [navOpen, setNavOpen]           = useState(false);
   const [sortDir, setSortDir]           = useState(null);
-  const [editMode, setEditMode]         = useState(false);
   const [addOpen, setAddOpen]           = useState(false);
   const [addNombre, setAddNombre]       = useState('');
   const [addCantidad, setAddCantidad]   = useState(1);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [cameraMode, setCameraMode]     = useState(null);
   const [cameraAction, setCameraAction] = useState('add');
-  const [addedToListId, setAddedToListId] = useState(null);
-  const [deleteConfirmId,  setDeleteConfirmId]  = useState(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+  const [listaModal, setListaModal] = useState(null); // { producto, cantidadEnLista }
+  const [listaModalCantidad, setListaModalCantidad] = useState(1);
+  const [listaModalAdded, setListaModalAdded] = useState(false);
   const dropdownRef = useRef(null);
 
   const authHeaders = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
@@ -57,7 +58,7 @@ export default function FridgePage() {
   }, []);
 
   async function handleAñadir() {
-    if (!addNombre.trim()) return;
+    if (!addNombre.trim()) { setAddOpen(false); return; }
     const res = await fetch(`${API}/api/nevera/productos`, {
       method: 'POST',
       headers: authHeaders,
@@ -111,6 +112,7 @@ export default function FridgePage() {
     if (res.ok) {
       const actualizado = await res.json();
       setProductos(prev => prev.map(p => p.id === id ? actualizado : p));
+      window.dispatchEvent(new CustomEvent('blyp:mensajes-update'));
     }
   }
 
@@ -171,23 +173,20 @@ export default function FridgePage() {
     }
   }
 
-  // Guarda el producto en localStorage para pre-cargar la vista "nueva" de ListsPage.
-  // ListsPage lee 'blyp_pending_lista' al montar la vista ?v=nueva y lo borra tras leerlo.
-  // Si el producto ya está en el pendiente, incrementa su cantidad en vez de duplicarlo.
-  function añadirALista(producto) {
-    try {
-      const current = JSON.parse(localStorage.getItem('blyp_pending_lista') ?? '[]');
-      const idx = current.findIndex(i => i.nombre.toLowerCase() === producto.nombre.toLowerCase());
-      if (idx !== -1) {
-        current[idx].cantidad += 1;
-      } else {
-        current.push({ nombre: producto.nombre, cantidad: 1 });
-      }
-      localStorage.setItem('blyp_pending_lista', JSON.stringify(current));
-    } catch (_) {}
+  function abrirModalLista(producto) {
+    setListaModal({ producto });
+    setListaModalCantidad(1);
+    setListaModalAdded(false);
+  }
 
-    setAddedToListId(producto.id);
-    setTimeout(() => setAddedToListId(prev => prev === producto.id ? null : prev), 1200);
+  async function confirmarAñadirALista() {
+    await fetch(`${API}/api/listas/auto/items`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ nombre: listaModal.producto.nombre, cantidad: listaModalCantidad }),
+    });
+    setListaModalAdded(true);
+    setTimeout(() => setListaModal(null), 1500);
   }
 
   async function añadirLote(items) {
@@ -239,20 +238,56 @@ export default function FridgePage() {
               </div>
               <p className="fridge__threshold-product">{prod?.nombre}</p>
               <p className="fridge__delete-confirm__msg">
-                Al eliminar este producto <strong>no se añadirá automáticamente</strong> a tu lista de la compra. Si lo necesitas, tendrás que añadirlo tú manualmente.
+                ¿Seguro que quieres eliminar <strong>{prod?.nombre}</strong> de tu nevera? Esta acción no se puede deshacer.
               </p>
               <div className="fridge__threshold-footer">
                 <button className="fridge__threshold-btn-secondary" onClick={() => setDeleteConfirmId(null)}>
                   Cancelar
                 </button>
                 <button className="fridge__threshold-btn-primary fridge__threshold-btn-primary--danger" onClick={() => { eliminar(deleteConfirmId); setDeleteConfirmId(null); }}>
-                  Eliminar igualmente
+                  Sí, eliminar
                 </button>
               </div>
             </div>
           </div>
         );
       })()}
+
+      {listaModal && (
+        <div className="fridge__threshold-overlay" onClick={() => !listaModalAdded && setListaModal(null)}>
+          <div className="fridge__threshold-modal" onClick={e => e.stopPropagation()}>
+            {listaModalAdded ? (
+              <div className="fridge__lista-modal-added">
+                <span className="fridge__lista-modal-check">✓</span>
+                <p>¡Añadido a tu lista!</p>
+              </div>
+            ) : (
+              <>
+                <div className="fridge__threshold-header">
+                  <span className="fridge__threshold-title">Añadir a mi lista</span>
+                  <button className="fridge__threshold-close" onClick={() => setListaModal(null)}>
+                    <X size={18} strokeWidth={2} />
+                  </button>
+                </div>
+                <p className="fridge__threshold-product">{listaModal.producto.nombre}</p>
+                <div className="fridge__lista-modal-qty">
+                  <span className="fridge__lista-modal-qty-label">Añadir {listaModalCantidad} ud{listaModalCantidad !== 1 ? 's' : ''}</span>
+                  <button className="product__btn product__btn--qty" onClick={() => setListaModalCantidad(v => Math.max(1, v - 1))}><Minus size={14} strokeWidth={2.5} /></button>
+                  <button className="product__btn product__btn--qty" onClick={() => setListaModalCantidad(v => v + 1)}><Plus size={14} strokeWidth={2.5} /></button>
+                </div>
+                <div className="fridge__threshold-footer">
+                  <button className="fridge__threshold-btn-secondary" onClick={() => setListaModal(null)}>
+                    Cancelar
+                  </button>
+                  <button className="fridge__threshold-btn-primary" onClick={confirmarAñadirALista}>
+                    Añadir
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
 
       <MobilePageHeader title={t('nevera.title')} navOpen={navOpen} setNavOpen={setNavOpen} />
@@ -276,119 +311,104 @@ export default function FridgePage() {
             <div className="fridge__list-top">
               <h2 className="fridge__section-title">{t('nevera.all_products')}</h2>
               <div className="fridge__list-actions">
-                {editMode && (
-                  <div className="fridge__sort">
-                    <span className="fridge__sort-label">{t('nevera.sort_label')}</span>
-                    <button
-                      className={`fridge__sort-btn${sortDir ? ' fridge__sort-btn--active' : ''}`}
-                      onClick={toggleSort}
-                    >
-                      {t('nevera.sort_qty')}
-                      <SortIcon size={11} strokeWidth={2} />
-                    </button>
-                  </div>
-                )}
-                <button
-                  className={`fridge__edit-btn${editMode ? ' fridge__edit-btn--active' : ''}`}
-                  onClick={() => { setEditMode(v => !v); setAddOpen(false); setDropdownOpen(false); }}
-                >
-                  {editMode ? t('nevera.done') : t('nevera.modify')}
-                </button>
+                <div className="fridge__sort">
+                  <span className="fridge__sort-label">{t('nevera.sort_label')}</span>
+                  <button
+                    className={`fridge__sort-btn${sortDir ? ' fridge__sort-btn--active' : ''}`}
+                    onClick={toggleSort}
+                  >
+                    {t('nevera.sort_qty')}
+                    <SortIcon size={11} strokeWidth={2} />
+                  </button>
+                </div>
               </div>
             </div>
 
-            {editMode && (
-              <>
-              <div className="fridge__add-bar">
-                {addOpen ? (
-                  <>
+            <div className="fridge__add-bar">
+              {addOpen ? (
+                <>
+                  <input
+                    className="fridge__add-input"
+                    type="text"
+                    placeholder={t('nevera.product_placeholder')}
+                    value={addNombre}
+                    onChange={e => setAddNombre(e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && handleAñadir()}
+                    autoFocus
+                  />
+                  <div className="fridge__add-qty">
+                    <button className="product__btn product__btn--qty" onClick={() => setAddCantidad(v => Math.max(0.5, Math.round((parseCantidad(v) - 0.5) * 1000) / 1000))}><Minus size={14} strokeWidth={2.5} /></button>
                     <input
-                      className="fridge__add-input"
-                      type="text"
-                      placeholder={t('nevera.product_placeholder')}
-                      value={addNombre}
-                      onChange={e => setAddNombre(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && handleAñadir()}
-                      autoFocus
+                      className="fridge__add-qty-input"
+                      value={formatCantidad(addCantidad)}
+                      onChange={e => setAddCantidad(parseCantidad(e.target.value) || 0.5)}
+                      onBlur={e => { const v = parseCantidad(e.target.value); setAddCantidad(v > 0 ? v : 0.5); }}
+                      aria-label="Cantidad"
                     />
-                    <div className="fridge__add-qty">
-                      <button className="product__btn product__btn--qty" onClick={() => setAddCantidad(v => Math.max(0.5, Math.round((parseCantidad(v) - 0.5) * 1000) / 1000))}><Minus size={14} strokeWidth={2.5} /></button>
-                      <input
-                        className="fridge__add-qty-input"
-                        value={formatCantidad(addCantidad)}
-                        onChange={e => setAddCantidad(parseCantidad(e.target.value) || 0.5)}
-                        onBlur={e => { const v = parseCantidad(e.target.value); setAddCantidad(v > 0 ? v : 0.5); }}
-                        aria-label="Cantidad"
-                      />
-                      <button className="product__btn product__btn--qty" onClick={() => setAddCantidad(v => Math.round((parseCantidad(v) + 0.5) * 1000) / 1000)}><Plus size={14} strokeWidth={2.5} /></button>
-                    </div>
-                    <button className="fridge__add-submit" onClick={handleAñadir}>{t('nevera.submit_add')}</button>
-                    <button className="fridge__add-cancel" onClick={() => { setAddOpen(false); setAddNombre(''); setAddCantidad(1); }} aria-label={t('nevera.cancel')}>
-                      <X size={16} strokeWidth={2} />
-                    </button>
-                  </>
-                ) : (
-                  <div className="fridge__bar-actions">
-                    <div className="fridge__add-dropdown" ref={dropdownRef}>
-                      <button
-                        className={`fridge__add-open${dropdownOpen ? ' fridge__add-open--active' : ''}`}
-                        onClick={() => setDropdownOpen(v => !v)}
-                      >
-                        <Plus size={14} strokeWidth={2.5} />
-                        {t('nevera.add')}
-                        <ChevronDown size={13} strokeWidth={2} className={`fridge__add-chevron${dropdownOpen ? ' fridge__add-chevron--open' : ''}`} />
-                      </button>
-                      {dropdownOpen && (
-                        <ul className="fridge__add-menu">
-                          <li>
-                            <button className="fridge__add-menu-item" onClick={() => { setDropdownOpen(false); setAddOpen(true); }}>
-                              <Pencil size={14} strokeWidth={1.5} />
-                              {t('nevera.manual')}
-                            </button>
-                          </li>
-                          <li>
-                            <button className="fridge__add-menu-item" onClick={() => { setDropdownOpen(false); setCameraAction('add'); setCameraMode('ticket'); }}>
-                              <Receipt size={14} strokeWidth={1.5} />
-                              {t('nevera.ticket')}
-                            </button>
-                          </li>
-                          <li>
-                            <button className="fridge__add-menu-item" onClick={() => { setDropdownOpen(false); setCameraAction('add'); setCameraMode('photo'); }}>
-                              <Camera size={14} strokeWidth={1.5} />
-                              {t('nevera.photo')}
-                            </button>
-                          </li>
-                          <li>
-                            <button className="fridge__add-menu-item" onClick={() => { setDropdownOpen(false); setCameraAction('add'); setCameraMode('barcode'); }}>
-                              <ScanLine size={14} strokeWidth={1.5} />
-                              {t('nevera.barcode')}
-                            </button>
-                          </li>
-                        </ul>
-                      )}
-                    </div>
-
-                    <button
-                      className="fridge__add-open fridge__add-open--del"
-                      onClick={() => { setCameraAction('remove'); setCameraMode('barcode'); }}
-                    >
-                      <Minus size={14} strokeWidth={2.5} />
-                      {t('nevera.remove')}
-                    </button>
+                    <button className="product__btn product__btn--qty" onClick={() => setAddCantidad(v => Math.round((parseCantidad(v) + 0.5) * 1000) / 1000)}><Plus size={14} strokeWidth={2.5} /></button>
                   </div>
-                )}
-              </div>
-              {addOpen && (
-                <p className="fridge__add-hint">{t('nevera.manual_hint')}</p>
+                  <button className="fridge__add-submit" onClick={handleAñadir}>{t('nevera.submit_add')}</button>
+                  <button className="fridge__add-cancel" onClick={() => { setAddOpen(false); setAddNombre(''); setAddCantidad(1); }} aria-label={t('nevera.cancel')}>
+                    <X size={16} strokeWidth={2} />
+                  </button>
+                </>
+              ) : (
+                <div className="fridge__bar-actions">
+                  <div className="fridge__add-dropdown" ref={dropdownRef}>
+                    <button
+                      className={`fridge__add-open${dropdownOpen ? ' fridge__add-open--active' : ''}`}
+                      onClick={() => setDropdownOpen(v => !v)}
+                    >
+                      <Plus size={14} strokeWidth={2.5} />
+                      {t('nevera.add')}
+                      <ChevronDown size={13} strokeWidth={2} className={`fridge__add-chevron${dropdownOpen ? ' fridge__add-chevron--open' : ''}`} />
+                    </button>
+                    {dropdownOpen && (
+                      <ul className="fridge__add-menu">
+                        <li>
+                          <button className="fridge__add-menu-item" onClick={() => { setDropdownOpen(false); setAddOpen(true); }}>
+                            <Pencil size={14} strokeWidth={1.5} />
+                            {t('nevera.manual')}
+                          </button>
+                        </li>
+                        <li>
+                          <button className="fridge__add-menu-item" onClick={() => { setDropdownOpen(false); setCameraAction('add'); setCameraMode('ticket'); }}>
+                            <Receipt size={14} strokeWidth={1.5} />
+                            {t('nevera.ticket')}
+                          </button>
+                        </li>
+                        <li>
+                          <button className="fridge__add-menu-item" onClick={() => { setDropdownOpen(false); setCameraAction('add'); setCameraMode('photo'); }}>
+                            <Camera size={14} strokeWidth={1.5} />
+                            {t('nevera.photo')}
+                          </button>
+                        </li>
+                        <li>
+                          <button className="fridge__add-menu-item" onClick={() => { setDropdownOpen(false); setCameraAction('add'); setCameraMode('barcode'); }}>
+                            <ScanLine size={14} strokeWidth={1.5} />
+                            {t('nevera.barcode')}
+                          </button>
+                        </li>
+                      </ul>
+                    )}
+                  </div>
+
+                  <button
+                    className="fridge__add-open fridge__add-open--del"
+                    onClick={() => { setCameraAction('remove'); setCameraMode('barcode'); }}
+                  >
+                    <Minus size={14} strokeWidth={2.5} />
+                    {t('nevera.remove')}
+                  </button>
+                </div>
               )}
-              </>
-            )}
+            </div>
             {cargando ? (
               <p className="fridge__loading">{t('nevera.loading')}</p>
             ) : productos.length === 0 ? (
               <div className="fridge__empty">
                 <p className="fridge__empty-msg">Tu nevera está vacía</p>
-                <button className="fridge__empty-btn" onClick={() => { setEditMode(true); setAddOpen(true); }}>
+                <button className="fridge__empty-btn" onClick={() => setAddOpen(true)}>
                   Añade tu primer producto
                 </button>
               </div>
@@ -398,7 +418,6 @@ export default function FridgePage() {
                   <tr>
                     <th className="fridge__th fridge__th--nombre">{t('nevera.product_header')}</th>
                     <th className="fridge__th fridge__th--qty">{t('nevera.qty_header')}</th>
-                    {editMode && <th className="fridge__th fridge__th--btns" />}
                   </tr>
                 </thead>
                 <tbody>
@@ -408,13 +427,23 @@ export default function FridgePage() {
                         <div className="product__info-top">
                           <span className="product__nombre">{producto.nombre}</span>
                           {producto.categoria ? <span className="product__categoria">{producto.categoria}</span> : null}
+                          <button
+                            className="product__cart-btn"
+                            onClick={() => abrirModalLista(producto)}
+                            title="Añadir a mi lista"
+                            aria-label="Añadir a mi lista"
+                          >
+                            <ShoppingCart size={14} strokeWidth={1.5} />
+                          </button>
+                          <button
+                            className="product__cart-btn product__cart-btn--delete"
+                            onClick={() => setDeleteConfirmId(producto.id)}
+                            title="Eliminar producto"
+                            aria-label="Eliminar producto"
+                          >
+                            <Trash2 size={14} strokeWidth={1.5} />
+                          </button>
                         </div>
-                        <button
-                          className={`product__add-lista-btn${addedToListId === producto.id ? ' product__add-lista-btn--added' : ''}`}
-                          onClick={() => añadirALista(producto)}
-                        >
-                          {addedToListId === producto.id ? '✓ Añadido' : '+ Añadir a mi lista'}
-                        </button>
 
                         <div className="product__minimo">
                           <span className="product__minimo-label">Mín:</span>
@@ -447,42 +476,24 @@ export default function FridgePage() {
                         </div>
                       </td>
                       <td className="product__cantidad-cell">
-                        {editMode ? (
-                          <div className="product__cantidad">
-                            <button
-                              className="product__btn product__btn--qty"
-                              onClick={() => restar(producto.id)}
-                              aria-label={t('nevera.subtract_label')}
-                            >
-                              <Minus size={14} strokeWidth={2.5} />
-                            </button>
-                            <span className="product__qty-val">{formatCantidad(producto.cantidad)}</span>
-                            <button
-                              className="product__btn product__btn--qty"
-                              onClick={() => sumar(producto.id)}
-                              aria-label={t('nevera.add_label')}
-                            >
-                              <Plus size={14} strokeWidth={2.5} />
-                            </button>
-                          </div>
-                        ) : (
-                          <span className="product__qty-readonly">{formatCantidad(producto.cantidad)}</span>
-                        )}
+                        <div className="product__cantidad">
+                          <button
+                            className="product__btn product__btn--qty"
+                            onClick={() => restar(producto.id)}
+                            aria-label={t('nevera.subtract_label')}
+                          >
+                            <Minus size={14} strokeWidth={2.5} />
+                          </button>
+                          <span className="product__qty-val">{formatCantidad(producto.cantidad)}</span>
+                          <button
+                            className="product__btn product__btn--qty"
+                            onClick={() => sumar(producto.id)}
+                            aria-label={t('nevera.add_label')}
+                          >
+                            <Plus size={14} strokeWidth={2.5} />
+                          </button>
+                        </div>
                       </td>
-                      {editMode && (
-                        <td className="product__acciones-cell">
-                          <div className="product__acciones">
-                            <button
-                              className="product__btn product__btn--delete"
-                              onClick={() => producto.stockMinimo != null ? setDeleteConfirmId(producto.id) : eliminar(producto.id)}
-                              aria-label={t('nevera.delete_product')}
-                              title={t('nevera.delete_title')}
-                            >
-                              <Trash2 size={16} strokeWidth={1.5} />
-                            </button>
-                          </div>
-                        </td>
-                      )}
                     </tr>
                   ))}
                 </tbody>

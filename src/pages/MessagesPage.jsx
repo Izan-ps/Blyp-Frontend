@@ -49,6 +49,12 @@ export default function MessagesPage() {
       .then(setMensajes)
       .catch(() => setMensajes([]))
       .finally(() => setCargando(false));
+
+    function handleFocus() {
+      fetchMensajes().then(setMensajes).catch(() => {});
+    }
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
   }, []);
 
   async function handleEliminar(e, id) {
@@ -89,13 +95,13 @@ export default function MessagesPage() {
 
           <div className="messages__filter-bar">
             <button
-              className={`messages__filter-btn${filtroMovil === 'recientes' ? ' mensajes__filter-btn--active' : ''}`}
+              className={`messages__filter-btn${filtroMovil === 'recientes' ? ' messages__filter-btn--active' : ''}`}
               onClick={() => setFiltroMovil('recientes')}
             >
               Últimos 7 días
             </button>
             <button
-              className={`messages__filter-btn${filtroMovil === 'historico' ? ' mensajes__filter-btn--active' : ''}`}
+              className={`messages__filter-btn${filtroMovil === 'historico' ? ' messages__filter-btn--active' : ''}`}
               onClick={() => setFiltroMovil('historico')}
             >
               Histórico
@@ -113,7 +119,7 @@ export default function MessagesPage() {
                   { label: 'Últimos 7 días', items: recientes, key: 'recientes' },
                   { label: 'Histórico',      items: historico, key: 'historico' },
                 ].map(({ label, items, key }) => items.length > 0 && (
-                  <section key={label} className={`messages__group${filtroMovil !== key ? ' mensajes__group--hidden-mobile' : ''}`}>
+                  <section key={label} className={`messages__group${filtroMovil !== key ? ' messages__group--hidden-mobile' : ''}`}>
                     <h2 className="messages__group-title">{label}</h2>
                     <ul className="messages__list">
                       {items.map(msg => {

@@ -227,7 +227,7 @@ export default function RegisterPage() {
               onChange={e => { setLegal(e.target.checked); clearError('legal'); }}
             />
             <label htmlFor={checkboxId} className="auth-checkbox__label">
-              {t('register.legal_before')}<Link to="/privacy">{t('register.legal_privacy')}</Link>{t('register.legal_middle')}<Link to="/terms">{t('register.legal_terms')}</Link>{t('register.legal_after')}
+              {t('register.legal_before')}<Link to="/privacy" target="_blank" rel="noopener noreferrer">{t('register.legal_privacy')}</Link>{t('register.legal_middle')}<Link to="/terms" target="_blank" rel="noopener noreferrer">{t('register.legal_terms')}</Link>{t('register.legal_after')}
             </label>
           </div>
           {errors.legal && <span className="auth-error">{errors.legal}</span>}

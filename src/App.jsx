@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useEffect, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -25,6 +25,7 @@ const ExpensesPage       = lazy(() => import('./pages/ExpensesPage'));
 const RecipesPage        = lazy(() => import('./pages/RecipesPage'));
 const AccountPage        = lazy(() => import('./pages/AccountPage'));
 const UpgradePage        = lazy(() => import('./pages/UpgradePage'));
+const AdminPage          = lazy(() => import('./pages/AdminPage'));
 
 // FaviconSync: cambia el favicon dinámicamente según si el usuario tiene plan Pro o no.
 // Se monta dentro de AuthProvider para tener acceso al contexto de sesión.
@@ -58,10 +59,23 @@ function RequirePro({ children }) {
   return children;
 }
 
+function RequireAdmin({ children }) {
+  const { token, user } = useAuth();
+  if (!token) return <Navigate to="/" replace />;
+  if (user && !user.isAdmin) return <Navigate to="/dashboard" replace />;
+  return children;
+}
+
 function RedirectIfAuth({ children }) {
   const { isAuth } = useAuth();
   if (isAuth) return <Navigate to="/dashboard" replace />;
   return children;
+}
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
 }
 
 export default function App() {
@@ -69,12 +83,13 @@ export default function App() {
     <ThemeProvider>
       <BrowserRouter>
         <AuthProvider>
+          <ScrollToTop />
           <FaviconSync />
           <Suspense fallback={null}>
           <Routes>
 
           {/* ── Rutas públicas ── */}
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<RedirectIfAuth><HomePage /></RedirectIfAuth>} />
 
           <Route path="/login"        element={<RedirectIfAuth><LoginPage /></RedirectIfAuth>} />
           <Route path="/register"     element={<RedirectIfAuth><RegisterPage /></RedirectIfAuth>} />
@@ -92,6 +107,9 @@ export default function App() {
           <Route path="/upgrade"   element={<RequireAuth><UpgradePage /></RequireAuth>} />
           <Route path="/expenses"  element={<RequireAuth><RequirePro><ExpensesPage /></RequirePro></RequireAuth>} />
           <Route path="/recipes"   element={<RequireAuth><RequirePro><RecipesPage /></RequirePro></RequireAuth>} />
+
+          {/* ── Panel de administración ── */}
+          <Route path="/admin" element={<RequireAdmin><AdminPage /></RequireAdmin>} />
 
           {/* ── Rutas legales públicas ── */}
           <Route path="/privacy"  element={<PrivacyPage />} />

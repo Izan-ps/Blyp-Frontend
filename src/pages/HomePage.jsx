@@ -46,7 +46,24 @@ export default function HomePage() {
         {/* 3. Funcionalidades */}
         <RoadmapCards />
 
-        {/* 4. CTA final */}
+        {/* 4. Próximamente en app móvil */}
+        <section className="mobile-soon">
+          <div className="container mobile-soon__inner">
+            <div className="mobile-soon__badges">
+              <span className="mobile-soon__badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                Android
+              </span>
+              <span className="mobile-soon__badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                iOS
+              </span>
+            </div>
+            <p className="mobile-soon__text">Próximamente disponible en app móvil</p>
+          </div>
+        </section>
+
+        {/* 5. CTA final */}
         <CTASection />
       </main>
 

@@ -487,29 +487,35 @@
   flex-shrink: 0;
 }
 
-.product__add-lista-btn {
-  font-size: 11px;
-  font-family: var(--font-body);
-  font-weight: 600;
-  color: var(--color-olive-dark);
-  background-color: rgba(168, 166, 70, 0.1);
-  border: 1px solid var(--color-olive-light);
-  border-radius: var(--radius-full);
-  padding: 2px 9px;
+.product__cart-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  background: none;
+  border: none;
   cursor: pointer;
+  color: var(--color-warm-gray);
+  border-radius: var(--radius-sm);
+  padding: 0;
+  transition: color var(--transition-fast);
+}
+
+.product__cart-btn:hover {
+  color: var(--color-olive-dark);
+}
+
+.product__cart-btn--delete:hover {
+  color: var(--color-terracotta);
+}
+
+.product__cart-added {
+  font-size: 11px;
+  color: var(--color-olive-dark);
+  font-weight: 700;
   white-space: nowrap;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
-}
-
-.product__add-lista-btn:hover {
-  background-color: rgba(168, 166, 70, 0.22);
-  border-color: var(--color-olive);
-}
-
-.product__add-lista-btn--added {
-  background-color: rgba(168, 166, 70, 0.22);
-  border-color: var(--color-olive);
-  pointer-events: none;
 }
 
 /* ── Control de mínimo inline ── */
@@ -815,6 +821,53 @@
 
 .fridge__delete-confirm__msg strong {
   color: var(--color-brown);
+}
+
+.fridge__lista-modal-info {
+  font-size: var(--text-sm);
+  color: var(--color-brown-mid);
+  background-color: rgba(168, 166, 70, 0.1);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.fridge__lista-modal-info strong {
+  color: var(--color-olive-dark);
+}
+
+.fridge__lista-modal-qty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.fridge__lista-modal-qty-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-brown);
+  margin-right: var(--space-1);
+}
+
+.fridge__lista-modal-added {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+}
+
+.fridge__lista-modal-check {
+  font-size: 2.5rem;
+  color: var(--color-olive-dark);
+}
+
+.fridge__lista-modal-added p {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-brown);
+  margin: 0;
 }
 
 

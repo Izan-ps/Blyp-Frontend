@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { UserCircle, Refrigerator, ClipboardList, Wallet, ChefHat, Lock, MessageSquare, ChevronRight, Settings, Sparkles, X, Check } from 'lucide-react';
+import { UserCircle, Refrigerator, ClipboardList, Wallet, ChefHat, Lock, MessageSquare, ChevronRight, Settings, Sparkles, X, Check, Shield, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { usePlanes } from '../hooks/usePlanes';
 import Footer from '../components/Footer';
-import { fetchMensajes } from '../utils/api';
+import { fetchMensajes, deleteMensaje } from '../utils/api';
 import './DashboardPage.css';
 
 const HOY = new Date();
@@ -19,7 +19,8 @@ export default function DashboardPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useTranslation();
   const planes = usePlanes();
-  const isPro = user?.isPro ?? false;
+  const isPro    = user?.isPro   ?? false;
+  const isAdmin  = user?.isAdmin ?? false;
   const name = user?.name ?? 'Usuario';
 
   const CARDS = [
@@ -35,7 +36,30 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchMensajes().then(setTodosMensajes).catch(() => {});
+
+    function recargar() {
+      fetchMensajes().then(setTodosMensajes).catch(() => {});
+    }
+
+    function handleVisibility() {
+      if (document.visibilityState === 'visible') recargar();
+    }
+
+    window.addEventListener('focus', recargar);
+    window.addEventListener('blyp:mensajes-update', recargar);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('focus', recargar);
+      window.removeEventListener('blyp:mensajes-update', recargar);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, []);
+
+  async function handleEliminarMensaje(e, id) {
+    e.stopPropagation();
+    await deleteMensaje(id).catch(() => {});
+    setTodosMensajes(prev => prev.filter(m => m.id !== id));
+  }
 
   // Stripe redirige a /dashboard?upgraded=1 tras completar el pago.
   // Se espera 2s antes de llamar a refreshUser porque el webhook de Stripe
@@ -71,7 +95,10 @@ export default function DashboardPage() {
         {/* Saludo + Configuración */}
         <div className="mobile__topbar">
           <span className="mobile__greeting">{t('dashboard.hello')} <strong>{name}</strong></span>
-          <Link to="/account" className="mobile__config-link">{t('dashboard.settings')}</Link>
+          <div className="mobile__topbar-actions">
+            {isAdmin && <Link to="/admin" className="mobile__admin-link">Admin</Link>}
+            <Link to="/account" className="mobile__config-link">{t('dashboard.settings')}</Link>
+          </div>
         </div>
 
         <div className="mobile__scroll-area">
@@ -219,6 +246,13 @@ export default function DashboardPage() {
         <aside className="dashboard__aside">
           <div className={`aside__brand ${isPro ? 'aside__brand--pro' : ''}`}>Blyp</div>
 
+          {isAdmin && (
+            <Link to="/admin" className="aside__admin-btn">
+              <Shield size={14} strokeWidth={1.5} />
+              <span>Panel de admin</span>
+            </Link>
+          )}
+
           {!isPro && (
             <button className="aside__pro-tab" onClick={() => setProOpen(true)}>
               <Sparkles size={14} strokeWidth={1.5} className="aside__pro-tab__icon" />
@@ -251,7 +285,14 @@ export default function DashboardPage() {
             <ul className="aside__messages">
               {mensajes.map((m) => (
                 <li key={m.id} className={`aside__msg aside__msg--${m.tipo}`}>
-                  {m.texto}
+                  <span className="aside__msg-texto">{m.texto}</span>
+                  <button
+                    className="aside__msg-delete"
+                    onClick={e => handleEliminarMensaje(e, m.id)}
+                    title="Eliminar"
+                  >
+                    <Trash2 size={12} strokeWidth={1.5} />
+                  </button>
                 </li>
               ))}
             </ul>

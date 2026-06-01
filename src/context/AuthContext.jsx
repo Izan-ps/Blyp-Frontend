@@ -5,12 +5,10 @@ const STORAGE_KEY = 'blyp_auth';
 
 const AuthContext = createContext(null);
 
-// Lee la sesión guardada en sessionStorage. Se usa como valor inicial del estado
-// para que el usuario siga logado al recargar la página dentro de la misma pestaña.
-// sessionStorage se borra al cerrar la pestaña, a diferencia de localStorage.
+// Lee la sesión guardada en localStorage. Persiste aunque se cierre el navegador.
 function leerSesion() {
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -21,12 +19,12 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(leerSesion);
 
   function guardarSesion(data) {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     setSession(data);
   }
 
   function borrarSesion() {
-    sessionStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_KEY);
     setSession(null);
   }
 
@@ -109,8 +107,8 @@ export function AuthProvider({ children }) {
     } catch { /* silently ignore */ }
   }
 
-  // session = { token, nombre, email, isPro } | null
-  const user   = session ? { name: session.nombre, email: session.email, isPro: session.isPro } : null;
+  // session = { token, nombre, email, isPro, isAdmin } | null
+  const user   = session ? { name: session.nombre, email: session.email, isPro: session.isPro, isAdmin: session.isAdmin ?? false } : null;
   const token  = session?.token ?? null;
   const isAuth = !!session;
 

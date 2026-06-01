@@ -3,7 +3,7 @@ import { NavLink, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import {
   ClipboardList, Plus, Minus, Trash2, Pencil, Check, ChevronDown,
   ChevronRight, Zap, Bookmark, ArrowLeft,
-  Menu, X, Lock,
+  Menu, X, Lock, Clock,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNavItems } from '../hooks/useNavItems';
@@ -72,6 +72,16 @@ export default function ListsPage() {
   const [editError,     setEditError]     = useState('');
   const [expandedId,    setExpandedId]    = useState(null);
   const [saveError,     setSaveError]     = useState('');
+  const [deleteListaId, setDeleteListaId] = useState(null);
+
+  // ── Recurrencias ──
+  const [recurrencias,       setRecurrencias]       = useState([]);
+  const [recOpen,            setRecOpen]            = useState(false);
+  const [recNombre,          setRecNombre]          = useState('');
+  const [recCantidad,        setRecCantidad]        = useState(1);
+  const [recDias,            setRecDias]            = useState(7);
+  const [recSugerencias,     setRecSugerencias]     = useState([]);
+  const [recEditId,          setRecEditId]          = useState(null);
 
   const editInitialized = useRef(false);
 
@@ -83,15 +93,21 @@ export default function ListsPage() {
   // garantizar un reset limpio al cambiar de vista (por ejemplo, de edit a nueva).
   const viewKey = isUsar ? `usar-${idParam}` : isSavedEdit ? `edit-${view.id}` : (view ?? 'hub');
 
+  const [productosNevera, setProductosNevera] = useState([]);
+
   const cargarDatos = useCallback(async () => {
     setCargando(true);
     try {
-      const [resListas, resAuto] = await Promise.all([
-        fetch(`${API}/api/listas`,      { headers: { Authorization: `Bearer ${token}` } }),
-        fetch(`${API}/api/listas/auto`, { headers: { Authorization: `Bearer ${token}` } }),
+      const [resListas, resAuto, resRec, resNevera] = await Promise.all([
+        fetch(`${API}/api/listas`,               { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API}/api/listas/auto`,           { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API}/api/listas/recurrencias`,   { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API}/api/nevera`,                { headers: { Authorization: `Bearer ${token}` } }),
       ]);
-      if (resListas.ok) setListasGuardadas(await resListas.json());
-      if (resAuto.ok)   setListaAuto(await resAuto.json());
+      if (resListas.ok)  setListasGuardadas(await resListas.json());
+      if (resAuto.ok)    setListaAuto(await resAuto.json());
+      if (resRec.ok)     setRecurrencias(await resRec.json());
+      if (resNevera.ok)  setProductosNevera(await resNevera.json());
     } finally {
       setCargando(false);
     }
@@ -148,6 +164,45 @@ export default function ListsPage() {
     setEditorError('');
   }, [listasGuardadas]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  function recNombreChange(val) {
+    setRecNombre(val);
+    if (val.trim().length < 1) { setRecSugerencias([]); return; }
+    const lower = val.toLowerCase();
+    const sugs = productosNevera
+      .filter(p => p.nombre.toLowerCase().includes(lower))
+      .map(p => p.nombre);
+    setRecSugerencias([...new Set(sugs)].slice(0, 5));
+  }
+
+  function recReset() {
+    setRecNombre(''); setRecCantidad(1); setRecDias(7);
+    setRecSugerencias([]); setRecEditId(null);
+  }
+
+  async function recGuardar() {
+    if (!recNombre.trim()) return;
+    const body = JSON.stringify({ nombre: recNombre.trim(), cantidad: recCantidad, cadaDias: recDias });
+    if (recEditId) {
+      const res = await fetch(`${API}/api/listas/recurrencias/${recEditId}`, { method: 'PUT', headers: authHeaders, body });
+      if (res.ok) { const updated = await res.json(); setRecurrencias(p => p.map(r => r.id === recEditId ? updated : r)); }
+    } else {
+      const res = await fetch(`${API}/api/listas/recurrencias`, { method: 'POST', headers: authHeaders, body });
+      if (res.ok) { const created = await res.json(); setRecurrencias(p => [...p, created]); }
+    }
+    recReset();
+  }
+
+  async function recEliminar(id) {
+    await fetch(`${API}/api/listas/recurrencias/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+    setRecurrencias(p => p.filter(r => r.id !== id));
+  }
+
+  function recEditar(r) {
+    setRecEditId(r.id); setRecNombre(r.nombre);
+    setRecCantidad(r.cantidad); setRecDias(r.cadaDias);
+    setRecSugerencias([]); setRecOpen(true);
+  }
+
   function openEditor(mode) {
     if (mode === 'auto')       navigate('/lists?v=auto');
     else if (mode === 'nueva') navigate('/lists?v=nueva');
@@ -166,9 +221,16 @@ export default function ListsPage() {
     else setEditorItems(p => p.map(i => i.id === id && i.cantidad > 1 ? { ...i, cantidad: i.cantidad - 1 } : i));
   }
 
-  function editorEliminar(id) {
-    if (view === 'auto') setListaAuto(p => p.filter(i => i.id !== id));
-    else setEditorItems(p => p.filter(i => i.id !== id));
+  async function editorEliminar(id) {
+    if (view === 'auto') {
+      const item = listaAuto.find(i => i.id === id);
+      if (item?.manual) {
+        await fetch(`${API}/api/listas/auto/items/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+      }
+      setListaAuto(p => p.filter(i => i.id !== id));
+    } else {
+      setEditorItems(p => p.filter(i => i.id !== id));
+    }
   }
 
   function handleAddItem(e) {
@@ -252,7 +314,7 @@ export default function ListsPage() {
 
   const viewTitle = isUsar          ? (usarIsAuto ? 'Lista automática' : (listasGuardadas.find(l => l.id === usarId)?.nombre ?? 'Usar lista'))
     : view === 'guardadas' ? 'Mis listas guardadas'
-    : view === 'auto'      ? 'Lista automática'
+    : view === 'auto'      ? 'Lista automática / Mi lista'
     : view === 'nueva'     ? 'Mi lista'
     : isSavedEdit          ? (listasGuardadas.find(l => l.id === view.id)?.nombre ?? 'Editar lista')
     : 'Mis Listas';
@@ -261,6 +323,22 @@ export default function ListsPage() {
 
   return (
     <div className="lists">
+
+      {deleteListaId && (() => {
+        const lista = listasGuardadas.find(l => l.id === deleteListaId);
+        return (
+          <div className="lists__confirm-overlay" onClick={() => setDeleteListaId(null)}>
+            <div className="lists__confirm-modal" onClick={e => e.stopPropagation()}>
+              <p className="lists__confirm-title">Eliminar lista</p>
+              <p className="lists__confirm-msg">¿Seguro que quieres eliminar <strong>{lista?.nombre}</strong>? Esta acción no se puede deshacer.</p>
+              <div className="lists__confirm-footer">
+                <button className="lists__confirm-btn lists__confirm-btn--cancel" onClick={() => setDeleteListaId(null)}>Cancelar</button>
+                <button className="lists__confirm-btn lists__confirm-btn--danger" onClick={() => { eliminarLista(deleteListaId); setDeleteListaId(null); }}>Sí, eliminar</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       <div className={`lists__mobile-header${navOpen ? ' lists__mobile-header--nav-open' : ''}`}>
         <div className={`lists__mobile-brand${view ? ' lists__mobile-brand--back' : ''}`}>
@@ -275,7 +353,7 @@ export default function ListsPage() {
           )}
           <span className="lists__mobile-title">{viewTitle}</span>
         </div>
-        <nav className={`lists__mobile-nav ${navOpen ? 'listas__mobile-nav--open' : ''}`}>
+        <nav className={`lists__mobile-nav ${navOpen ? 'lists__mobile-nav--open' : ''}`}>
           {navItems.map(({ to, icon: Icon, label, pro }) => {
             const locked = pro && !isPro;
             return (
@@ -317,7 +395,7 @@ export default function ListsPage() {
                   <div className="saved-lista__top">
                     <div className="saved-lista__name-row">
                       <Zap size={13} strokeWidth={2} className="saved-lista__auto-icon" />
-                      <span className="saved-lista__nombre">Lista automática</span>
+                      <span className="saved-lista__nombre">Lista automática / Mi lista</span>
                       <span className="saved-lista__badge">Auto</span>
                     </div>
                     <div className="saved-lista__right">
@@ -335,6 +413,9 @@ export default function ListsPage() {
                     <div className="saved-lista__top">
                       <div className="saved-lista__name-row">
                         <span className="saved-lista__nombre">{lista.nombre}</span>
+                        <button className="saved-lista__icon-btn saved-lista__icon-btn--delete" onClick={() => setDeleteListaId(lista.id)} title="Eliminar lista">
+                          <Trash2 size={13} strokeWidth={1.5} />
+                        </button>
                       </div>
                       <div className="saved-lista__right">
                         <button className="saved-lista__btn-usar" onClick={() => navigate(`/lists?v=usar&id=${lista.id}`)}>Usar</button>
@@ -349,6 +430,82 @@ export default function ListsPage() {
                   <Plus size={16} strokeWidth={2.5} />
                   Añadir lista
                 </button>
+
+                {/* ── Añadir por tiempo ── */}
+                <div className="lists__rec-section">
+                  <div className="lists__rec-header" onClick={() => setRecOpen(v => !v)}>
+                    <div className="lists__rec-header-left">
+                      <Clock size={15} strokeWidth={1.5} className="lists__rec-icon" />
+                      <span className="lists__rec-title">Añadir por tiempo</span>
+                      <span className="lists__rec-count">{recurrencias.length}</span>
+                    </div>
+                    <ChevronDown size={14} strokeWidth={2} className={`lists__rec-chevron${recOpen ? ' lists__rec-chevron--open' : ''}`} />
+                  </div>
+
+                  {recOpen && (
+                    <div className="lists__rec-body">
+                      {recurrencias.length > 0 && (
+                        <ul className="lists__rec-list">
+                          {recurrencias.map(r => (
+                            <li key={r.id} className="lists__rec-item">
+                              <div className="lists__rec-item-info">
+                                <span className="lists__rec-item-nombre">{r.nombre}</span>
+                                <span className="lists__rec-item-meta">{r.cantidad} ud{r.cantidad !== 1 ? 's' : ''} · cada {r.cadaDias} día{r.cadaDias !== 1 ? 's' : ''}</span>
+                                <span className="lists__rec-item-proximo">Próximo: {new Date(r.proximoAñadido).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</span>
+                              </div>
+                              <div className="lists__rec-item-btns">
+                                <button className="lists__rec-btn lists__rec-btn--edit" onClick={() => recEditar(r)}>Editar</button>
+                                <button className="lists__rec-btn lists__rec-btn--delete" onClick={() => recEliminar(r.id)}>Eliminar</button>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      <div className="lists__rec-form">
+                        <div className="lists__rec-form-row">
+                          <div className="lists__rec-input-wrap">
+                            <input
+                              className="lists__rec-input"
+                              type="text"
+                              placeholder="Nombre del producto"
+                              value={recNombre}
+                              onChange={e => recNombreChange(e.target.value)}
+                              autoComplete="off"
+                            />
+                            {recSugerencias.length > 0 && (
+                              <ul className="lists__rec-sugerencias">
+                                {recSugerencias.map(s => (
+                                  <li key={s} className="lists__rec-sugerencia" onClick={() => { setRecNombre(s); setRecSugerencias([]); }}>
+                                    {s}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        </div>
+                        <div className="lists__rec-form-row">
+                          <div className="lists__rec-counter">
+                            <span className="lists__rec-counter-label">Añadir {recCantidad} ud{recCantidad !== 1 ? 's' : ''}</span>
+                            <button className="lists-item__btn lists-item__btn--qty" onClick={() => setRecCantidad(v => Math.max(1, v - 1))}><Minus size={12} strokeWidth={2.5} /></button>
+                            <button className="lists-item__btn lists-item__btn--qty" onClick={() => setRecCantidad(v => v + 1)}><Plus size={12} strokeWidth={2.5} /></button>
+                          </div>
+                          <div className="lists__rec-counter">
+                            <span className="lists__rec-counter-label">Cada {recDias} día{recDias !== 1 ? 's' : ''}</span>
+                            <button className="lists-item__btn lists-item__btn--qty" onClick={() => setRecDias(v => Math.max(1, v - 1))}><Minus size={12} strokeWidth={2.5} /></button>
+                            <button className="lists-item__btn lists-item__btn--qty" onClick={() => setRecDias(v => v + 1)}><Plus size={12} strokeWidth={2.5} /></button>
+                          </div>
+                        </div>
+                        <div className="lists__rec-form-actions">
+                          {recEditId && <button className="lists__rec-cancel" onClick={recReset}>Cancelar</button>}
+                          <button className="lists__rec-save" onClick={recGuardar} disabled={!recNombre.trim()}>
+                            {recEditId ? 'Guardar cambios' : 'Añadir recurrencia'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
 
               </div>
             </>
@@ -370,7 +527,7 @@ export default function ListsPage() {
                   <div className="saved-lista__top">
                     <div className="saved-lista__name-row">
                       <Zap size={13} strokeWidth={2} className="saved-lista__auto-icon" />
-                      <span className="saved-lista__nombre">Lista automática</span>
+                      <span className="saved-lista__nombre">Lista automática / Mi lista</span>
                       <span className="saved-lista__badge">Auto</span>
                     </div>
                     <div className="saved-lista__right">
@@ -525,7 +682,7 @@ export default function ListsPage() {
                       {currentItems.length === 0 && !addOpen && (
                         <p className="lists__view-empty">
                           {view === 'auto'
-                            ? 'Ningún producto por debajo del mínimo configurado'
+                            ? 'No hay productos en tu lista. Añade desde la nevera o pulsa + para añadir manualmente.'
                             : 'No hay productos en esta lista'}
                         </p>
                       )}

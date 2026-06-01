@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import './ContactPage.css';
 
 export default function ContactPage() {
   const { t } = useTranslation();
+  const { token } = useAuth();
+  const homeLink = token ? '/dashboard' : '/';
 
   useEffect(() => {
     document.title = t('contact.page_title');
@@ -209,7 +212,7 @@ export default function ContactPage() {
 
       </main>
       <div className="legal__back-wrap">
-        <Link to="/" className="legal__back-link">← Volver al inicio</Link>
+        <Link to={homeLink} className="legal__back-link">← Volver al inicio</Link>
       </div>
       <Footer />
     </>
