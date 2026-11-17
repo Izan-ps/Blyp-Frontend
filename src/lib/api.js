@@ -1,0 +1,114 @@
+// Cliente de la API. Todas las pantallas hablan con el backend a través de aquí.
+const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
+export const CLAVE_SESION = 'blyp_auth';
+
+export class ApiError extends Error {
+  constructor(mensaje, estado) {
+    super(mensaje);
+    this.estado = estado;
+  }
+}
+
+let alCaducarSesion = () => {};
+export function onSesionCaducada(fn) { alCaducarSesion = fn; }
+
+export function leerSesion() {
+  try {
+    const raw = localStorage.getItem(CLAVE_SESION);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+const POR_ESTADO = {
+  400: 'Revisa los datos e inténtalo otra vez.',
+  404: 'No lo encontramos.',
+  409: 'Eso choca con algo que ya existe.',
+  413: 'El archivo es demasiado grande.',
+  429: 'Demasiados intentos. Espera un momento.',
+  500: 'Algo ha fallado en el servidor. Prueba en un rato.',
+  502: 'El servicio externo no responde ahora mismo.',
+  503: 'El servicio no está disponible ahora mismo.',
+};
+
+export async function api(ruta, { method = 'GET', body, auth = true } = {}) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const token = auth ? leerSesion()?.token : null;
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let res;
+  try {
+    res = await fetch(BASE + ruta, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new ApiError('No hay conexión con el servidor. Comprueba tu internet.', 0);
+  }
+
+  // Con sesión, 401/403 significa token caducado o inválido
+  if (token && (res.status === 401 || res.status === 403)) {
+    alCaducarSesion();
+    throw new ApiError('Tu sesión ha caducado. Vuelve a entrar.', res.status);
+  }
+  if (res.status === 204) return null;
+
+  const datos = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(datos?.error ?? POR_ESTADO[res.status] ?? 'Algo ha fallado.', res.status);
+  return datos;
+}
+
+const post = (ruta, body) => api(ruta, { method: 'POST', body });
+
+export const auth = {
+  login: (email, password) => api('/api/auth/login', { method: 'POST', body: { email, password }, auth: false }),
+  registro: (nombre, email, password) => api('/api/auth/register', { method: 'POST', body: { nombre, email, password }, auth: false }),
+  verificar: (email, codigo) => api('/api/auth/verificar', { method: 'POST', body: { email, codigo }, auth: false }),
+  reenviar: (email) => api('/api/auth/reenviar', { method: 'POST', body: { email }, auth: false }),
+  verificar2fa: (email, codigo) => api('/api/auth/verificar-2fa', { method: 'POST', body: { email, codigo }, auth: false }),
+};
+
+export const despensa = {
+  listar: () => api('/api/despensa'),
+  /** items: [{ nombre, cantidad, unidad?, categoria?, codigoBarras?, precioUnidad? }] */
+  entrada: (items, origen = 'MANUAL', tienda) => post('/api/despensa/entradas', { origen, tienda, items }),
+  /** items: [{ productoId?, nombre?, cantidad }] */
+  salida: (items, origen = 'MANUAL') => post('/api/despensa/salidas', { origen, items }),
+  editar: (id, cambios) => api(`/api/despensa/productos/${id}`, { method: 'PATCH', body: cambios }),
+  eliminar: (id) => api(`/api/despensa/productos/${id}`, { method: 'DELETE' }),
+  codigo: (codigo) => api(`/api/despensa/codigo/${encodeURIComponent(codigo)}`),
+};
+
+export const compra = {
+  obtener: () => api('/api/compra'),
+  anadir: (nombre, cantidad = 1) => post('/api/compra/items', { nombre, cantidad }),
+  editar: (id, nombre, cantidad) => api(`/api/compra/items/${id}`, { method: 'PUT', body: { nombre, cantidad } }),
+  quitar: (id) => api(`/api/compra/items/${id}`, { method: 'DELETE' }),
+  finalizar: (items, tienda) => post('/api/compra/finalizar', { tienda, items }),
+};
+
+export const movimientos = {
+  listar: (dias = 30, tipo) => api(`/api/movimientos?dias=${dias}${tipo ? `&tipo=${tipo}` : ''}`),
+  resumen: () => api('/api/movimientos/resumen'),
+};
+
+export const tickets = {
+  analizar: (imagenBase64) => post('/api/tickets/analizar', { imagenBase64 }),
+  uso: () => api('/api/tickets/uso'),
+};
+
+export const pro = {
+  planes: () => api('/api/config/planes', { auth: false }),
+  /** Devuelve { url } de Stripe Checkout. */
+  pagar: () => post('/api/pagos/crear-sesion'),
+  cancelar: () => post('/api/pagos/cancelar'),
+  gastos: (periodo = 'mes') => api(`/api/gastos?periodo=${encodeURIComponent(periodo)}`),
+  receta: (mensaje) => post('/api/recetas/generar', { mensaje }),
+};
+
+export const cuenta = {
+  perfil: () => api('/api/cuenta/perfil'),
+  pedirCodigoPassword: () => post('/api/cuenta/solicitar-cambio-password'),
+  cambiarPassword: (codigo, nuevaPassword) => post('/api/cuenta/cambiar-password', { codigo, nuevaPassword }),
+  alternar2fa: () => post('/api/cuenta/toggle-2fa'),
+  eliminar: () => api('/api/cuenta', { method: 'DELETE' }),
+};
