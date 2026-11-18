@@ -1,0 +1,20 @@
+{
+  "name": "Blyp · Despensa y lista de la compra",
+  "short_name": "Blyp",
+  "description": "Lo que entra, lo que sale y lo que falta. La lista de la compra se hace sola.",
+  "lang": "es",
+  "start_url": "/despensa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F3EE",
+  "theme_color": "#F5F3EE",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Lista de la compra", "url": "/compra", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Despensa", "url": "/despensa", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

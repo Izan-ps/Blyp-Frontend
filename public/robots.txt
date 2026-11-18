@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://blyp.app/sitemap.xml
+Disallow: /despensa
+Disallow: /compra
+Disallow: /movimientos
+Disallow: /cuenta

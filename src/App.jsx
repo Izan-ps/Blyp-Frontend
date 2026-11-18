@@ -1,117 +1,99 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useEffect, lazy, Suspense } from 'react';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import { ThemeProvider } from './context/ThemeContext';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { SesionProvider, useSesion } from './lib/sesion';
+import { AvisosProvider } from './components/Avisos';
+import Marco from './components/Marco';
 
-// Public pages
-const HomePage           = lazy(() => import('./pages/HomePage'));
-const LoginPage          = lazy(() => import('./pages/LoginPage'));
-const RegisterPage       = lazy(() => import('./pages/RegisterPage'));
-const VerifyEmailPage    = lazy(() => import('./pages/VerifyEmailPage'));
-const Verify2FAPage      = lazy(() => import('./pages/Verify2FAPage'));
-const PrivacyPage        = lazy(() => import('./pages/PrivacyPage'));
-const TermsPage          = lazy(() => import('./pages/TermsPage'));
-const CookiesPage        = lazy(() => import('./pages/CookiesPage'));
-const ContactPage        = lazy(() => import('./pages/ContactPage'));
+const Inicio = lazy(() => import('./pages/Inicio'));
+const Entrar = lazy(() => import('./pages/Entrar'));
+const Registro = lazy(() => import('./pages/Registro'));
+const Verificar = lazy(() => import('./pages/Verificar'));
+const Legal = lazy(() => import('./pages/Legal'));
+const NoEncontrada = lazy(() => import('./pages/NoEncontrada'));
+const Despensa = lazy(() => import('./pages/Despensa'));
+const Compra = lazy(() => import('./pages/Compra'));
+const Movimientos = lazy(() => import('./pages/Movimientos'));
+const Cuenta = lazy(() => import('./pages/Cuenta'));
+const Pro = lazy(() => import('./pages/Pro'));
+const Gastos = lazy(() => import('./pages/Gastos'));
+const Recetas = lazy(() => import('./pages/Recetas'));
 
-// Private pages
-const DashboardPage      = lazy(() => import('./pages/DashboardPage'));
-const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage'));
-const FridgePage         = lazy(() => import('./pages/FridgePage'));
-const ListsPage          = lazy(() => import('./pages/ListsPage'));
-const MessagesPage       = lazy(() => import('./pages/MessagesPage'));
-const ExpensesPage       = lazy(() => import('./pages/ExpensesPage'));
-const RecipesPage        = lazy(() => import('./pages/RecipesPage'));
-const AccountPage        = lazy(() => import('./pages/AccountPage'));
-const UpgradePage        = lazy(() => import('./pages/UpgradePage'));
+const TITULOS = {
+  '/despensa': 'Despensa', '/compra': 'Lista de la compra', '/movimientos': 'Movimientos', '/cuenta': 'Cuenta', '/pro': 'Blyp Pro', '/gastos': 'Gastos', '/recetas': 'Recetas',
+  '/entrar': 'Entrar', '/registro': 'Crear cuenta', '/verificar': 'Verifica tu correo', '/verificar-2fa': 'Verificación',
+};
 
-/**
- * App — Define todas las rutas de la aplicación
- *
- * Rutas públicas (sin sesión):
- *   /           → HomePage
- *   /login      → LoginPage
- *   /register   → RegisterPage
- *
- * Rutas privadas (requieren sesión):
- *   /minevera   → MiNeveraPage  (y todas las páginas internas que vengan)
- *
- * Cualquier ruta desconocida redirige a /
- */
-function FaviconSync() {
-  const { user } = useAuth();
-  const isPro = user?.isPro ?? false;
-
+function Titulo() {
+  const { pathname } = useLocation();
   useEffect(() => {
-    const link = document.querySelector("link[rel~='icon']");
-    if (link) {
-      link.href = isPro ? '/Blyp-Pro-Icon.svg' : '/Blyp-Normal-Icon.svg';
-    }
-  }, [isPro]);
-
+    window.scrollTo(0, 0);
+    if (TITULOS[pathname]) document.title = `${TITULOS[pathname]} · Blyp`;
+  }, [pathname]);
   return null;
 }
 
-function RequireAuth({ children }) {
-  const { isAuth } = useAuth();
-  if (!isAuth) return <Navigate to="/" replace />;
-  return children;
+function Privada({ children }) {
+  const { sesion } = useSesion();
+  return sesion ? children : <Navigate to="/entrar" replace />;
 }
 
-function RequirePro({ children }) {
-  const { user } = useAuth();
-  if (!user?.isPro) return <Navigate to="/upgrade" replace />;
-  return children;
+function SoloPro({ children }) {
+  const { sesion } = useSesion();
+  return sesion?.isPro ? children : <Navigate to="/pro" replace />;
 }
 
-function RedirectIfAuth({ children }) {
-  const { isAuth } = useAuth();
-  if (isAuth) return <Navigate to="/dashboard" replace />;
-  return children;
+function SoloInvitado({ children }) {
+  const { sesion } = useSesion();
+  return sesion ? <Navigate to="/despensa" replace /> : children;
 }
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <AuthProvider>
-          <FaviconSync />
+    <BrowserRouter>
+      <SesionProvider>
+        <AvisosProvider>
+          <Titulo />
           <Suspense fallback={null}>
-          <Routes>
+            <Routes>
+              <Route path="/" element={<Inicio />} />
+              <Route path="/entrar" element={<SoloInvitado><Entrar /></SoloInvitado>} />
+              <Route path="/registro" element={<SoloInvitado><Registro /></SoloInvitado>} />
+              <Route path="/verificar" element={<Verificar modo="email" />} />
+              <Route path="/verificar-2fa" element={<Verificar modo="2fa" />} />
+              <Route path="/privacidad" element={<Legal documento="privacidad" />} />
+              <Route path="/terminos" element={<Legal documento="terminos" />} />
+              <Route path="/cookies" element={<Legal documento="cookies" />} />
 
-          {/* ── Rutas públicas ── */}
-          <Route path="/" element={<HomePage />} />
+              <Route element={<Privada><Marco /></Privada>}>
+                <Route path="/despensa" element={<Despensa />} />
+                <Route path="/compra" element={<Compra />} />
+                <Route path="/movimientos" element={<Movimientos />} />
+                <Route path="/cuenta" element={<Cuenta />} />
+                <Route path="/pro" element={<Pro />} />
+                <Route path="/gastos" element={<SoloPro><Gastos /></SoloPro>} />
+                <Route path="/recetas" element={<SoloPro><Recetas /></SoloPro>} />
+              </Route>
 
-          <Route path="/login"        element={<RedirectIfAuth><LoginPage /></RedirectIfAuth>} />
-          <Route path="/register"     element={<RedirectIfAuth><RegisterPage /></RedirectIfAuth>} />
-          <Route path="/verify-email" element={<VerifyEmailPage />} />
-          <Route path="/verify-2fa"   element={<Verify2FAPage />} />
+              {/* Rutas de la versión anterior */}
+              <Route path="/login" element={<Navigate to="/entrar" replace />} />
+              <Route path="/register" element={<Navigate to="/registro" replace />} />
+              <Route path="/verify-email" element={<Navigate to="/verificar" replace />} />
+              <Route path="/dashboard" element={<Navigate to="/despensa" replace />} />
+              <Route path="/fridge" element={<Navigate to="/despensa" replace />} />
+              <Route path="/lists" element={<Navigate to="/compra" replace />} />
+              <Route path="/account" element={<Navigate to="/cuenta" replace />} />
+              <Route path="/upgrade" element={<Navigate to="/pro" replace />} />
+              <Route path="/expenses" element={<Navigate to="/gastos" replace />} />
+              <Route path="/recipes" element={<Navigate to="/recetas" replace />} />
+              <Route path="/settings" element={<Navigate to="/cuenta" replace />} />
+              <Route path="/privacy" element={<Navigate to="/privacidad" replace />} />
+              <Route path="/terms" element={<Navigate to="/terminos" replace />} />
 
-          {/* ── Rutas privadas ── */}
-          <Route path="/dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />
-          <Route path="/fridge"    element={<RequireAuth><FridgePage /></RequireAuth>} />
-          <Route path="/lists"     element={<RequireAuth><ListsPage /></RequireAuth>} />
-          <Route path="/messages"  element={<RequireAuth><MessagesPage /></RequireAuth>} />
-          <Route path="/account"                  element={<RequireAuth><AccountPage /></RequireAuth>} />
-          <Route path="/settings"                 element={<RequireAuth><AccountPage /></RequireAuth>} />
-          <Route path="/account/change-password"  element={<RequireAuth><ChangePasswordPage /></RequireAuth>} />
-          <Route path="/upgrade"   element={<RequireAuth><UpgradePage /></RequireAuth>} />
-          <Route path="/expenses"  element={<RequireAuth><RequirePro><ExpensesPage /></RequirePro></RequireAuth>} />
-          <Route path="/recipes"   element={<RequireAuth><RequirePro><RecipesPage /></RequirePro></RequireAuth>} />
-
-          {/* ── Additional public routes ── */}
-          <Route path="/privacy"  element={<PrivacyPage />} />
-          <Route path="/terms"    element={<TermsPage />} />
-          <Route path="/cookies"  element={<CookiesPage />} />
-          <Route path="/contact"  element={<ContactPage />} />
-
-          {/* ── Fallback: ruta desconocida → inicio ── */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-
-          </Routes>
+              <Route path="*" element={<NoEncontrada />} />
+            </Routes>
           </Suspense>
-        </AuthProvider>
-      </BrowserRouter>
-    </ThemeProvider>
+        </AvisosProvider>
+      </SesionProvider>
+    </BrowserRouter>
   );
 }
