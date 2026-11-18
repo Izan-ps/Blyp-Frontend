@@ -38,8 +38,8 @@ export default function Inicio() {
           <div className="portada__texto">
             <h1>Sabes lo que hay en casa. Y lo que falta, también.</h1>
             <p className="portada__entradilla">
-              Blyp apunta lo que entra en tu despensa y lo que sale, y con eso te prepara la lista de la compra.
-              Tú solo añades lo que no se compra siempre.
+              Una lista te dice lo que apuntaste. Blyp sabe lo que te falta: apunta lo que entra en tu despensa
+              (con una foto al ticket) y lo que sale, y con eso te prepara la lista de la compra. Y la compartes con tu casa.
             </p>
             <div className="portada__acciones">
               <Link to="/registro" className="btn btn--primary btn--lg">Crear cuenta gratis</Link>
