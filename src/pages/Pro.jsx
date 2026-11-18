@@ -52,8 +52,8 @@ export default function Pro() {
   }
 
   const precio = planes?.pro?.precio || PRECIO_POR_DEFECTO;
-  const ticketsGratis = planes?.user?.ticketsMes ?? 3;
-  const ticketsPro = planes?.pro?.ticketsMes ?? 7;
+  const ticketsGratis = planes?.user?.ticketsMes ?? 5;
+  const ticketsPro = planes?.pro?.ticketsMes ?? 20;
 
   if (sesion?.isPro) {
     return (

@@ -152,7 +152,7 @@ export default function Inicio() {
                 <li>Despensa con entradas y salidas</li>
                 <li>Lista de la compra automática y manual</li>
                 <li>Escáner de códigos de barras</li>
-                <li>3 tickets leídos con IA al mes</li>
+                <li>5 tickets leídos con IA al mes</li>
               </ul>
               <Link to="/registro" className="btn btn--secondary btn--block">Crear cuenta</Link>
             </div>
@@ -163,7 +163,7 @@ export default function Inicio() {
                 <li>Todo lo del plan gratis</li>
                 <li>Gastos por mes, tienda y categoría</li>
                 <li>Recetas con lo que tienes en casa</li>
-                <li>7 tickets leídos con IA al mes</li>
+                <li>20 tickets leídos con IA al mes</li>
               </ul>
               <Link to="/registro" className="btn btn--primary btn--block">Empezar y pasar a Pro</Link>
             </div>
