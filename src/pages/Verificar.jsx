@@ -63,7 +63,7 @@ export default function Verificar({ modo = 'email' }) {
   return (
     <MarcoAcceso
       titulo={es2fa ? 'Confirma que eres tú' : 'Revisa tu correo'}
-      subtitulo={<>Hemos enviado un código de 6 dígitos a <strong>{email}</strong>. Caduca en 2 minutos.</>}
+      subtitulo={<>Hemos enviado un código de 6 dígitos a <strong>{email}</strong>. Caduca en 10 minutos.</>}
       pie={es2fa
         ? <Link to="/entrar">Volver a entrar</Link>
         : <>¿No te ha llegado? <button type="button" className="enlace" onClick={reenviar}>Enviar otro</button></>}

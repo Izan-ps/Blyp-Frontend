@@ -45,7 +45,7 @@ function CambiarPassword() {
         <button type="button" className="btn btn--secondary" onClick={pedir} disabled={cargando}>
           {cargando ? <span className="spinner" /> : 'Cambiar contraseña'}
         </button>
-        <p className="hint" style={{ marginTop: 8 }}>Te enviaremos un código al correo para confirmar que eres tú. Caduca en 2 minutos.</p>
+        <p className="hint" style={{ marginTop: 8 }}>Te enviaremos un código al correo para confirmar que eres tú. Caduca en 10 minutos.</p>
         {error && <p className="error-text" style={{ marginTop: 8 }}>{error}</p>}
       </div>
     );

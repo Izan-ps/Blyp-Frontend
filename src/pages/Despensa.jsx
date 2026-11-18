@@ -137,7 +137,7 @@ export default function Despensa() {
       <Cabecera
         titulo="Despensa"
         descripcion={productos
-          ? cuenta.todo === 0 ? 'Aquí verás todo lo que tienes en casa.' : `${cuenta.todo} productos en casa${cuenta.reponer ? ` · ${cuenta.reponer} por reponer` : ''}`
+          ? cuenta.todo === 0 ? 'Aquí verás todo lo que tienes en casa.' : `${cuenta.todo} ${cuenta.todo === 1 ? 'producto' : 'productos'} en casa${cuenta.reponer ? ` · ${cuenta.reponer} por reponer` : ''}`
           : 'Cargando…'}
         acciones={
           <>
@@ -237,7 +237,13 @@ export default function Despensa() {
                       role="button"
                       tabIndex={0}
                       onClick={() => abrir('detalle', { producto: p })}
-                      onKeyDown={(e) => { if (e.key === 'Enter') abrir('detalle', { producto: p }); }}
+                      onKeyDown={(e) => {
+                        // Enter y Espacio abren la ficha. preventDefault evita que la misma pulsación
+                        // llegue al botón «Cerrar» de la ficha recién abierta y la cierre al instante.
+                        if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+                        e.preventDefault();
+                        abrir('detalle', { producto: p });
+                      }}
                       aria-label={`${p.nombre}, ${conUnidad(p.cantidad, p.unidad)}`}
                     >
                       <div className="fila__nombre">

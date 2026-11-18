@@ -62,7 +62,12 @@ export default function Recetas() {
         ))}
       </div>
 
-      {error && <div className="error-bloque" style={{ marginTop: 20 }}><span>{error}</span></div>}
+      {error && (
+        <div className="error-bloque" style={{ marginTop: 20 }} role="alert">
+          <span>{error}</span>
+          <button type="button" className="btn btn--secondary btn--sm" onClick={() => pedir(mensaje)} disabled={cargando}>Reintentar</button>
+        </div>
+      )}
 
       {cargando && !receta && (
         <div className="receta" aria-busy="true">

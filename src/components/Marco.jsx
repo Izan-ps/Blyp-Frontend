@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Package, ShoppingBasket, ArrowLeftRight, Wallet, ChefHat, CircleUser, LogOut } from 'lucide-react';
 import { useSesion } from '../lib/sesion';
@@ -28,14 +29,40 @@ function Enlace({ s, esPro }) {
  * Estructura de la app privada:
  * escritorio → barra lateral completa · tablet → barra lateral compacta · móvil → barra superior + pestañas.
  */
+/** ¿Hay conexión? Para avisar en el súper cuando la cobertura falla. */
+function useEnLinea() {
+  const [enLinea, setEnLinea] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const si = () => setEnLinea(true);
+    const no = () => setEnLinea(false);
+    window.addEventListener('online', si);
+    window.addEventListener('offline', no);
+    return () => { window.removeEventListener('online', si); window.removeEventListener('offline', no); };
+  }, []);
+  return enLinea;
+}
+
 export default function Marco() {
   const { sesion, salir } = useSesion();
   const { pathname } = useLocation();
+  const enLinea = useEnLinea();
+
+  // Al cambiar de pantalla, el foco va a su título: el lector de pantalla anuncia dónde estás
+  const primera = useRef(true);
+  useEffect(() => {
+    if (primera.current) { primera.current = false; return; }
+    const h1 = document.querySelector('main h1');
+    if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
+  }, [pathname]);
   const esPro = !!sesion?.isPro;
   const inicial = (sesion?.nombre ?? '?').charAt(0).toUpperCase();
 
   return (
     <div className="marco">
+      <a href="#contenido" className="saltar">Saltar al contenido</a>
+      {!enLinea && (
+        <div className="sin-conexion" role="status">Sin conexión. Lo que marques en la lista se guarda en este móvil.</div>
+      )}
       <aside className="lateral" aria-label="Navegación principal">
         <Link to="/despensa" className="lateral__marca" aria-label="Blyp">
           <span className="lateral__logo"><Logo /></span>
@@ -78,7 +105,7 @@ export default function Marco() {
         </div>
       </header>
 
-      <main className="contenido" key={pathname}>
+      <main className="contenido" id="contenido" key={pathname}>
         <Outlet />
       </main>
 

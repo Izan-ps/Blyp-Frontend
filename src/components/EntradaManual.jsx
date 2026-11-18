@@ -32,7 +32,7 @@ export default function EntradaManual({ productos, inicial, onCerrar, onHecho })
         unidad: l.unidad || undefined,
       })));
       onHecho(r);
-      avisar(validas.length === 1 ? `${r[0].nombre} añadido a la despensa` : `${validas.length} productos añadidos`);
+      avisar(validas.length === 1 ? `Añadido a la despensa: ${r[0].nombre}` : `${validas.length} productos añadidos`);
       onCerrar();
     } catch (err) {
       setError(err.message);
@@ -74,6 +74,18 @@ export default function EntradaManual({ productos, inicial, onCerrar, onHecho })
                   value={l.nombre}
                   autoFocus={i === lineas.length - 1}
                   maxLength={255}
+                  enterKeyHint="next"
+                  aria-label={lineas.length > 1 ? `Producto de la línea ${i + 1}` : undefined}
+                  // Intro (o «Ir» en el móvil) no guarda a medias: crea la siguiente línea o salta a ella.
+                  // Con el nombre vacío en la última línea, sí guarda lo que haya.
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+                    const ultima = i === lineas.length - 1;
+                    if (ultima && !l.nombre.trim()) return;
+                    e.preventDefault();
+                    if (ultima) setLineas((ls) => [...ls, lineaVacia()]);
+                    else document.getElementById(`ent-${lineas[i + 1].id}`)?.focus();
+                  }}
                   onChange={(e) => {
                     const p = existente(e.target.value);
                     cambiar(l.id, { nombre: e.target.value, unidad: p?.unidad ?? l.unidad });
@@ -83,7 +95,7 @@ export default function EntradaManual({ productos, inicial, onCerrar, onHecho })
                   {ya ? `Tienes ${String(ya.cantidad).replace('.', ',')}${ya.unidad && ya.unidad !== 'ud' ? ` ${ya.unidad}` : ''}` : l.nombre.trim() ? 'Producto nuevo' : ' '}
                 </span>
               </div>
-              <Cantidad compacto valor={l.cantidad} min={0.25} onCambio={(v) => cambiar(l.id, { cantidad: v })} />
+              <Cantidad compacto valor={l.cantidad} min={0.25} etiqueta={l.nombre.trim() ? `Cantidad de ${l.nombre.trim()}` : `Cantidad de la línea ${i + 1}`} onCambio={(v) => cambiar(l.id, { cantidad: v })} />
               <select
                 className="select linea-form__unidad"
                 aria-label="Unidad"
@@ -95,7 +107,7 @@ export default function EntradaManual({ productos, inicial, onCerrar, onHecho })
                 {UNIDADES.filter((u) => u !== 'ud').map((u) => <option key={u} value={u}>{u}</option>)}
               </select>
               {lineas.length > 1 && (
-                <button type="button" className="icon-btn" aria-label="Quitar línea" onClick={() => setLineas((ls) => ls.filter((x) => x.id !== l.id))}>
+                <button type="button" className="icon-btn" aria-label={l.nombre.trim() ? `Quitar ${l.nombre.trim()}` : `Quitar línea ${i + 1}`} onClick={() => setLineas((ls) => ls.filter((x) => x.id !== l.id))}>
                   <X />
                 </button>
               )}

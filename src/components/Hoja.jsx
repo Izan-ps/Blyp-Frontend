@@ -8,12 +8,32 @@ import { X } from 'lucide-react';
 export default function Hoja({ abierta, onCerrar, titulo, subtitulo, children, pie, ancho = 480 }) {
   const ref = useRef(null);
 
+  const origen = useRef(null);
+
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (abierta && !d.open) d.showModal();
+    if (abierta && !d.open) {
+      origen.current = document.activeElement;
+      d.showModal();
+      // En formularios, el foco va al primer campo y no al botón «Cerrar»
+      d.querySelector('.hoja__cuerpo input:not([type=hidden]):not([type=checkbox]), .hoja__cuerpo textarea')?.focus();
+    }
     if (!abierta && d.open) d.close();
   }, [abierta]);
+
+  // Al cerrarse (también al desmontarse), el foco vuelve a donde estaba. Si ese botón ya no existe
+  // (p. ej. «A mano» de la despensa vacía), va al título de la pantalla en vez de perderse.
+  useEffect(() => () => {
+    const volver = origen.current;
+    requestAnimationFrame(() => {
+      if (volver && volver.isConnected) volver.focus();
+      else {
+        const h1 = document.querySelector('main h1');
+        if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus(); }
+      }
+    });
+  }, []);
 
   return (
     <dialog

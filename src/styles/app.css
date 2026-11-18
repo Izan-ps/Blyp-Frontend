@@ -174,7 +174,8 @@
   display: flex; align-items: flex-start; gap: 11px; width: 100%;
   padding: 9px 10px; border-radius: var(--r); text-align: left;
 }
-.menu__item:hover, .menu__item:focus-visible { background: color-mix(in srgb, var(--ink) 5%, transparent); outline: none; }
+.menu__item:hover, .menu__item:focus-visible { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.menu__item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .menu__item svg { width: 18px; height: 18px; margin-top: 1px; color: var(--ink-2); flex: none; }
 .menu__item strong { display: block; font-weight: 560; font-size: 14px; }
 .menu__item small { display: block; color: var(--ink-3); font-size: 12.5px; line-height: 1.35; }
@@ -428,6 +429,7 @@
 .hoja__pie {
   display: flex; align-items: center; justify-content: flex-end; gap: 8px;
   padding: 12px 16px; border-top: 1px solid var(--line);
+  flex-wrap: wrap;
 }
 .pie-pregunta { margin-right: auto; font-size: 14px; font-weight: 550; padding-left: 8px; }
 .btn-borrar { margin-right: auto; color: var(--danger); }
@@ -457,6 +459,7 @@
 .cantidad__btn svg { width: 16px; height: 16px; }
 .cantidad__valor { width: 100%; height: 100%; border: 0; border-inline: 1px solid var(--line); text-align: center; font-weight: 600; background: transparent; }
 .cantidad__valor:focus { outline: none; background: var(--surface-2); }
+.cantidad:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .cantidad--compacta { grid-template-columns: 34px 44px 34px; height: 36px; }
 .cantidad--compacta .cantidad__btn svg { width: 14px; height: 14px; }
 .cantidad--compacta .cantidad__valor { font-size: 14px; }
@@ -582,6 +585,11 @@
   .marco:has(.carro) ~ .avisos, body:has(.carro) .avisos { bottom: calc(var(--tabbar) + 82px + env(safe-area-inset-bottom)); }
 }
 
+/* La zona de avisos es un popover (capa superior): se quitan sus estilos por defecto */
+.avisos[popover] { inset: auto; left: 50%; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; color: inherit; }
+.avisos[popover]:not(:popover-open) { display: none; }
+@supports not selector(:popover-open) { .avisos[popover] { display: block; } }
+
 /* Ajustes de formularios */
 .field > .cantidad { justify-self: start; }
 .field + .dos-columnas, .dos-columnas + .field, .dos-columnas + .dos-columnas { margin-top: 14px; }
@@ -676,4 +684,27 @@
 @media (max-width: 759px) {
   .receta { padding: 20px; }
   .receta__cuerpo { grid-template-columns: 1fr; gap: 22px; }
+}
+
+/* Móvil: zonas de toque de al menos 44 px (se usa con una mano y deprisa, en el súper) */
+@media (max-width: 699px) {
+  .btn { height: 44px; }
+  .btn--sm { height: 40px; }
+  .cantidad { height: 44px; }
+  .cantidad--compacta { height: 40px; grid-template-columns: 40px 44px 40px; }
+  .fila__acciones .icon-btn, .item .icon-btn { width: 44px; height: 44px; }
+  .check { width: 26px; height: 26px; }
+  .input { min-height: 44px; }
+  .segmentos button { height: 40px; }
+}
+
+/* Enlace para saltar el menú con el teclado: solo se ve al recibir el foco */
+.saltar { position: fixed; left: 12px; top: -60px; z-index: 300; padding: 10px 14px; border-radius: var(--r); background: var(--ink); color: var(--bg); font-weight: 600; }
+.saltar:focus { top: 12px; }
+main h1:focus { outline: none; }
+/* Aviso de que no hay conexión */
+.sin-conexion {
+  position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 250;
+  max-width: calc(100vw - 24px); padding: 8px 14px; border-radius: 999px;
+  background: var(--warn, #8a5a00); color: #fff; font-size: 13.5px; font-weight: 600; box-shadow: var(--shadow-pop);
 }

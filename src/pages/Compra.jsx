@@ -33,7 +33,7 @@ function Item({ item, cantidadCompra, marcado, onMarcar, onCantidad, onQuitar })
         <span className="item__nombre">{item.nombre}</span>
         <span className="item__meta">
           {item.tipo === 'auto'
-            ? <>Quedan {conUnidad(item.stockActual, item.unidad)}{item.stockMinimo ? <span className="solo-escritorio"> · mínimo {item.stockMinimo}</span> : null}</>
+            ? Number(item.stockActual) <= 0 ? 'Se ha acabado' : <>Quedan {conUnidad(item.stockActual, item.unidad)}{item.stockMinimo ? <span className="solo-escritorio"> · mínimo {item.stockMinimo}</span> : null}</>
             : item.stockActual != null ? `En casa: ${conUnidad(item.stockActual, item.unidad)}` : 'Añadido por ti'}
         </span>
       </div>
@@ -91,7 +91,12 @@ export default function Compra() {
     setNuevo('');
     setNuevoCant(1);
     try {
-      setItems(await compra.anadir(nombre, Math.max(1, Math.round(Number(nuevoCant) || 1))));
+      const lista = await compra.anadir(nombre, Math.max(1, Math.round(Number(nuevoCant) || 1)));
+      setItems(lista);
+      const linea = lista.find((i) => i.tipo === 'manual' && i.nombre.toLowerCase() === nombre.toLowerCase());
+      avisar(linea && Number(linea.cantidad) > Math.round(Number(nuevoCant) || 1)
+        ? `${linea.nombre} ya estaba en la lista: ahora ${String(linea.cantidad).replace('.', ',')}`
+        : `Añadido a la lista: ${linea?.nombre ?? nombre}`);
     } catch (err) {
       setNuevo(nombre);
       avisar(err.message, { tipo: 'error' });
@@ -199,15 +204,15 @@ export default function Compra() {
 
           {items && total === 0 && (
             <Vacio titulo="Lista vacía" accion={<Link to="/despensa" className="btn btn--secondary">Ir a la despensa</Link>}>
-              Cuando algo de tu despensa baje de su mínimo aparecerá aquí solo. También puedes añadir cosas a mano arriba.
+              Cuando algo de tu despensa se acabe aparecerá aquí solo. Si quieres que avise antes, ponle un mínimo en su ficha. También puedes añadir cosas a mano arriba.
             </Vacio>
           )}
 
           {automaticos.length > 0 && (
             <section className="seccion-compra">
               <div className="seccion-compra__cabecera">
-                <h2>Se está acabando</h2>
-                <p>Según el mínimo de cada producto</p>
+                <h2>Por reponer</h2>
+                <p>Lo que se ha acabado o ha bajado de su mínimo</p>
               </div>
               <div className="tabla">
                 {automaticos.map((i) => (

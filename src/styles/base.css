@@ -10,9 +10,9 @@
   --surface-2:   #FAF9F6;
   --ink:         #1C1B17;
   --ink-2:       #55534B;
-  --ink-3:       #8A877D;
+  --ink-3:       #6E6A5F; /* ≥ 4,5:1 sobre el fondo crema (texto secundario legible) */
   --line:        #E4E1D8;
-  --line-strong: #CFCBBF;
+  --line-strong: #A39E90; /* bordes de campos visibles con baja visión */
 
   --olive:       #6F6D1E;   /* texto sobre claro, AA */
   --olive-bg:    #EFEFD9;
@@ -45,9 +45,9 @@
     --surface-2:   #20201C;
     --ink:         #EDEBE4;
     --ink-2:       #B3B0A6;
-    --ink-3:       #807D74;
+    --ink-3:       #9C998F;
     --line:        #2E2D28;
-    --line-strong: #403E37;
+    --line-strong: #5C5A51;
     --olive:       #C9C76A;
     --olive-bg:    #2A2A17;
     --terra:       #EE9468;
