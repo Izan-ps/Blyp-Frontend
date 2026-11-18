@@ -4,6 +4,7 @@ import { Cabecera } from '../components/Marco';
 import { useAvisos } from '../components/Avisos';
 import { cuenta, pro } from '../lib/api';
 import { useSesion } from '../lib/sesion';
+import Casa from '../components/Casa';
 import { fuerzaPassword } from '../lib/formato';
 
 const fechaLarga = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -190,6 +191,8 @@ export default function Cuenta() {
             </label>
           </div>
         </section>
+
+        <Casa />
 
         <section className="ajuste">
           <div className="ajuste__titulo"><h2>Tus datos</h2><p>Descarga en un archivo todo lo que Blyp guarda de ti: perfil, despensa, lista de la compra y movimientos del último año.</p></div>

@@ -37,6 +37,7 @@ const DOCUMENTOS = {
           <li><strong>Tickets:</strong> cuando lees un ticket, la imagen se envía a nuestro proveedor de IA para extraer los productos y no se guarda. Sí guardamos los productos, cantidades, precios y la tienda que confirmas.</li>
           <li><strong>Códigos de barras:</strong> para identificar un producto consultamos la base de datos pública Open Food Facts enviando solo el número del código, nunca datos tuyos.</li>
           <li><strong>Pagos:</strong> si te suscribes a Pro guardamos el identificador de cliente y de suscripción de Stripe. Los datos de la tarjeta los trata solo Stripe.</li>
+          <li><strong>Casa compartida:</strong> si invitas a alguien a tu casa o te unes a la de otra persona, todos los de la casa ven y cambian la misma despensa, lista, historial y gastos, y ven el nombre de los demás. Puedes salir o quitar a alguien cuando quieras.</li>
           <li><strong>Datos técnicos:</strong> dirección IP y datos del navegador, solo para seguridad (por ejemplo, limitar intentos de acceso).</li>
         </ul>
       )],

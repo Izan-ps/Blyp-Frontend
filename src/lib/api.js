@@ -116,6 +116,15 @@ export const pro = {
   receta: (mensaje) => post('/api/recetas/generar', { mensaje }),
 };
 
+/** Casa compartida: varias cuentas trabajan sobre la misma despensa y lista (y un solo cupo de tickets). */
+export const hogar = {
+  estado: () => api('/api/hogar'),
+  invitar: () => post('/api/hogar/invitar'),
+  unirse: (codigo) => post('/api/hogar/unirse', { codigo }),
+  salir: () => post('/api/hogar/salir'),
+  quitar: (id) => api(`/api/hogar/miembros/${id}`, { method: 'DELETE' }),
+};
+
 export const cuenta = {
   perfil: () => api('/api/cuenta/perfil'),
   pedirCodigoPassword: () => post('/api/cuenta/solicitar-cambio-password'),
