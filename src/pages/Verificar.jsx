@@ -33,6 +33,11 @@ export default function Verificar({ modo = 'email' }) {
       guardar(r);
       navigate('/despensa', { replace: true });
     } catch (err) {
+      // La cuenta ya estaba verificada: lo que toca es entrar con la contraseña
+      if (!es2fa && /ya está verificada/i.test(err.message)) {
+        navigate(`/entrar?email=${encodeURIComponent(email)}`, { replace: true });
+        return;
+      }
       setError(err.message);
       setCodigo('');
       setCargando(false);

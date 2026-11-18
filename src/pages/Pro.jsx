@@ -103,7 +103,10 @@ export default function Pro() {
             {cargando ? <span className="spinner" /> : 'Pasar a Pro'}
           </button>
           {error && <p className="error-text" style={{ marginTop: 10 }}>{error}</p>}
-          <p className="hint" style={{ marginTop: 10 }}>Pago seguro con Stripe. Se renueva cada mes.</p>
+          <p className="hint" style={{ marginTop: 10 }}>
+            Pago seguro con Stripe. Se renueva cada mes. Pro empieza al momento; tienes 14 días para desistir
+            (ver <Link to="/terminos">términos</Link>).
+          </p>
         </section>
       </div>
 

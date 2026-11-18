@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { MarcoAcceso } from '../components/Acceso';
 import { auth } from '../lib/api';
 import { useSesion } from '../lib/sesion';
@@ -7,7 +7,9 @@ import { useSesion } from '../lib/sesion';
 export default function Entrar() {
   const { guardar } = useSesion();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  const [params] = useSearchParams();
+  // Viene relleno si llega desde «tu cuenta ya está verificada»
+  const [email, setEmail] = useState(() => params.get('email') ?? '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);

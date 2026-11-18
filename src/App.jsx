@@ -71,6 +71,7 @@ export default function App() {
               <Route path="/privacidad" element={<Legal documento="privacidad" />} />
               <Route path="/terminos" element={<Legal documento="terminos" />} />
               <Route path="/cookies" element={<Legal documento="cookies" />} />
+              <Route path="/aviso-legal" element={<Legal documento="aviso-legal" />} />
 
               <Route element={<Privada><Marco /></Privada>}>
                 <Route path="/despensa" element={<Despensa />} />

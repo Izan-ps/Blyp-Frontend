@@ -80,6 +80,7 @@ export default function Cuenta() {
   const [cancelando, setCancelando] = useState(false);
   const [perfil, setPerfil] = useState(null);
   const [borrar, setBorrar] = useState(false);
+  const [descargando, setDescargando] = useState(false);
   const [confirmacion, setConfirmacion] = useState('');
   const [borrando, setBorrando] = useState(false);
 
@@ -105,6 +106,23 @@ export default function Cuenta() {
       avisar(e.message, { tipo: 'error' });
     } finally {
       setCancelando(false);
+    }
+  }
+
+  async function descargarDatos() {
+    setDescargando(true);
+    try {
+      const datos = await cuenta.datos();
+      const url = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `blyp-mis-datos-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      avisar(e.message, { tipo: 'error' });
+    } finally {
+      setDescargando(false);
     }
   }
 
@@ -174,6 +192,15 @@ export default function Cuenta() {
         </section>
 
         <section className="ajuste">
+          <div className="ajuste__titulo"><h2>Tus datos</h2><p>Descarga en un archivo todo lo que Blyp guarda de ti: perfil, despensa, lista de la compra y movimientos del último año.</p></div>
+          <div className="ajuste__cuerpo">
+            <div><button type="button" className="btn btn--secondary" onClick={descargarDatos} disabled={descargando}>
+              {descargando ? <span className="spinner" /> : 'Descargar mis datos'}
+            </button></div>
+          </div>
+        </section>
+
+        <section className="ajuste">
           <div className="ajuste__titulo"><h2>Sesión</h2></div>
           <div className="ajuste__cuerpo">
             <div><button type="button" className="btn btn--secondary" onClick={salir}>Cerrar sesión</button></div>
@@ -181,7 +208,7 @@ export default function Cuenta() {
         </section>
 
         <section className="ajuste">
-          <div className="ajuste__titulo"><h2>Eliminar cuenta</h2><p>Se borran tu despensa, tu lista y todo el historial. No se puede deshacer. Si tienes Pro, cancela antes la suscripción.</p></div>
+          <div className="ajuste__titulo"><h2>Eliminar cuenta</h2><p>Se borran tu despensa, tu lista y todo el historial. No se puede deshacer. Si tienes Pro, la suscripción se cancela a la vez.</p></div>
           <div className="ajuste__cuerpo">
             {!borrar ? (
               <div><button type="button" className="btn btn--danger" onClick={() => setBorrar(true)}>Eliminar mi cuenta</button></div>

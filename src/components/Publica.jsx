@@ -35,6 +35,7 @@ export function PiePublico() {
           <Link to="/privacidad">Privacidad</Link>
           <Link to="/terminos">Términos</Link>
           <Link to="/cookies">Cookies</Link>
+          <Link to="/aviso-legal">Aviso legal</Link>
           <a href="mailto:hola@appblyp.com">hola@appblyp.com</a>
         </nav>
         <p className="pub-pie__copy">© {new Date().getFullYear()} Blyp</p>

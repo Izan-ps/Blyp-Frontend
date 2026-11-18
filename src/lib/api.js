@@ -122,4 +122,6 @@ export const cuenta = {
   cambiarPassword: (codigo, nuevaPassword) => post('/api/cuenta/cambiar-password', { codigo, nuevaPassword }),
   alternar2fa: () => post('/api/cuenta/toggle-2fa'),
   eliminar: () => api('/api/cuenta', { method: 'DELETE' }),
+  /** Todos tus datos en JSON (derecho de acceso y portabilidad). */
+  datos: () => api('/api/cuenta/datos'),
 };
