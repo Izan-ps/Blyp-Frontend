@@ -218,3 +218,10 @@ h1, h2, h3, h4 { font-weight: 600; line-height: 1.2; letter-spacing: -0.012em; }
   border-radius: var(--r-sm);
 }
 @keyframes brillo { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Aviso cuando el servidor tarda en despertar (plan gratis de Render) */
+.servidor-lento {
+  position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 260;
+  width: max-content; max-width: calc(100vw - 24px); padding: 10px 16px; border-radius: 16px; text-align: center;
+  background: #1d1b2e; color: #fff; font-size: 14.5px; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+}

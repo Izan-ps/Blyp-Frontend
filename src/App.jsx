@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { SesionProvider, useSesion } from './lib/sesion';
 import { AvisosProvider } from './components/Avisos';
 import Marco from './components/Marco';
+import { onServidorLento } from './lib/api';
 
 const Inicio = lazy(() => import('./pages/Inicio'));
 const Entrar = lazy(() => import('./pages/Entrar'));
@@ -47,12 +48,19 @@ function SoloInvitado({ children }) {
   return sesion ? <Navigate to="/despensa" replace /> : children;
 }
 
+function AvisoServidorLento() {
+  const [lento, setLento] = useState(false);
+  useEffect(() => onServidorLento(setLento), []);
+  return lento ? <div className="servidor-lento" role="status">Despertando el servidor… La primera vez puede tardar hasta un minuto.</div> : null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <SesionProvider>
         <AvisosProvider>
           <Titulo />
+          <AvisoServidorLento />
           <Suspense fallback={null}>
             <Routes>
               <Route path="/" element={<Inicio />} />

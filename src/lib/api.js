@@ -12,6 +12,12 @@ export class ApiError extends Error {
 let alCaducarSesion = () => {};
 export function onSesionCaducada(fn) { alCaducarSesion = fn; }
 
+// En el plan gratis de Render el servidor se duerme si nadie lo usa y tarda en despertar:
+// si una petición pasa de 4 s se avisa, para que no parezca que la app se ha colgado
+let lentas = 0;
+let alCambiarLentitud = () => {};
+export function onServidorLento(fn) { alCambiarLentitud = fn; }
+
 export function leerSesion() {
   try {
     const raw = localStorage.getItem(CLAVE_SESION);
@@ -39,10 +45,15 @@ export async function api(ruta, { method = 'GET', body, auth = true } = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let res;
+  let lenta = false;
+  const reloj = setTimeout(() => { lenta = true; if (lentas++ === 0) alCambiarLentitud(true); }, 4000);
   try {
     res = await fetch(BASE + ruta, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
   } catch {
     throw new ApiError('No hay conexión con el servidor. Comprueba tu internet.', 0);
+  } finally {
+    clearTimeout(reloj);
+    if (lenta && --lentas === 0) alCambiarLentitud(false);
   }
 
   // Con sesión, 401/403 significa token caducado o inválido
