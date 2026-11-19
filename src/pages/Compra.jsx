@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Share2, X } from 'lucide-react';
 import { Cabecera } from '../components/Marco';
+import { useAlVolver } from '../lib/alVolver';
 import Cantidad from '../components/Cantidad';
 import Hoja from '../components/Hoja';
 import Vacio from '../components/Vacio';
@@ -63,6 +64,7 @@ export default function Compra() {
     movimientos.resumen().then(setResumen).catch(() => {});
   }, []);
   useEffect(() => { cargar(); }, [cargar]);
+  useAlVolver(cargar);
 
   // Limpia marcas de líneas que ya no existen
   useEffect(() => {

@@ -1,3 +1,12 @@
+/* Instrument Sans (licencia SIL OFL), alojada en la propia web */
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('/fonts/instrument-sans-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ──────────────────────────────────────────────────────────────────────────
    Blyp · base
    Tokens, reset y tipografía. Un solo tipo de letra; el color se reserva
@@ -225,3 +234,11 @@ h1, h2, h3, h4 { font-weight: 600; line-height: 1.2; letter-spacing: -0.012em; }
   width: max-content; max-width: calc(100vw - 24px); padding: 10px 16px; border-radius: 16px; text-align: center;
   background: #1d1b2e; color: #fff; font-size: 14.5px; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
 }
+
+/* Cuenta → Tu casa */
+.casa__lista { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.casa__lista li { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.casa__numero { font-size: 28px; font-weight: 700; letter-spacing: .18em; margin: 4px 0 10px; }
+.casa__botones, .casa__fila { display: flex; gap: 8px; flex-wrap: wrap; }
+.casa__fila .input { flex: 1; min-width: 160px; text-transform: uppercase; }
+.casa__unirse { margin-top: 16px; }

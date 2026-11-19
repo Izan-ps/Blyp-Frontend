@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine, Keyboard, Minus, Plus, ReceiptText, ScanBarcode, Search, X } from 'lucide-react';
 import { Cabecera } from '../components/Marco';
+import { useAlVolver } from '../lib/alVolver';
 import Menu from '../components/Menu';
 import Vacio from '../components/Vacio';
 import EntradaManual from '../components/EntradaManual';
@@ -46,6 +47,7 @@ export default function Despensa() {
   }, []);
 
   useEffect(() => { cargar(); }, [cargar]);
+  useAlVolver(cargar);
 
   /** Mezcla productos actualizados que devuelve la API en la lista local. */
   const fusionar = useCallback((actualizados) => {

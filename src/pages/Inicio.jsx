@@ -38,8 +38,8 @@ export default function Inicio() {
           <div className="portada__texto">
             <h1>Sabes lo que hay en casa. Y lo que falta, también.</h1>
             <p className="portada__entradilla">
-              Blyp apunta lo que entra en tu despensa y lo que sale, y con eso te prepara la lista de la compra.
-              Tú solo añades lo que no se compra siempre.
+              Una lista te dice lo que apuntaste. Blyp sabe lo que te falta: apunta lo que entra en tu despensa
+              (con una foto al ticket) y lo que sale, y con eso te prepara la lista de la compra. Y la compartes con tu casa.
             </p>
             <div className="portada__acciones">
               <Link to="/registro" className="btn btn--primary btn--lg">Crear cuenta gratis</Link>
@@ -152,7 +152,7 @@ export default function Inicio() {
                 <li>Despensa con entradas y salidas</li>
                 <li>Lista de la compra automática y manual</li>
                 <li>Escáner de códigos de barras</li>
-                <li>3 tickets leídos con IA al mes</li>
+                <li>5 tickets leídos con IA al mes</li>
               </ul>
               <Link to="/registro" className="btn btn--secondary btn--block">Crear cuenta</Link>
             </div>
@@ -163,7 +163,7 @@ export default function Inicio() {
                 <li>Todo lo del plan gratis</li>
                 <li>Gastos por mes, tienda y categoría</li>
                 <li>Recetas con lo que tienes en casa</li>
-                <li>7 tickets leídos con IA al mes</li>
+                <li>20 tickets leídos con IA al mes</li>
               </ul>
               <Link to="/registro" className="btn btn--primary btn--block">Empezar y pasar a Pro</Link>
             </div>

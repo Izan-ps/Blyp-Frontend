@@ -154,6 +154,11 @@ export default function LectorTicket({ productos, onCerrar, onHecho }) {
           {uso && !uso.pro && (
             <p className="hint">Con <Link to="/pro">Blyp Pro</Link> tienes más tickets al mes, gastos y recetas.</p>
           )}
+          <p className="hint">
+            Solo cuenta si lo guardas: si la lectura sale mal, no gastas ningún ticket.
+            La foto la lee una IA (Groq, en EE. UU.) y no se guarda; si salen los números de tu tarjeta, tápalos.
+            Más en la <Link to="/privacidad">política de privacidad</Link>.
+          </p>
           {error && <p className="error-text">{error}</p>}
         </div>
       )}
