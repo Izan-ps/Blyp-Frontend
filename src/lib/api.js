@@ -38,6 +38,28 @@ const POR_ESTADO = {
   503: 'El servicio no está disponible ahora mismo.',
 };
 
+// Mientras Render despierta el servidor (hasta ~1 min), las peticiones fallan como si no hubiera
+// red: su proxy responde sin las cabeceras CORS o con 502/503/504. Se reintenta hasta 90 s
+// (con el aviso «Despertando el servidor…» en pantalla) antes de dar error.
+const ESPERA_MAX = 90_000;
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function pedir(url, opciones) {
+  const inicio = Date.now();
+  for (let intento = 0; ; intento++) {
+    const quedaTiempo = () => Date.now() - inicio < ESPERA_MAX;
+    try {
+      const res = await fetch(url, opciones);
+      const delProxy = [502, 503, 504].includes(res.status) && !res.headers.get('content-type')?.includes('application/json');
+      if (!delProxy || !quedaTiempo()) return res;
+    } catch (e) {
+      // Sin internet de verdad no tiene sentido esperar
+      if (!navigator.onLine || !quedaTiempo()) throw e;
+    }
+    await esperar(Math.min(1500 * 2 ** intento, 8000));
+  }
+}
+
 export async function api(ruta, { method = 'GET', body, auth = true } = {}) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -48,9 +70,12 @@ export async function api(ruta, { method = 'GET', body, auth = true } = {}) {
   let lenta = false;
   const reloj = setTimeout(() => { lenta = true; if (lentas++ === 0) alCambiarLentitud(true); }, 4000);
   try {
-    res = await fetch(BASE + ruta, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+    res = await pedir(BASE + ruta, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
   } catch {
-    throw new ApiError('No hay conexión con el servidor. Comprueba tu internet.', 0);
+    throw new ApiError(
+      navigator.onLine ? 'El servidor no responde. Prueba otra vez en un momento.' : 'No tienes conexión a internet. Compruébala y reinténtalo.',
+      0,
+    );
   } finally {
     clearTimeout(reloj);
     if (lenta && --lentas === 0) alCambiarLentitud(false);
