@@ -130,6 +130,8 @@ export const cuenta = {
   pedirCodigoPassword: () => post('/api/cuenta/solicitar-cambio-password'),
   cambiarPassword: (codigo, nuevaPassword) => post('/api/cuenta/cambiar-password', { codigo, nuevaPassword }),
   alternar2fa: () => post('/api/cuenta/toggle-2fa'),
+  cambiarFoto: (foto) => api('/api/cuenta/foto', { method: 'PUT', body: { foto } }),
+  quitarFoto: () => api('/api/cuenta/foto', { method: 'DELETE' }),
   eliminar: () => api('/api/cuenta', { method: 'DELETE' }),
   /** Todos tus datos en JSON (derecho de acceso y portabilidad). */
   datos: () => api('/api/cuenta/datos'),

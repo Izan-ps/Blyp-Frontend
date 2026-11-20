@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Cabecera } from '../components/Marco';
 import { useAvisos } from '../components/Avisos';
@@ -6,6 +6,9 @@ import { cuenta, pro } from '../lib/api';
 import { useSesion } from '../lib/sesion';
 import Casa from '../components/Casa';
 import { fuerzaPassword } from '../lib/formato';
+import { reducirFoto } from '../lib/foto';
+import { Avatar } from '../components/Avatar';
+import { Camera, CreditCard, Download, LogOut, ShieldCheck, Trash2 } from 'lucide-react';
 
 const fechaLarga = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 const NIVELES = ['', 'Muy débil', 'Débil', 'Aceptable', 'Segura'];
@@ -75,6 +78,60 @@ function CambiarPassword() {
   );
 }
 
+/** Foto de perfil: se toca encima (o en «Añadir foto») para elegir una del móvil o hacerla con la cámara. */
+function FotoPerfil({ nombre, foto, onCambio }) {
+  const avisar = useAvisos();
+  const entrada = useRef(null);
+  const [ocupado, setOcupado] = useState(false);
+
+  async function elegir(e) {
+    const archivo = e.target.files?.[0];
+    e.target.value = '';
+    if (!archivo) return;
+    setOcupado(true);
+    try {
+      const url = await reducirFoto(archivo);
+      await cuenta.cambiarFoto(url);
+      onCambio(url);
+      avisar('Foto de perfil actualizada');
+    } catch (err) {
+      avisar(err.message, { tipo: 'error' });
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  async function quitar() {
+    setOcupado(true);
+    try {
+      await cuenta.quitarFoto();
+      onCambio(null);
+      avisar('Foto quitada');
+    } catch (err) {
+      avisar(err.message, { tipo: 'error' });
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  return (
+    <div className="perfil__foto">
+      <button type="button" className="perfil__avatar" onClick={() => entrada.current?.click()} disabled={ocupado}
+        aria-label={foto ? 'Cambiar foto de perfil' : 'Añadir foto de perfil'}>
+        <Avatar nombre={nombre} foto={foto} className="avatar--grande" />
+        <span className="perfil__camara" aria-hidden="true">{ocupado ? <span className="spinner" /> : <Camera />}</span>
+      </button>
+      <input ref={entrada} type="file" accept="image/*" hidden onChange={elegir} />
+      <div className="perfil__acciones">
+        <button type="button" className="enlace" onClick={() => entrada.current?.click()} disabled={ocupado}>
+          {foto ? 'Cambiar foto' : 'Añadir foto'}
+        </button>
+        {foto && <button type="button" className="enlace enlace--suave" onClick={quitar} disabled={ocupado}>Quitar</button>}
+      </div>
+    </div>
+  );
+}
+
 export default function Cuenta() {
   const avisar = useAvisos();
   const { sesion, salir, refrescar } = useSesion();
@@ -139,27 +196,42 @@ export default function Cuenta() {
     }
   }
 
+  const esPro = perfil?.isPro ?? sesion?.isPro;
+  const foto = perfil ? perfil.foto : sesion?.foto;
+
   return (
     <>
       <Cabecera titulo="Cuenta" />
       <div className="ajustes">
-        <section className="ajuste">
-          <div className="ajuste__titulo"><h2>Perfil</h2></div>
-          <div className="ajuste__cuerpo">
-            <div className="dato-fila"><span>Nombre</span><span>{perfil?.nombre ?? sesion?.nombre}</span></div>
-            <div className="dato-fila"><span>Correo</span><span>{perfil?.email ?? sesion?.email}</span></div>
-            {perfil?.joinDate && <div className="dato-fila"><span>En Blyp desde</span><span>{fechaLarga.format(new Date(perfil.joinDate))}</span></div>}
+        <section className="perfil" aria-label="Tu perfil">
+          <FotoPerfil nombre={perfil?.nombre ?? sesion?.nombre} foto={foto}
+            onCambio={(f) => { setPerfil((p) => (p ? { ...p, foto: f } : p)); refrescar().catch(() => {}); }} />
+          <div className="perfil__datos">
+            <h2>{perfil?.nombre ?? sesion?.nombre}</h2>
+            <p>{perfil?.email ?? sesion?.email}</p>
+            <p className="perfil__extra">
+              {esPro ? <span className="marca-pro marca-pro--activa">Pro</span> : <span className="marca-pro">Plan gratis</span>}
+              {perfil?.joinDate && <span>En Blyp desde {fechaLarga.format(new Date(perfil.joinDate))}</span>}
+            </p>
           </div>
         </section>
 
-        <section className="ajuste">
-          <div className="ajuste__titulo"><h2>Plan</h2><p>Se paga con Stripe.</p></div>
+        <nav className="ajustes__indice" aria-label="Secciones de la cuenta">
+          <a href="#plan">Plan</a>
+          <a href="#seguridad">Seguridad</a>
+          <a href="#casa">Tu casa</a>
+          <a href="#datos">Tus datos</a>
+          <a href="#sesion">Sesión</a>
+        </nav>
+
+        <section className="ajuste" id="plan">
+          <div className="ajuste__titulo"><h2><CreditCard aria-hidden="true" /> Plan</h2><p>Se paga con Stripe.</p></div>
           <div className="ajuste__cuerpo">
             <div className="dato-fila">
               <span>Plan actual</span>
-              <span>{(perfil?.isPro ?? sesion?.isPro) ? <>Pro <span className="marca-pro marca-pro--activa">Activo</span></> : 'Gratis'}</span>
+              <span>{esPro ? <>Pro <span className="marca-pro marca-pro--activa">Activo</span></> : 'Gratis'}</span>
             </div>
-            {(perfil?.isPro ?? sesion?.isPro) ? (
+            {esPro ? (
               !cancelar ? (
                 <div><button type="button" className="btn btn--secondary" onClick={() => setCancelar(true)}>Cancelar suscripción</button></div>
               ) : (
@@ -179,8 +251,8 @@ export default function Cuenta() {
           </div>
         </section>
 
-        <section className="ajuste">
-          <div className="ajuste__titulo"><h2>Seguridad</h2><p>Contraseña y acceso.</p></div>
+        <section className="ajuste" id="seguridad">
+          <div className="ajuste__titulo"><h2><ShieldCheck aria-hidden="true" /> Seguridad</h2><p>Contraseña y acceso.</p></div>
           <div className="ajuste__cuerpo">
             <CambiarPassword />
             <label className="switch-fila">
@@ -193,10 +265,10 @@ export default function Cuenta() {
           </div>
         </section>
 
-        <Casa />
+        <div id="casa" className="ajustes__ancla"><Casa /></div>
 
-        <section className="ajuste">
-          <div className="ajuste__titulo"><h2>Tus datos</h2><p>Descarga en un archivo todo lo que Blyp guarda de ti: perfil, despensa, lista de la compra y movimientos del último año.</p></div>
+        <section className="ajuste" id="datos">
+          <div className="ajuste__titulo"><h2><Download aria-hidden="true" /> Tus datos</h2><p>Descarga en un archivo todo lo que Blyp guarda de ti: perfil, despensa, lista de la compra y movimientos del último año.</p></div>
           <div className="ajuste__cuerpo">
             <div><button type="button" className="btn btn--secondary" onClick={descargarDatos} disabled={descargando}>
               {descargando ? <span className="spinner" /> : 'Descargar mis datos'}
@@ -204,15 +276,15 @@ export default function Cuenta() {
           </div>
         </section>
 
-        <section className="ajuste">
-          <div className="ajuste__titulo"><h2>Sesión</h2></div>
+        <section className="ajuste" id="sesion">
+          <div className="ajuste__titulo"><h2><LogOut aria-hidden="true" /> Sesión</h2><p>Sales de Blyp en este dispositivo. Tus datos se quedan guardados.</p></div>
           <div className="ajuste__cuerpo">
             <div><button type="button" className="btn btn--secondary" onClick={salir}>Cerrar sesión</button></div>
           </div>
         </section>
 
-        <section className="ajuste">
-          <div className="ajuste__titulo"><h2>Eliminar cuenta</h2><p>Se borran tu despensa, tu lista y todo el historial. No se puede deshacer. Si tienes Pro, la suscripción se cancela a la vez.</p></div>
+        <section className="ajuste ajuste--peligro">
+          <div className="ajuste__titulo"><h2><Trash2 aria-hidden="true" /> Eliminar cuenta</h2><p>Se borran tu despensa, tu lista y todo el historial. No se puede deshacer. Si tienes Pro, la suscripción se cancela a la vez.</p></div>
           <div className="ajuste__cuerpo">
             {!borrar ? (
               <div><button type="button" className="btn btn--danger" onClick={() => setBorrar(true)}>Eliminar mi cuenta</button></div>
