@@ -1,5 +1,7 @@
 // Cliente de la API. Todas las pantallas hablan con el backend a través de aquí.
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
+export const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
+/** Identifica esta pestaña: así, al llegar un aviso en directo de un cambio que hizo ella misma, no recarga otra vez. */
+export const ID_CLIENTE = globalThis.crypto?.randomUUID?.() ?? String(Math.random()).slice(2);
 export const CLAVE_SESION = 'blyp_auth';
 
 export class ApiError extends Error {
@@ -61,7 +63,7 @@ async function pedir(url, opciones) {
 }
 
 export async function api(ruta, { method = 'GET', body, auth = true } = {}) {
-  const headers = {};
+  const headers = { 'X-Cliente': ID_CLIENTE };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const token = auth ? leerSesion()?.token : null;
   if (token) headers.Authorization = `Bearer ${token}`;
