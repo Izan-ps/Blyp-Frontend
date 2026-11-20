@@ -56,7 +56,8 @@ function CambiarPassword() {
     <form onSubmit={cambiar}>
       <div className="field">
         <label className="label" htmlFor="pw-codigo">Código del correo</label>
-        <input id="pw-codigo" className="input num" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ''))} autoFocus />
+        <input id="pw-codigo" className="input num" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ''))} autoFocus aria-describedby="pw-codigo-ayuda" />
+        <span id="pw-codigo-ayuda" className="hint">Si no lo ves, mira en Notificaciones o en Spam.</span>
       </div>
       <div className="field">
         <label className="label" htmlFor="pw-nueva">Contraseña nueva</label>
