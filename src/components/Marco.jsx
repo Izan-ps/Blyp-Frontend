@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Package, ShoppingBasket, ArrowLeftRight, Wallet, ChefHat, CircleUser, LogOut } from 'lucide-react';
 import { useSesion } from '../lib/sesion';
 import Logo, { Monograma } from './Logo';
+import { Avatar } from './Avatar';
 
 const PRINCIPALES = [
   { to: '/despensa',    texto: 'Despensa',    corto: 'Despensa',  Icono: Package },
@@ -55,7 +56,6 @@ export default function Marco() {
     if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
   }, [pathname]);
   const esPro = !!sesion?.isPro;
-  const inicial = (sesion?.nombre ?? '?').charAt(0).toUpperCase();
 
   return (
     <div className="marco">
@@ -83,7 +83,7 @@ export default function Marco() {
 
         <div className="lateral__pie">
           <NavLink to="/cuenta" className="lateral__usuario" title="Cuenta">
-            <span className="avatar" aria-hidden="true">{inicial}</span>
+            <Avatar nombre={sesion?.nombre} foto={sesion?.foto} />
             <span className="lateral__nombre">
               <strong>{sesion?.nombre}{esPro && <span className="marca-pro marca-pro--activa">Pro</span>}</strong>
               <small>{sesion?.email}</small>
@@ -100,7 +100,7 @@ export default function Marco() {
         <div className="barra-movil__acciones">
           {!esPro && <Link to="/pro" className="btn btn--secondary btn--sm">Pasar a Pro</Link>}
           <NavLink to="/cuenta" className="barra-movil__cuenta" aria-label="Cuenta">
-            {pathname === '/cuenta' ? <CircleUser /> : <span className="avatar" aria-hidden="true">{inicial}</span>}
+            {pathname === '/cuenta' ? <CircleUser /> : <Avatar nombre={sesion?.nombre} foto={sesion?.foto} />}
           </NavLink>
         </div>
       </header>

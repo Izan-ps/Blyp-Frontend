@@ -16,7 +16,7 @@ export function SesionProvider({ children }) {
   const aplicarPerfil = useCallback((perfil) => {
     const actual = leerSesion();
     if (!actual?.token) return null;
-    const s = { ...actual, nombre: perfil.nombre, isPro: !!perfil.isPro };
+    const s = { ...actual, nombre: perfil.nombre, isPro: !!perfil.isPro, foto: perfil.foto ?? null };
     try { localStorage.setItem(CLAVE_SESION, JSON.stringify(s)); } catch { /* modo privado */ }
     setSesion(s);
     return s;
@@ -34,10 +34,11 @@ export function SesionProvider({ children }) {
 
   useEffect(() => { onSesionCaducada(salir); }, [salir]);
 
-  // Al abrir la app se comprueba el plan por si cambió (pago o cancelación en otro dispositivo)
+  // Al abrir la app (y al entrar) se pide el perfil: el plan por si cambió en otro dispositivo, y la foto
+  const token = sesion?.token;
   useEffect(() => {
-    if (leerSesion()?.token) cuenta.perfil().then(aplicarPerfil).catch(() => {});
-  }, [aplicarPerfil]);
+    if (token) cuenta.perfil().then(aplicarPerfil).catch(() => {});
+  }, [token, aplicarPerfil]);
 
   const valor = useMemo(() => ({ sesion, guardar, salir, refrescar }), [sesion, guardar, salir, refrescar]);
   return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>;

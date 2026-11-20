@@ -389,19 +389,66 @@
 
 /* ── Cuenta ───────────────────────────────────────────────────────────────── */
 
-.ajustes { max-width: 720px; }
-.ajuste {
-  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px 32px;
-  padding: 24px 0;
+.ajustes { max-width: 720px; display: grid; gap: 14px; }
+
+/* Cabecera: foto, nombre y plan */
+.perfil {
+  display: flex; align-items: center; gap: 20px;
+  padding: 22px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);
 }
-.ajuste + .ajuste { border-top: 1px solid var(--line); }
-.ajuste__titulo h2 { font-size: 15px; font-weight: 620; }
-.ajuste__titulo p { font-size: 13px; color: var(--ink-3); margin-top: 4px; }
+.perfil__foto { display: grid; justify-items: center; gap: 8px; flex: none; }
+.perfil__avatar {
+  position: relative; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer;
+}
+.perfil__avatar:focus-visible { outline: 3px solid var(--olive); outline-offset: 3px; }
+.avatar.avatar--grande { width: 88px; height: 88px; font-size: 34px; }
+.avatar--foto { object-fit: cover; padding: 0; }
+.perfil__camara {
+  position: absolute; right: -2px; bottom: -2px;
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--ink); color: var(--surface); border: 3px solid var(--surface);
+}
+.perfil__camara svg { width: 15px; height: 15px; }
+.perfil__avatar:hover .perfil__camara { transform: scale(1.06); }
+.perfil__acciones { display: flex; gap: 12px; font-size: 13.5px; }
+.perfil__acciones .enlace { background: none; border: 0; padding: 4px 0; cursor: pointer; font: inherit; font-weight: 600; min-height: 32px; }
+.enlace--suave { color: var(--ink-3) !important; }
+.perfil__datos { min-width: 0; display: grid; gap: 2px; }
+.perfil__datos h2 { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.perfil__datos p { color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
+.perfil__extra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; font-size: 13px !important; color: var(--ink-3) !important; }
+.perfil__extra .marca-pro--activa { margin-left: 0; }
+
+/* Accesos rápidos a cada sección */
+.ajustes__indice { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.ajustes__indice a {
+  flex: none; display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: 13.5px; font-weight: 600; text-decoration: none;
+}
+.ajustes__indice a:hover { color: var(--ink); border-color: var(--line-strong); }
+
+/* Cada sección, en su tarjeta */
+.ajuste, .ajustes__ancla > .ajuste {
+  display: grid; gap: 16px; padding: 20px 22px;
+  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);
+  scroll-margin-top: 80px;
+}
+.ajustes__ancla { scroll-margin-top: 80px; }
+.ajuste__titulo h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 650; }
+.ajuste__titulo h2 svg { width: 18px; height: 18px; color: var(--olive); flex: none; }
+.ajuste__titulo p { font-size: 13.5px; color: var(--ink-3); margin-top: 4px; max-width: 60ch; }
 .ajuste__cuerpo { display: grid; gap: 14px; align-content: start; }
+.ajuste--peligro { border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); }
+.ajuste--peligro .ajuste__titulo h2 svg { color: var(--danger); }
 .dato-fila { display: flex; justify-content: space-between; gap: 16px; font-size: 14.5px; }
 .dato-fila span:first-child { color: var(--ink-2); }
 .switch-fila { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; font-size: 14px; }
-@media (max-width: 699px) { .ajuste { grid-template-columns: 1fr; padding: 20px 0; } }
+@media (max-width: 699px) {
+  .perfil { flex-direction: column; text-align: center; padding: 22px 16px; }
+  .perfil__datos { justify-items: center; }
+  .perfil__extra { justify-content: center; }
+  .ajuste { padding: 18px 16px; }
+}
 
 /* ── Hoja modal ───────────────────────────────────────────────────────────── */
 

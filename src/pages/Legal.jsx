@@ -32,6 +32,7 @@ const DOCUMENTOS = {
       ['Qué datos tratamos', (
         <ul key="2">
           <li><strong>Cuenta:</strong> nombre, correo electrónico y contraseña (guardada siempre cifrada con un hash irreversible).</li>
+          <li><strong>Foto de perfil (opcional):</strong> solo si la añades. Se reduce en tu móvil antes de subirla (512 px, sin la ubicación ni otros datos de la foto original) y puedes quitarla cuando quieras.</li>
           <li><strong>Despensa:</strong> los productos que registras, sus cantidades, unidades, categorías y los mínimos que fijas.</li>
           <li><strong>Movimientos:</strong> el historial de entradas y salidas, con fecha y forma de registro, y tu lista de la compra.</li>
           <li><strong>Tickets:</strong> cuando lees un ticket, la imagen se envía a nuestro proveedor de IA para extraer los productos y no se guarda. Sí guardamos los productos, cantidades, precios y la tienda que confirmas.</li>
