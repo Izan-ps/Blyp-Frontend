@@ -21,7 +21,9 @@ const PREGUNTAS = [
   ['¿Tengo que apuntar todo lo que como?', 'No. Apunta solo lo que quieras controlar. Mucha gente empieza con lo básico (leche, huevos, café, pan) y va añadiendo. Sacar algo es un toque en el botón −.'],
   ['¿Cómo sabe Blyp qué tengo que comprar?', 'Cada producto tiene un mínimo. Cuando la cantidad baja hasta ahí, entra solo en la lista con lo que falta para volver a tener suficiente. Si no fijas nada, entra cuando se acaba.'],
   ['¿Y lo que no compro siempre?', 'Lo añades a mano en la lista de la compra. Al terminar la compra entra en la despensa como lo demás.'],
-  ['¿Qué pasa con el ticket que fotografío?', 'Leemos los alimentos, las cantidades y los precios, tú los revisas y los guardas. La imagen no se almacena.'],
+  ['¿Tengo que apuntar todo lo que ya tengo en casa?', 'No hace falta ir uno por uno: haz una foto a la nevera o a un armario y la IA apunta lo que ve. Tú lo revisas antes de guardarlo. Con el plan gratis tienes 2 fotos al año.'],
+  ['¿Y si compro marcas distintas de lo mismo?', 'Cuentan como lo mismo. Si tienes 3 bricks de leche de una marca y 2 de otra, en tu despensa hay 5 de leche, no dos productos.'],
+  ['¿Qué pasa con las fotos que hago?', 'Del ticket leemos los alimentos, las cantidades y los precios; de la nevera, lo que se ve. Tú lo revisas y lo guardas. La imagen no se almacena.'],
   ['¿Funciona en el móvil?', 'Sí. Se usa desde el navegador del móvil, la tablet o el ordenador, con la misma cuenta. El escáner usa la cámara del móvil.'],
   ['¿Cuánto cuesta?', 'La despensa, la lista de la compra y el escáner son gratis. Blyp Pro cuesta 2,99 € al mes, se paga con Stripe y se cancela desde la cuenta cuando quieras.'],
 ];
@@ -94,7 +96,7 @@ export default function Inicio() {
             <li>
               <span className="pasos__num num">01</span>
               <h3>Entra comida</h3>
-              <p>Escanea el código de barras al vaciar las bolsas, haz una foto al ticket o escríbelo. Si ya lo tenías, se suma.</p>
+              <p>Empieza con una foto a la nevera. Luego escanea el código al vaciar las bolsas o haz una foto al ticket. Da igual la marca: si ya lo tenías, se suma.</p>
             </li>
             <li>
               <span className="pasos__num num">02</span>
@@ -152,7 +154,8 @@ export default function Inicio() {
                 <li>Despensa con entradas y salidas</li>
                 <li>Lista de la compra automática y manual</li>
                 <li>Escáner de códigos de barras</li>
-                <li>5 tickets leídos con IA al mes</li>
+                <li>4 tickets leídos con IA al mes</li>
+                <li>2 fotos de la despensa al año</li>
               </ul>
               <Link to="/registro" className="btn btn--secondary btn--block">Crear cuenta</Link>
             </div>
@@ -164,6 +167,7 @@ export default function Inicio() {
                 <li>Gastos por mes, tienda y categoría</li>
                 <li>Recetas con lo que tienes en casa</li>
                 <li>20 tickets leídos con IA al mes</li>
+                <li>12 fotos de la despensa al año</li>
               </ul>
               <Link to="/registro" className="btn btn--primary btn--block">Empezar y pasar a Pro</Link>
             </div>

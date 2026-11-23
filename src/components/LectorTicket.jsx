@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, FileUp, RotateCcw } from 'lucide-react';
+import { Camera, FileUp, ImageUp, RotateCcw } from 'lucide-react';
 import Hoja from './Hoja';
 import Cantidad from './Cantidad';
 import { despensa, tickets } from '../lib/api';
-import { precio } from '../lib/formato';
+import { conUnidad, fechaLarga, normal, precio } from '../lib/formato';
 import { useAvisos } from './Avisos';
 
 /** Reduce la foto antes de enviarla: los tickets se leen igual de bien y la subida es mucho más rápida. */
@@ -34,8 +34,13 @@ function leerArchivo(archivo) {
   });
 }
 
-/** Foto o PDF del ticket → revisar lo detectado → entra en la despensa. */
-export default function LectorTicket({ productos, onCerrar, onHecho }) {
+/**
+ * Foto → revisar lo detectado → entra en la despensa.
+ * modo 'ticket': foto o PDF del ticket (cupo mensual, con precios y tienda).
+ * modo 'despensa': foto de la nevera, el congelador o un armario (cupo anual, solo cantidades).
+ */
+export default function LectorTicket({ productos, onCerrar, onHecho, modo = 'ticket' }) {
+  const esFoto = modo === 'despensa';
   const avisar = useAvisos();
   const inputFoto = useRef(null);
   const inputArchivo = useRef(null);
@@ -51,7 +56,9 @@ export default function LectorTicket({ productos, onCerrar, onHecho }) {
     tickets.uso().then(setUso).catch(() => {});
   }, []);
 
-  const agotado = uso && uso.usados >= uso.limite;
+  const cupo = esFoto ? uso?.fotos : uso;
+  const agotado = cupo && cupo.usados >= cupo.limite;
+  const porNombre = new Map(productos.map((p) => [normal(p.nombre), p]));
 
   async function alElegir(archivo) {
     if (!archivo) return;
@@ -64,7 +71,8 @@ export default function LectorTicket({ productos, onCerrar, onHecho }) {
       const dataUrl = await leerArchivo(archivo);
       setVista(archivo.type === 'application/pdf' ? 'pdf' : dataUrl);
       setFase('leyendo');
-      const r = await tickets.analizar(await comprimir(dataUrl));
+      const imagen = await comprimir(dataUrl);
+      const r = esFoto ? await tickets.analizarDespensa(imagen) : await tickets.analizar(imagen);
       const items = (r.items ?? []).map((p, i) => ({
         id: i,
         incluir: true,
@@ -76,7 +84,11 @@ export default function LectorTicket({ productos, onCerrar, onHecho }) {
       setLineas(items);
       setTienda(r.tienda ?? '');
       setFase('revisar');
-      if (items.length === 0) setError('No hemos encontrado alimentos en el ticket. Prueba con una foto más nítida.');
+      if (items.length === 0) {
+        setError(esFoto
+          ? 'No hemos visto alimentos en la foto. Prueba con más luz y la puerta bien abierta.'
+          : 'No hemos encontrado alimentos en el ticket. Prueba con una foto más nítida.');
+      }
     } catch (e) {
       setError(e.message);
       setFase('elegir');
@@ -98,11 +110,12 @@ export default function LectorTicket({ productos, onCerrar, onHecho }) {
           categoria: l.categoria || undefined,
           precioUnidad: l.precioUnidad ?? undefined,
         })),
-        'TICKET',
-        tienda.trim() || undefined,
+        esFoto ? 'MANUAL' : 'TICKET',
+        esFoto ? undefined : tienda.trim() || undefined,
+        { foto: esFoto },
       );
       onHecho(actualizados);
-      avisar(`${elegidas.length} ${elegidas.length === 1 ? 'producto añadido' : 'productos añadidos'} desde el ticket`);
+      avisar(`${elegidas.length} ${elegidas.length === 1 ? 'producto añadido' : 'productos añadidos'} ${esFoto ? 'desde la foto' : 'desde el ticket'}`);
       onCerrar();
     } catch (e) {
       setError(e.message);
@@ -115,12 +128,14 @@ export default function LectorTicket({ productos, onCerrar, onHecho }) {
       abierta
       onCerrar={onCerrar}
       ancho={560}
-      titulo="Leer un ticket"
-      subtitulo={fase === 'revisar' ? 'Revisa lo que hemos leído antes de guardarlo.' : 'Haz una foto al ticket de la compra y añadimos los alimentos de golpe.'}
+      titulo={esFoto ? 'Foto a la despensa' : 'Leer un ticket'}
+      subtitulo={fase === 'revisar'
+        ? (esFoto ? 'Revisa lo que hemos visto antes de guardarlo.' : 'Revisa lo que hemos leído antes de guardarlo.')
+        : (esFoto ? 'Haz una foto a la nevera o a un armario y apuntamos lo que hay.' : 'Haz una foto al ticket de la compra y añadimos los alimentos de golpe.')}
       pie={fase === 'revisar' ? (
         <>
           <button type="button" className="btn btn--ghost" onClick={() => { setFase('elegir'); setLineas([]); setError(''); }}>
-            <RotateCcw /> Otro ticket
+            <RotateCcw /> {esFoto ? 'Otra foto' : 'Otro ticket'}
           </button>
           <button type="button" className="btn btn--primary" onClick={confirmar} disabled={enviando || elegidas.length === 0}>
             {enviando ? <span className="spinner" /> : `Añadir ${elegidas.length} a la despensa`}
@@ -135,29 +150,44 @@ export default function LectorTicket({ productos, onCerrar, onHecho }) {
       {fase === 'elegir' && (
         <div className="ticket-elegir">
           <input ref={inputFoto} type="file" accept="image/*" capture="environment" hidden onChange={(e) => alElegir(e.target.files?.[0])} />
-          <input ref={inputArchivo} type="file" accept="image/*,application/pdf" hidden onChange={(e) => alElegir(e.target.files?.[0])} />
+          <input ref={inputArchivo} type="file" accept={esFoto ? 'image/*' : 'image/*,application/pdf'} hidden onChange={(e) => alElegir(e.target.files?.[0])} />
           <button type="button" className="opcion" onClick={() => inputFoto.current?.click()} disabled={agotado}>
             <Camera aria-hidden="true" />
-            <span><strong>Hacer una foto</strong><small>Con el ticket estirado y buena luz.</small></span>
+            <span><strong>Hacer una foto</strong><small>{esFoto ? 'Puerta bien abierta y buena luz.' : 'Con el ticket estirado y buena luz.'}</small></span>
           </button>
           <button type="button" className="opcion" onClick={() => inputArchivo.current?.click()} disabled={agotado}>
-            <FileUp aria-hidden="true" />
-            <span><strong>Subir foto o PDF</strong><small>Sirve el ticket digital del súper.</small></span>
+            {esFoto ? <ImageUp aria-hidden="true" /> : <FileUp aria-hidden="true" />}
+            <span>
+              <strong>{esFoto ? 'Subir una foto' : 'Subir foto o PDF'}</strong>
+              <small>{esFoto ? 'Una que ya tengas en la galería.' : 'Sirve el ticket digital del súper.'}</small>
+            </span>
           </button>
-          {uso && (
+          {cupo && (
             <p className={`hint ${agotado ? 'error-text' : ''}`}>
-              {agotado
-                ? `Has usado los ${uso.limite} tickets de este mes. El día 1 vuelves a tenerlos.`
-                : `Te quedan ${uso.limite - uso.usados} de ${uso.limite} tickets este mes.`}
+              {esFoto
+                ? (agotado
+                  ? `Has usado las ${cupo.limite} fotos de este año.${cupo.proxima ? ` El ${fechaLarga(cupo.proxima)} vuelves a tener una.` : ''}`
+                  : `Te quedan ${cupo.limite - cupo.usados} de ${cupo.limite} fotos este año.`)
+                : (agotado
+                  ? `Has usado los ${cupo.limite} tickets de este mes. El día 1 vuelves a tenerlos.`
+                  : `Te quedan ${cupo.limite - cupo.usados} de ${cupo.limite} tickets este mes.`)}
+            </p>
+          )}
+          {esFoto && (
+            <p className="hint">
+              Sirve para empezar o para ponerte al día. Después, lo que compras entra con el ticket o el escáner,
+              y cada cosa suma a lo que ya tienes: 3 bricks de una marca y 2 de otra son 5 de leche.
             </p>
           )}
           {uso && !uso.pro && (
-            <p className="hint">Con <Link to="/pro">Blyp Pro</Link> tienes más tickets al mes, gastos y recetas.</p>
+            <p className="hint">Con <Link to="/pro">Blyp Pro</Link> tienes más {esFoto ? 'fotos' : 'tickets'}, gastos y recetas.</p>
           )}
           <p className="hint">
-            Solo cuenta si lo guardas: si la lectura sale mal, no gastas ningún ticket.
-            La foto la lee una IA (Groq, en EE. UU.) y no se guarda; si salen los números de tu tarjeta, tápalos.
-            Más en la <Link to="/privacidad">política de privacidad</Link>.
+            Solo cuenta si {esFoto ? 'la' : 'lo'} guardas: si la lectura sale mal, no gastas {esFoto ? 'ninguna foto' : 'ningún ticket'}.
+            {esFoto
+              ? ' La foto la mira una IA (Groq, en EE. UU.) y no se guarda; procura que no salgan personas.'
+              : ' La foto la lee una IA (Groq, en EE. UU.) y no se guarda; si salen los números de tu tarjeta, tápalos.'}
+            {' '}Más en la <Link to="/privacidad">política de privacidad</Link>.
           </p>
           {error && <p className="error-text">{error}</p>}
         </div>
@@ -166,16 +196,20 @@ export default function LectorTicket({ productos, onCerrar, onHecho }) {
       {fase === 'leyendo' && (
         <div className="ticket-leyendo">
           {vista && vista !== 'pdf' ? <img src={vista} alt="" /> : <div className="ticket-leyendo__pdf">PDF</div>}
-          <div className="ticket-leyendo__estado"><span className="spinner" /> Leyendo el ticket… suele tardar unos segundos.</div>
+          <div className="ticket-leyendo__estado"><span className="spinner" /> {esFoto ? 'Mirando qué hay…' : 'Leyendo el ticket…'} suele tardar unos segundos.</div>
         </div>
       )}
 
       {fase === 'revisar' && (
         <div className="ticket-revisar">
-          <div className="field">
-            <label className="label" htmlFor="ticket-tienda">Tienda</label>
-            <input id="ticket-tienda" className="input" value={tienda} onChange={(e) => setTienda(e.target.value)} placeholder="Opcional" maxLength={100} />
-          </div>
+          {esFoto ? (
+            <p className="hint">Cuenta envases o piezas (bricks, botellas, paquetes…). Corrige lo que no cuadre y desmarca lo que no quieras apuntar.</p>
+          ) : (
+            <div className="field">
+              <label className="label" htmlFor="ticket-tienda">Tienda</label>
+              <input id="ticket-tienda" className="input" value={tienda} onChange={(e) => setTienda(e.target.value)} placeholder="Opcional" maxLength={100} />
+            </div>
+          )}
           <ul className="lineas-ticket">
             {lineas.map((l) => (
               <li key={l.id} className={l.incluir ? '' : 'is-fuera'}>
@@ -196,6 +230,9 @@ export default function LectorTicket({ productos, onCerrar, onHecho }) {
                     maxLength={255}
                   />
                   {l.precioUnidad != null && <span className="hint num">{precio(l.precioUnidad)} / ud</span>}
+                  {porNombre.has(normal(l.nombre)) && (
+                    <span className="hint">Se suma a lo que tienes ({conUnidad(porNombre.get(normal(l.nombre)).cantidad, porNombre.get(normal(l.nombre)).unidad)})</span>
+                  )}
                 </div>
                 <Cantidad compacto valor={l.cantidad} min={1} onCambio={(v) => cambiar(l.id, { cantidad: v })} />
               </li>
