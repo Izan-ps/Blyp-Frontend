@@ -61,6 +61,13 @@ export function haceCuanto(fecha) {
   return `el ${diaMes.format(d)}`;
 }
 
+/** '2027-03-05' → '5 de marzo de 2027' (sin cambiar de día por la zona horaria). */
+export function fechaLarga(iso) {
+  if (!iso) return '';
+  const [a, m, d] = String(iso).slice(0, 10).split('-').map(Number);
+  return new Date(a, m - 1, d).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 export function capital(s) {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
