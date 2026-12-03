@@ -87,6 +87,57 @@
 .ventana__botones { display: flex; gap: 2px; color: var(--ink-3); }
 .ventana__botones svg { width: 26px; height: 26px; padding: 6px; }
 
+/* ── Demo viva de la portada ──────────────────────────────────────────────── */
+.viva { padding-bottom: 236px; }
+.viva__pista {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px;
+  font-size: 13px; color: var(--ink-3);
+}
+.viva__punto { width: 7px; height: 7px; border-radius: 50%; background: var(--olive-solid); box-shadow: 0 0 0 0 color-mix(in srgb, var(--olive-solid) 60%, transparent); animation: viva-latido 2s infinite; }
+@keyframes viva-latido { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+.viva button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.viva button.ventana__check { border: 1.5px solid var(--line-strong); transition: background-color .15s, border-color .15s, transform .15s; }
+.viva button.ventana__check.is-on { background: var(--ink); border-color: var(--ink); }
+.viva button.ventana__check:hover { border-color: var(--ink); }
+.viva .ventana__botones button { border-radius: 6px; color: var(--ink-3); transition: background-color .15s, color .15s, transform .12s; }
+.viva .ventana__botones button:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+.viva .ventana__botones button:disabled { opacity: .35; cursor: default; }
+.viva button.ventana__boton { background: var(--bg); color: var(--ink); padding: 7px 12px; border-radius: 7px; font-weight: 600; font-size: 12.5px; transition: opacity .15s, transform .12s; }
+.viva button.ventana__boton:disabled { opacity: .45; cursor: default; }
+.viva button:active:not(:disabled), .viva .is-pulsado { transform: scale(.9); }
+.viva button.ventana__boton.is-pulsado, .viva button.ventana__boton:active:not(:disabled) { transform: scale(.95); }
+
+.ventana__vacia { padding: 22px 18px; color: var(--ink-3); font-size: 13.5px; }
+.viva .ventana__nivel span { transition: width .7s var(--ease), background-color .3s; }
+.viva .ventana__item { transition: opacity .35s var(--ease), transform .35s var(--ease), background-color .3s; }
+.viva .ventana__item.is-llegando { opacity: 0; }
+.viva .ventana__item.is-nuevo { animation: viva-nuevo .9s var(--ease); }
+.viva .ventana__item.is-saliendo { opacity: 0; transform: translateX(24px); }
+@keyframes viva-nuevo { from { background: var(--terra-bg); } to { background: transparent; } }
+.cambia { display: inline-block; animation: viva-cambia .35s var(--ease); }
+@keyframes viva-cambia { from { transform: translateY(-5px); opacity: .2; } to { transform: none; opacity: 1; } }
+
+.vuelo {
+  position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; white-space: nowrap;
+  padding: 5px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
+  box-shadow: 0 6px 18px -6px rgba(28,27,23,.35);
+}
+.vuelo--falta { background: var(--terra-solid); color: #fff; }
+.vuelo--entra { background: var(--olive-solid); color: #1C1B17; }
+
+.viva__dedo {
+  position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; z-index: 6; pointer-events: none;
+  border-radius: 50%; background: color-mix(in srgb, var(--ink) 16%, transparent);
+  border: 2px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  opacity: 0; transition: transform .6s cubic-bezier(.45,.05,.25,1), opacity .3s;
+}
+.viva__dedo.is-visible { opacity: 1; }
+.viva__dedo::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--ink); opacity: 0; }
+.viva__dedo.is-pulsa { background: color-mix(in srgb, var(--ink) 28%, transparent); }
+.viva__dedo.is-pulsa::after { animation: viva-onda .45s ease-out; }
+@keyframes viva-onda { from { transform: scale(1); opacity: .5; } to { transform: scale(1.9); opacity: 0; } }
+
 @media (max-width: 959px) {
   .portada { grid-template-columns: 1fr; gap: 44px; padding: 40px 0 56px; }
   .ventana--mini { right: 12px; width: min(330px, 86%); }
@@ -96,6 +147,7 @@
   .portada__entradilla { font-size: 16.5px; }
   .portada__acciones .btn { flex: 1 1 100%; }
   .portada__vista { padding-bottom: 150px; }
+  .viva { padding-bottom: 244px; }
   .ventana--mini { right: 0; }
 }
 
@@ -239,3 +291,12 @@
 .precio li { padding-left: 24px; position: relative; color: var(--ink-2); }
 .precio li::before { content: ''; position: absolute; left: 2px; top: .38em; width: 10px; height: 6px; border: solid var(--olive); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
 @media (max-width: 679px) { .precios__rejilla { grid-template-columns: 1fr; } .precios { padding: 56px 0; } }
+
+/* Demo viva: zonas de toque cómodas en el móvil */
+.viva .ventana__botones svg { width: 30px; height: 30px; padding: 8px; }
+.viva button.ventana__check { position: relative; }
+.viva button.ventana__check::before { content: ''; position: absolute; inset: -10px; }
+
+/* Demo viva: la lista ocupa siempre lo mismo para que la portada no salte */
+.viva > .ventana:not(.ventana--mini) { display: flex; flex-direction: column; min-height: 450px; }
+.viva > .ventana:not(.ventana--mini) .ventana__carro { margin-top: auto; }
