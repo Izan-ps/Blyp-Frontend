@@ -1,21 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Minus, Plus } from 'lucide-react';
 import { CabeceraPublica, PiePublico } from '../components/Publica';
-
-const LISTA = [
-  { nombre: 'Leche', meta: 'Quedan 2 l · mínimo 2', cant: '4 l', hecho: true },
-  { nombre: 'Huevos', meta: 'Quedan 4 · mínimo 6', cant: '8', hecho: true },
-  { nombre: 'Plátano', meta: 'Quedan 0', cant: '6', hecho: false },
-  { nombre: 'Pechuga de pollo', meta: 'Quedan 0', cant: '2 bandejas', hecho: false },
-  { nombre: 'Papel de horno', meta: 'Añadido por ti', cant: '1', hecho: false },
-];
-
-const DESPENSA = [
-  { nombre: 'Yogur natural', cant: '3', pct: 38, bajo: false },
-  { nombre: 'Tomate', cant: '5', pct: 62, bajo: false },
-  { nombre: 'Pan de molde', cant: '1 paquete', pct: 30, bajo: true },
-];
+import PortadaViva from '../components/PortadaViva';
 
 const PREGUNTAS = [
   ['¿Tengo que apuntar todo lo que como?', 'No. Apunta solo lo que quieras controlar. Mucha gente empieza con lo básico (leche, huevos, café, pan) y va añadiendo. Sacar algo es un toque en el botón −.'],
@@ -50,44 +36,7 @@ export default function Inicio() {
             <p className="portada__nota">Gratis y sin tarjeta. Funciona en el móvil, la tablet y el ordenador.</p>
           </div>
 
-          <div className="portada__vista" aria-hidden="true">
-            <div className="ventana">
-              <div className="ventana__barra">
-                <span>Lista de la compra</span>
-                <span className="ventana__dato">5 cosas · 2 en el carro</span>
-              </div>
-              {LISTA.map((i, n) => (
-                <div key={i.nombre}>
-                  {n === 0 && <div className="ventana__grupo">Se está acabando</div>}
-                  {i.meta === 'Añadido por ti' && <div className="ventana__grupo">Añadido a mano</div>}
-                <div className={`ventana__item${i.hecho ? ' is-hecho' : ''}`}>
-                  <span className={`ventana__check${i.hecho ? ' is-on' : ''}`} />
-                  <span className="ventana__nombre">
-                    <strong>{i.nombre}</strong>
-                    <small>{i.meta}</small>
-                  </span>
-                  <span className="ventana__cant num">{i.cant}</span>
-                </div>
-                </div>
-              ))}
-              <div className="ventana__carro">
-                <span><strong>2</strong> de 5 en el carro</span>
-                <span className="ventana__boton">Terminar compra</span>
-              </div>
-            </div>
-
-            <div className="ventana ventana--mini">
-              <div className="ventana__barra"><span>Despensa</span></div>
-              {DESPENSA.map((p) => (
-                <div key={p.nombre} className="ventana__fila">
-                  <strong>{p.nombre}</strong>
-                  <span className={`ventana__nivel${p.bajo ? ' is-bajo' : ''}`}><span style={{ width: `${p.pct}%` }} /></span>
-                  <span className="num">{p.cant}</span>
-                  <span className="ventana__botones"><Minus /><Plus /></span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <PortadaViva />
         </section>
 
         <section className="pub-ancho pasos" aria-labelledby="como">
