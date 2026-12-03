@@ -12,7 +12,7 @@ const PRODUCTOS = [
   { id: 'leche', nombre: 'Leche', ud: 'l', cant: 2, min: 2, ideal: 6 },
   { id: 'huevos', nombre: 'Huevos', ud: '', cant: 4, min: 6, ideal: 12 },
   { id: 'yogur', nombre: 'Yogur natural', ud: '', cant: 4, min: 2, ideal: 8 },
-  { id: 'tomate', nombre: 'Tomate', ud: '', cant: 3, min: 2, ideal: 6 },
+  { id: 'tomate', nombre: 'Tomate', ud: '', cant: 2, min: 2, ideal: 6 },
 ];
 const MANUAL = { id: 'papel', nombre: 'Papel de horno', meta: 'Añadido por ti', cant: '1' };
 const REANUDAR_MS = 12000;

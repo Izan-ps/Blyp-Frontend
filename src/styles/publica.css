@@ -298,5 +298,22 @@
 .viva button.ventana__check::before { content: ''; position: absolute; inset: -10px; }
 
 /* Demo viva: la lista ocupa siempre lo mismo para que la portada no salte */
-.viva > .ventana:not(.ventana--mini) { display: flex; flex-direction: column; min-height: 450px; }
+.viva > .ventana:not(.ventana--mini) { display: flex; flex-direction: column; min-height: 456px; }
 .viva > .ventana:not(.ventana--mini) .ventana__carro { margin-top: auto; }
+
+/* Demo viva: colocación fina */
+.viva { padding-bottom: 246px; }                 /* 16 px entre la lista y la despensa */
+.viva .ventana--mini { right: 0; }               /* alineada con el borde de la página */
+@media (min-width: 960px) {
+  .portada { padding-top: 48px; }                /* las dos tarjetas caben en la primera pantalla */
+}
+/* Tablet: lista y despensa, una al lado de la otra */
+@media (min-width: 600px) and (max-width: 959px) {
+  .viva { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 16px; align-items: start; padding-bottom: 0; }
+  .viva__pista { grid-column: 1 / -1; }
+  .viva .ventana--mini { position: static; width: auto; }
+}
+@media (max-width: 599px) {
+  .viva { padding-bottom: 246px; }
+  .viva .ventana--mini { width: min(330px, 88%); }
+}
