@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDownToLine, ArrowUpFromLine, Camera, Keyboard, Minus, Plus, ReceiptText, ScanBarcode, Search, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, Keyboard, Mic, Minus, Plus, ReceiptText, ScanBarcode, Search, X } from 'lucide-react';
 import { Cabecera } from '../components/Marco';
 import { useAlVolver } from '../lib/alVolver';
 import Menu from '../components/Menu';
@@ -125,7 +125,7 @@ export default function Despensa() {
   const opcionesEntrada = [
     { Icono: ScanBarcode, titulo: 'Escanear código', detalle: 'Uno detrás de otro, al vaciar las bolsas.', alElegir: () => abrir('escaner-entrada') },
     { Icono: ReceiptText, titulo: 'Leer un ticket', detalle: 'Foto o PDF del ticket del súper.', alElegir: () => abrir('ticket') },
-    { Icono: Camera, titulo: 'Foto a la despensa', detalle: 'La nevera o un armario: apuntamos lo que se ve.', alElegir: () => abrir('foto') },
+    { Icono: Mic, titulo: 'Dictar lo que tienes', detalle: 'Di lo que hay en casa y lo apuntamos de golpe.', alElegir: () => abrir('dictado') },
     { Icono: Keyboard, titulo: 'Apuntar a mano', detalle: 'Escribe qué ha entrado y cuánto.', alElegir: () => abrir('entrada') },
   ];
   const opcionesSalida = [
@@ -196,14 +196,14 @@ export default function Despensa() {
           titulo="Tu despensa está vacía"
           accion={
             <>
-              <button type="button" className="btn btn--primary" onClick={() => abrir('foto')}><Camera /> Foto a la nevera</button>
+              <button type="button" className="btn btn--primary" onClick={() => abrir('dictado')}><Mic /> Dictar lo que tengo</button>
               <button type="button" className="btn btn--secondary" onClick={() => abrir('ticket')}><ReceiptText /> Leer un ticket</button>
               <button type="button" className="btn btn--secondary" onClick={() => abrir('escaner-entrada')}><ScanBarcode /> Escanear</button>
               <button type="button" className="btn btn--secondary" onClick={() => abrir('entrada')}><Keyboard /> A mano</button>
             </>
           }
         >
-          Lo más rápido para empezar: haz una foto a la nevera o a un armario y apuntamos lo que hay. También sirve el último ticket de la compra.
+          Lo más rápido para empezar: di en voz alta lo que tienes («dos quesos, tres de leche, pan…») y lo apuntamos todo. También sirve el último ticket de la compra.
         </Vacio>
       )}
 
@@ -278,7 +278,7 @@ export default function Despensa() {
       {abierto?.tipo === 'escaner-entrada' && <FlujoEscaner modo="entrada" productos={lista} onCerrar={cerrar} onHecho={fusionar} />}
       {abierto?.tipo === 'escaner-salida' && <FlujoEscaner modo="salida" productos={lista} onCerrar={cerrar} onHecho={fusionar} />}
       {abierto?.tipo === 'ticket' && <LectorTicket productos={lista} onCerrar={cerrar} onHecho={fusionar} />}
-      {abierto?.tipo === 'foto' && <LectorTicket modo="despensa" productos={lista} onCerrar={cerrar} onHecho={fusionar} />}
+      {abierto?.tipo === 'dictado' && <LectorTicket modo="dictado" productos={lista} onCerrar={cerrar} onHecho={fusionar} />}
       {abierto?.tipo === 'detalle' && (
         <DetalleProducto
           producto={abierto.producto}

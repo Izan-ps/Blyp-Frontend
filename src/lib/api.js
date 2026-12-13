@@ -108,9 +108,9 @@ export const auth = {
 export const despensa = {
   listar: () => api('/api/despensa'),
   /** items: [{ nombre, cantidad, unidad?, categoria?, codigoBarras?, precioUnidad? }] */
-  /** foto: true si viene de una foto de la despensa (gasta una del cupo anual). */
-  entrada: (items, origen = 'MANUAL', tienda, { foto = false } = {}) =>
-    post(`/api/despensa/entradas${foto ? '?foto=true' : ''}`, { origen, tienda, items }),
+  /** dictado: true si viene de un dictado de la despensa (gasta uno del cupo anual). */
+  entrada: (items, origen = 'MANUAL', tienda, { dictado = false } = {}) =>
+    post(`/api/despensa/entradas${dictado ? '?dictado=true' : ''}`, { origen, tienda, items }),
   /** items: [{ productoId?, nombre?, cantidad }] */
   salida: (items, origen = 'MANUAL') => post('/api/despensa/salidas', { origen, items }),
   editar: (id, cambios) => api(`/api/despensa/productos/${id}`, { method: 'PATCH', body: cambios }),
@@ -133,8 +133,8 @@ export const movimientos = {
 
 export const tickets = {
   analizar: (imagenBase64) => post('/api/tickets/analizar', { imagenBase64 }),
-  /** Foto de la nevera, el congelador o un armario → alimentos que se ven. */
-  analizarDespensa: (imagenBase64) => post('/api/tickets/analizar-despensa', { imagenBase64 }),
+  /** Lo que tiene en casa, grabado ({ audioBase64 }) o escrito ({ texto }) → { texto, items }. */
+  analizarDictado: (datos) => post('/api/tickets/analizar-dictado', datos),
   uso: () => api('/api/tickets/uso'),
 };
 

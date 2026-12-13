@@ -46,7 +46,7 @@ export default function Casa() {
     <section className="ajuste">
       <div className="ajuste__titulo">
         <h2><Home aria-hidden="true" /> Tu casa</h2>
-        <p>Comparte la despensa y la lista con quien vive contigo: lo que uno apunta o tacha, lo ven los demás. Los tickets del mes y las fotos de la despensa son de toda la casa.</p>
+        <p>Comparte la despensa y la lista con quien vive contigo: lo que uno apunta o tacha, lo ven los demás. Los tickets del mes y los dictados de la despensa son de toda la casa.</p>
       </div>
       <div className="ajuste__cuerpo">
         {casa.rol === 'miembro' ? (
