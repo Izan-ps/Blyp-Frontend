@@ -54,8 +54,8 @@ export default function Pro() {
   const precio = planes?.pro?.precio || PRECIO_POR_DEFECTO;
   const ticketsGratis = planes?.user?.ticketsMes ?? 4;
   const ticketsPro = planes?.pro?.ticketsMes ?? 20;
-  const fotosGratis = planes?.user?.fotosAnio ?? 2;
-  const fotosPro = planes?.pro?.fotosAnio ?? 12;
+  const dictadosGratis = planes?.user?.dictadosAnio ?? 2;
+  const dictadosPro = planes?.pro?.dictadosAnio ?? 12;
 
   if (sesion?.isPro) {
     return (
@@ -66,7 +66,7 @@ export default function Pro() {
           <div className="pro-activo__accesos">
             <Link to="/gastos" className="opcion"><span><strong>Gastos</strong><small>Lo que gastas en comida, por mes, tienda y categoría.</small></span></Link>
             <Link to="/recetas" className="opcion"><span><strong>Recetas</strong><small>Ideas para cocinar con lo que tienes en casa.</small></span></Link>
-            <Link to="/despensa" className="opcion"><span><strong>{ticketsPro} tickets al mes y {fotosPro} fotos al año</strong><small>Lee tus tickets o haz una foto a la nevera desde la despensa.</small></span></Link>
+            <Link to="/despensa" className="opcion"><span><strong>{ticketsPro} tickets al mes y {dictadosPro} dictados al año</strong><small>Lee tus tickets o dicta lo que tienes en casa desde la despensa.</small></span></Link>
           </div>
           <p className="hint">Puedes gestionar o cancelar la suscripción desde <Link to="/cuenta">Cuenta</Link>.</p>
           {vueltaDelPago && <button type="button" className="btn btn--ghost btn--sm" onClick={() => setParams({})}>Cerrar este aviso</button>}
@@ -123,7 +123,7 @@ export default function Pro() {
             ['Escáner de códigos de barras', true, true],
             ['Historial de movimientos', true, true],
             ['Tickets leídos con IA al mes', String(ticketsGratis), String(ticketsPro)],
-            ['Fotos de la despensa al año', String(fotosGratis), String(fotosPro)],
+            ['Dictados de la despensa al año', String(dictadosGratis), String(dictadosPro)],
             ['Gastos por mes, tienda y categoría', false, true],
             ['Recetas con lo que tienes en casa', false, true],
           ].map(([texto, g, p]) => (

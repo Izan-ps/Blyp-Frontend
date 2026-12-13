@@ -765,3 +765,31 @@ main h1:focus { outline: none; }
   .item:has(> .icon-btn) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
   .cantidad--compacta { grid-template-columns: 38px 40px 38px; }
 }
+
+/* Dictado de la despensa: micrófono grande, el anillo crece con la voz */
+.grabadora { display: grid; justify-items: center; gap: 10px; padding: 8px 0 4px; }
+.grabadora__boton {
+  --nivel: 0;
+  width: 88px; height: 88px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center;
+  background: var(--olive-solid); color: #1C1B17;
+  box-shadow: 0 0 0 calc(4px + var(--nivel) * 14px) var(--olive-bg);
+  transition: box-shadow .08s linear, transform .15s var(--ease, ease), background .2s;
+}
+.grabadora__boton svg { width: 34px; height: 34px; }
+.grabadora__boton:hover:not(:disabled) { transform: scale(1.04); }
+.grabadora__boton:disabled { opacity: .5; cursor: not-allowed; }
+.grabadora__boton:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.grabadora__boton.is-grabando { background: var(--terra-solid); color: #fff; box-shadow: 0 0 0 calc(4px + var(--nivel) * 14px) var(--terra-bg); }
+.grabadora__boton.is-grabando svg { width: 26px; height: 26px; fill: currentColor; }
+.grabadora__estado { margin: 0; color: var(--ink-2); text-align: center; min-height: 1.5em; }
+.grabadora__estado strong { margin-right: 6px; color: var(--ink); }
+.dictado-ejemplo { text-align: center; margin: 0; }
+.dictado-escrito { display: grid; gap: 8px; }
+.dictado-escrito__texto { min-height: 76px; resize: vertical; line-height: 1.45; }
+.dictado-escrito .btn { justify-self: end; }
+.dictado-dicho { font-style: italic; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  .grabadora__boton { transition: none; box-shadow: 0 0 0 6px var(--olive-bg); }
+  .grabadora__boton.is-grabando { box-shadow: 0 0 0 6px var(--terra-bg); }
+}

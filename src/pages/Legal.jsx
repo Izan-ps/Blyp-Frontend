@@ -19,7 +19,7 @@ const ENCARGADOS = [
   ['Render Services, Inc. (EE. UU.)', 'Ejecuta el servidor de la aplicación.', 'Servidores en Fráncfort (Alemania).'],
   ['Neon (EE. UU.)', 'Base de datos con tu cuenta, despensa, lista e historial.', 'Servidores en Fráncfort (Alemania).'],
   ['Resend (EE. UU.)', 'Envía los correos con los códigos de verificación.', 'Recibe tu nombre y tu correo.'],
-  ['Groq, Inc. (EE. UU.)', 'Lee los tickets y las fotos de la despensa y propone recetas con inteligencia artificial.', 'Recibe solo la imagen (del ticket o de la despensa), los nombres de tus productos o tu petición; nunca tu nombre ni tu correo.'],
+  ['Groq, Inc. (EE. UU.)', 'Lee los tickets, transcribe y entiende lo que dictas de tu despensa y propone recetas con inteligencia artificial.', 'Recibe solo la imagen del ticket, la grabación o el texto de lo que dictas, los nombres de tus productos o tu petición; nunca tu nombre ni tu correo.'],
   ['Stripe Payments Europe, Ltd. (Irlanda)', 'Cobra el plan Pro.', 'Trata los datos de pago; Blyp nunca ve tu tarjeta.'],
 ];
 
@@ -36,7 +36,7 @@ const DOCUMENTOS = {
           <li><strong>Despensa:</strong> los productos que registras, sus cantidades, unidades, categorías y los mínimos que fijas.</li>
           <li><strong>Movimientos:</strong> el historial de entradas y salidas, con fecha y forma de registro, y tu lista de la compra.</li>
           <li><strong>Tickets:</strong> cuando lees un ticket, la imagen se envía a nuestro proveedor de IA para extraer los productos y no se guarda. Sí guardamos los productos, cantidades, precios y la tienda que confirmas.</li>
-          <li><strong>Fotos de la despensa:</strong> la foto de la nevera o de un armario se envía al mismo proveedor de IA junto con los nombres de los productos que ya tienes, para que coincidan, y no se guarda. Guardamos los productos y cantidades que confirmas y la fecha, para contar las fotos del año.</li>
+          <li><strong>Dictado de la despensa:</strong> cuando dictas lo que tienes en casa, la grabación de tu voz (o el texto, si lo escribes) se envía al mismo proveedor de IA para pasarla a texto y sacar los alimentos, junto con los nombres de los productos que ya tienes, para que coincidan. La grabación no se guarda. Guardamos los productos y cantidades que confirmas y la fecha, para contar los dictados del año.</li>
           <li><strong>Códigos de barras:</strong> para identificar un producto consultamos la base de datos pública Open Food Facts enviando solo el número del código, nunca datos tuyos. El nombre que nos devuelve se pasa a la IA para quedarnos con el nombre de casa («Leche» en vez de la marca), y guardamos qué códigos corresponden a cada producto de tu despensa.</li>
           <li><strong>Pagos:</strong> si te suscribes a Pro guardamos el identificador de cliente y de suscripción de Stripe. Los datos de la tarjeta los trata solo Stripe.</li>
           <li><strong>Casa compartida:</strong> si invitas a alguien a tu casa o te unes a la de otra persona, todos los de la casa ven y cambian la misma despensa, lista, historial y gastos, y ven el nombre de los demás. Puedes salir o quitar a alguien cuando quieras.</li>
@@ -82,7 +82,7 @@ const DOCUMENTOS = {
       )],
       ['Plan Pro y pagos', <p key="2b">Blyp tiene un plan gratuito y un plan Pro de pago mensual, con el precio que se indica en la web antes de pagar. El pago lo gestiona Stripe y la suscripción se renueva cada mes hasta que la canceles desde Cuenta. Al cancelar pierdes las funciones Pro, pero no tus datos.</p>],
       ['Derecho de desistimiento', <p key="2c">Como consumidor, tienes 14 días naturales desde que te suscribes para desistir sin dar explicaciones: escríbenos a <a href={`mailto:${CORREO}`}>{CORREO}</a>. Como Pro empieza a funcionar en cuanto pagas, si desistes te devolvemos lo pagado descontando solo la parte proporcional de los días que ya lo has tenido.</p>],
-      ['Lectura de tickets', <p key="3">La lectura con IA puede equivocarse. Revisa los productos detectados antes de guardarlos. Cada casa puede leer un número limitado de tickets al mes y de fotos de la despensa al año; la propia aplicación te indica cuántos te quedan.</p>],
+      ['Lectura de tickets', <p key="3">La lectura con IA puede equivocarse. Revisa los productos detectados antes de guardarlos. Cada casa puede leer un número limitado de tickets al mes y de dictados de la despensa al año; la propia aplicación te indica cuántos te quedan.</p>],
       ['Uso aceptable', <p key="4">No está permitido intentar acceder a datos de otros usuarios, saturar el servicio, automatizar peticiones de forma abusiva ni usar Blyp para fines ilícitos. Podemos suspender las cuentas que lo hagan.</p>],
       ['Tus datos', <p key="5">Lo que registras es tuyo. Solo lo tratamos para prestarte el servicio, como explica la <Link to="/privacidad">política de privacidad</Link>.</p>],
       ['Responsabilidad', <p key="6">Ofrecemos Blyp tal cual. Trabajamos para que funcione siempre, pero no podemos garantizar que no haya interrupciones o errores. Blyp es una ayuda para organizarte: comprueba siempre el estado y la caducidad de los alimentos.</p>],
