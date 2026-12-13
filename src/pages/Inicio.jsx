@@ -45,7 +45,7 @@ export default function Inicio() {
             <li>
               <span className="pasos__num num">01</span>
               <h3>Entra comida</h3>
-              <p>Empieza con una foto a la nevera. Luego escanea el código al vaciar las bolsas o haz una foto al ticket. Da igual la marca: si ya lo tenías, se suma.</p>
+              <p>Empieza diciendo en voz alta lo que tienes en casa. Luego escanea el código al vaciar las bolsas o haz una foto al ticket. Da igual la marca: si ya lo tenías, se suma.</p>
             </li>
             <li>
               <span className="pasos__num num">02</span>
